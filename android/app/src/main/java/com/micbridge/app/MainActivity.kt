@@ -1,0 +1,64 @@
+package com.micbridge.app
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import com.micbridge.app.ui.MainScreen
+import com.micbridge.app.ui.MicBridgeTheme
+
+class MainActivity : ComponentActivity() {
+    private lateinit var settings: AppSettings
+
+    private val permissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            if (hasPermission(Manifest.permission.RECORD_AUDIO)) {
+                StreamService.start(this)
+            } else {
+                Toast.makeText(this, "Без доступу до мікрофона трансляція неможлива", Toast.LENGTH_LONG).show()
+            }
+        }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        settings = AppSettings(this)
+        setContent {
+            MicBridgeTheme {
+                MainScreen(
+                    settings = settings,
+                    onStart = { startStreaming() },
+                    onStop = { StreamService.stop(this@MainActivity) },
+                )
+            }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        AppState.uiVisible.value = true
+    }
+
+    override fun onStop() {
+        AppState.uiVisible.value = false
+        super.onStop()
+    }
+
+    private fun startStreaming() {
+        val needed = mutableListOf<String>()
+        if (!hasPermission(Manifest.permission.RECORD_AUDIO)) needed.add(Manifest.permission.RECORD_AUDIO)
+        if (Build.VERSION.SDK_INT >= 33 && !hasPermission(Manifest.permission.POST_NOTIFICATIONS)) {
+            needed.add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        if (needed.isEmpty()) StreamService.start(this) else permissionLauncher.launch(needed.toTypedArray())
+    }
+
+    private fun hasPermission(permission: String) =
+        ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
+}

@@ -1,0 +1,209 @@
+package com.micbridge.app
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.net.wifi.WifiManager
+import android.os.IBinder
+import android.os.PowerManager
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
+
+/**
+ * Foreground service that owns the microphone while streaming,
+ * so it keeps working with the screen off or another app on top.
+ */
+class StreamService : Service() {
+    private var engine: StreamEngine? = null
+    private var wakeLock: PowerManager.WakeLock? = null
+    private val wifiLocks = mutableListOf<WifiManager.WifiLock>()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var observeJob: Job? = null
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            ACTION_STOP -> stopStreaming()
+            ACTION_TOGGLE_MUTE -> AppState.toggleMute()
+            else -> startStreaming()
+        }
+        return START_NOT_STICKY
+    }
+
+    private fun startStreaming() {
+        if (engine != null) return
+        createChannel()
+        try {
+            ServiceCompat.startForeground(
+                this,
+                NOTIFICATION_ID,
+                buildNotification(AppState.link.value, AppState.muted.value),
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE,
+            )
+        } catch (e: Exception) {
+            // e.g. microphone permission revoked while starting
+            stopSelf()
+            return
+        }
+        acquireLocks()
+        engine = StreamEngine(applicationContext).also { it.start() }
+
+        observeJob = scope.launch {
+            combine(AppState.link, AppState.muted) { link, muted -> link to muted }
+                .distinctUntilChanged { a, b ->
+                    a.first.status == b.first.status &&
+                        a.first.pcName == b.first.pcName &&
+                        a.first.viaUsb == b.first.viaUsb &&
+                        a.second == b.second
+                }
+                .collect { (link, muted) ->
+                    if (engine != null) {
+                        notificationManager().notify(NOTIFICATION_ID, buildNotification(link, muted))
+                    }
+                }
+        }
+    }
+
+    private fun stopStreaming() {
+        observeJob?.cancel()
+        observeJob = null
+        engine?.stop()
+        engine = null
+        releaseLocks()
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    override fun onDestroy() {
+        engine?.stop()
+        engine = null
+        releaseLocks()
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    // ---------------------------------------------------------------- locks
+
+    @Suppress("DEPRECATION")
+    private fun acquireLocks() {
+        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "MicBridge:stream").apply {
+            setReferenceCounted(false)
+            acquire()
+        }
+        // Keeps Wi‑Fi out of power-save mode, which otherwise adds 100+ ms spikes.
+        val wm = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+        for (mode in intArrayOf(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, WifiManager.WIFI_MODE_FULL_HIGH_PERF)) {
+            try {
+                val lock = wm.createWifiLock(mode, "MicBridge:wifi$mode")
+                lock.setReferenceCounted(false)
+                lock.acquire()
+                wifiLocks.add(lock)
+            } catch (e: Exception) {
+                // not available on this device
+            }
+        }
+    }
+
+    private fun releaseLocks() {
+        try {
+            wakeLock?.let { if (it.isHeld) it.release() }
+        } catch (e: Exception) {
+            // ignore
+        }
+        wakeLock = null
+        for (lock in wifiLocks) {
+            try {
+                if (lock.isHeld) lock.release()
+            } catch (e: Exception) {
+                // ignore
+            }
+        }
+        wifiLocks.clear()
+    }
+
+    // ---------------------------------------------------------------- notification
+
+    private fun createChannel() {
+        val channel = NotificationChannel(CHANNEL_ID, "Трансляція мікрофона", NotificationManager.IMPORTANCE_LOW).apply {
+            description = "Показується, поки телефон працює як мікрофон"
+            setShowBadge(false)
+        }
+        notificationManager().createNotificationChannel(channel)
+    }
+
+    private fun notificationManager() = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+    private fun buildNotification(link: LinkState, muted: Boolean): Notification {
+        val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        val open = PendingIntent.getActivity(
+            this, 0,
+            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            flags,
+        )
+        val mute = PendingIntent.getService(
+            this, 1, Intent(this, StreamService::class.java).setAction(ACTION_TOGGLE_MUTE), flags,
+        )
+        val stop = PendingIntent.getService(
+            this, 2, Intent(this, StreamService::class.java).setAction(ACTION_STOP), flags,
+        )
+
+        val title = when {
+            muted -> "Мікрофон вимкнено"
+            link.status == LinkStatus.CONNECTED -> "Транслюю на ${link.pcName ?: "ПК"}"
+            else -> "Підключаюся до ПК…"
+        }
+        val text = when {
+            link.status == LinkStatus.CONNECTED -> if (link.viaUsb) "Через USB" else "Через Wi‑Fi"
+            else -> link.hint ?: "Шукаю MicBridge на комп'ютері"
+        }
+
+        return NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_mic)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setContentIntent(open)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .addAction(0, if (muted) "Увімкнути звук" else "Вимкнути звук", mute)
+            .addAction(0, "Зупинити", stop)
+            .build()
+    }
+
+    companion object {
+        private const val CHANNEL_ID = "stream"
+        private const val NOTIFICATION_ID = 1
+        const val ACTION_START = "com.micbridge.app.START"
+        const val ACTION_STOP = "com.micbridge.app.STOP"
+        const val ACTION_TOGGLE_MUTE = "com.micbridge.app.TOGGLE_MUTE"
+
+        fun start(context: Context) {
+            ContextCompat.startForegroundService(
+                context,
+                Intent(context, StreamService::class.java).setAction(ACTION_START),
+            )
+        }
+
+        fun stop(context: Context) {
+            context.startService(Intent(context, StreamService::class.java).setAction(ACTION_STOP))
+        }
+    }
+}

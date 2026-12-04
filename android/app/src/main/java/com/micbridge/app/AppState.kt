@@ -1,0 +1,47 @@
+package com.micbridge.app
+
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+enum class LinkStatus { IDLE, CONNECTING, CONNECTED }
+
+data class LinkState(
+    val streaming: Boolean = false,
+    val status: LinkStatus = LinkStatus.IDLE,
+    val pcName: String? = null,
+    val target: String = "",
+    val viaUsb: Boolean = false,
+    val pingMs: Int? = null,
+    val hint: String? = null,
+)
+
+/** Process-wide state shared by the UI and the streaming service. */
+object AppState {
+    private val _link = MutableStateFlow(LinkState())
+    val link: StateFlow<LinkState> = _link.asStateFlow()
+
+    val muted = MutableStateFlow(false)
+
+    /** Input level 0..1 (‑60…0 dBFS), updated ~30 times a second while streaming. */
+    val level = MutableStateFlow(0f)
+
+    /** True while the activity is visible; network discovery runs only then. */
+    val uiVisible = MutableStateFlow(false)
+
+    /** Bumped when microphone settings change, so the recorder restarts with them. */
+    val audioConfigVersion = MutableStateFlow(0)
+
+    /** Bumped when the target PC or mode changes, so the link reconnects. */
+    val connectionVersion = MutableStateFlow(0)
+
+    fun updateLink(block: (LinkState) -> LinkState) = _link.update(block)
+    fun resetLink() {
+        _link.value = LinkState()
+    }
+
+    fun toggleMute() = muted.update { !it }
+    fun bumpAudioConfig() = audioConfigVersion.update { it + 1 }
+    fun bumpConnection() = connectionVersion.update { it + 1 }
+}

@@ -1,0 +1,51 @@
+using System;
+using System.IO;
+using System.Text.Json;
+
+namespace MicBridge.Services;
+
+public sealed class AppSettings
+{
+    public string? OutputDeviceId { get; set; }
+    public double GainDb { get; set; }
+    public bool HighPass { get; set; } = true;
+    public bool Gate { get; set; }
+    public double GateThresholdDb { get; set; } = -45;
+    public double BufferMs { get; set; } = 40;
+    public bool Monitor { get; set; }
+    public bool AutoUsb { get; set; } = true;
+    public string? AdbPath { get; set; }
+    public bool CloseToTray { get; set; } = true;
+    public bool StartMinimized { get; set; }
+    public bool TrayHintShown { get; set; }
+
+    private static string FilePath =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MicBridge", "settings.json");
+
+    public static AppSettings Load()
+    {
+        try
+        {
+            if (File.Exists(FilePath))
+                return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath)) ?? new AppSettings();
+        }
+        catch (Exception)
+        {
+            // broken file: start with defaults
+        }
+        return new AppSettings();
+    }
+
+    public void Save()
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+            File.WriteAllText(FilePath, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+        }
+        catch (Exception)
+        {
+            // not critical
+        }
+    }
+}
