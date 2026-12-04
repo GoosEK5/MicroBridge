@@ -19,6 +19,11 @@ public sealed class AppSettings
     public bool StartMinimized { get; set; }
     public bool TrayHintShown { get; set; }
     public string Theme { get; set; } = "Dark";
+    public double? WindowLeft { get; set; }
+    public double? WindowTop { get; set; }
+    public double? WindowWidth { get; set; }
+    public double? WindowHeight { get; set; }
+    public bool WindowMaximized { get; set; }
 
     private static string FilePath =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MicBridge", "settings.json");

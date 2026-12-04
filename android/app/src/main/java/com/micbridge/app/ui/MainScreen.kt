@@ -55,6 +55,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.micbridge.app.AppSettings
@@ -96,99 +98,181 @@ fun MainScreen(
     }
     val found by discovery.found.collectAsState()
 
-    fun selectHost(newHost: String) {
+    fun selectHost(newHost: String, name: String) {
         host = newHost
         settings.host = newHost
+        settings.hostName = name
         AppState.bumpConnection()
     }
 
-    // The first PC found becomes the target automatically if none was chosen yet.
     LaunchedEffect(found) {
-        if (host.isBlank() && found.size == 1) selectHost(found[0].host)
+        val savedName = settings.hostName
+        if (host.isBlank() && found.size == 1) {
+            // The only PC around becomes the target automatically.
+            selectHost(found[0].host, found[0].name)
+        } else if (savedName.isNotBlank() && found.none { it.host == host }) {
+            // The chosen PC got a new IP from the router: follow it by name.
+            found.firstOrNull { it.name == savedName }?.let { selectHost(it.host, it.name) }
+        }
     }
 
-    Column(
-        modifier = Modifier
+    BoxWithConstraints(
+        Modifier
             .fillMaxSize()
             .background(Palette.Bg)
-            .verticalScroll(rememberScrollState())
-            .windowInsetsPadding(WindowInsets.safeDrawing)
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+            .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
-        Header(link, muted)
+        // Adapt to the screen: two columns on tablets, foldables and phones in landscape,
+        // one centred column of limited width otherwise, smaller pieces on small screens.
+        val twoPane = maxWidth >= 720.dp
+        val narrow = maxWidth < 360.dp
+        val micSize = when {
+            maxHeight < 480.dp -> 148.dp
+            narrow -> 168.dp
+            else -> 200.dp
+        }
+        val sidePadding = if (narrow) 14.dp else 20.dp
 
-        HeroCard(
-            link = link,
-            muted = muted,
-            level = level,
-            onToggle = { if (link.streaming) onStop() else onStart() },
-            onMute = { AppState.toggleMute() },
-        )
-
-        SectionTitle("Підключення")
-        ModeSwitch(mode) { newMode ->
-            if (newMode != mode) {
-                mode = newMode
-                settings.mode = newMode
-                AppState.bumpConnection()
+        val header: @Composable () -> Unit = { Header(link, muted) }
+        val hero: @Composable () -> Unit = {
+            HeroCard(
+                link = link,
+                muted = muted,
+                level = level,
+                micSize = micSize,
+                onToggle = { if (link.streaming) onStop() else onStart() },
+                onMute = { AppState.toggleMute() },
+            )
+        }
+        val connection: @Composable () -> Unit = {
+            SectionTitle("Підключення")
+            ModeSwitch(mode) { newMode ->
+                if (newMode != mode) {
+                    mode = newMode
+                    settings.mode = newMode
+                    AppState.bumpConnection()
+                }
+            }
+            if (mode == ConnectionMode.WIFI) {
+                WifiPanel(found = found, selectedHost = host, onSelect = { h, name -> selectHost(h, name) })
+            } else {
+                UsbPanel()
             }
         }
-        if (mode == ConnectionMode.WIFI) {
-            WifiPanel(found = found, selectedHost = host, onSelect = { selectHost(it) })
-        } else {
-            UsbPanel()
-        }
-
-        SectionTitle("Мікрофон")
-        Panel {
-            MicSource.entries.forEachIndexed { index, source ->
-                if (index > 0) HorizontalDivider(color = Palette.Outline, modifier = Modifier.padding(vertical = 4.dp))
-                ChoiceRow(source.title, source.subtitle, selected = source == micSource) {
-                    micSource = source
-                    settings.micSource = source
+        val microphone: @Composable () -> Unit = {
+            SectionTitle("Мікрофон")
+            Panel {
+                MicSource.entries.forEachIndexed { index, source ->
+                    if (index > 0) HorizontalDivider(color = Palette.Outline, modifier = Modifier.padding(vertical = 4.dp))
+                    ChoiceRow(source.title, source.subtitle, selected = source == micSource) {
+                        micSource = source
+                        settings.micSource = source
+                        AppState.bumpAudioConfig()
+                    }
+                }
+            }
+            Panel {
+                ToggleRow("Шумозаглушення", "Фільтр шуму, вбудований у телефон", noiseSuppression) {
+                    noiseSuppression = it
+                    settings.noiseSuppression = it
+                    AppState.bumpAudioConfig()
+                }
+                HorizontalDivider(color = Palette.Outline, modifier = Modifier.padding(vertical = 8.dp))
+                ToggleRow("Автопідсилення", "Телефон сам вирівнює гучність голосу", autoGain) {
+                    autoGain = it
+                    settings.autoGain = it
                     AppState.bumpAudioConfig()
                 }
             }
         }
-        Panel {
-            ToggleRow("Шумозаглушення", "Фільтр шуму, вбудований у телефон", noiseSuppression) {
-                noiseSuppression = it
-                settings.noiseSuppression = it
-                AppState.bumpAudioConfig()
-            }
-            HorizontalDivider(color = Palette.Outline, modifier = Modifier.padding(vertical = 8.dp))
-            ToggleRow("Автопідсилення", "Телефон сам вирівнює гучність голосу", autoGain) {
-                autoGain = it
-                settings.autoGain = it
-                AppState.bumpAudioConfig()
+        val appearance: @Composable () -> Unit = {
+            SectionTitle("Вигляд")
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(Palette.Surface)
+                    .padding(4.dp),
+            ) {
+                val icons = !narrow
+                ModeTab("Темна", Icons.Rounded.DarkMode, theme == AppTheme.DARK, Modifier.weight(1f), icons) { onThemeChange(AppTheme.DARK) }
+                ModeTab("Світла", Icons.Rounded.LightMode, theme == AppTheme.LIGHT, Modifier.weight(1f), icons) { onThemeChange(AppTheme.LIGHT) }
+                ModeTab("Різдвяна", Icons.Rounded.AcUnit, theme == AppTheme.CHRISTMAS, Modifier.weight(1f), icons) { onThemeChange(AppTheme.CHRISTMAS) }
             }
         }
-        SectionTitle("Вигляд")
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
-                .background(Palette.Surface)
-                .padding(4.dp),
-        ) {
-            ModeTab("Темна", Icons.Rounded.DarkMode, theme == AppTheme.DARK, Modifier.weight(1f)) { onThemeChange(AppTheme.DARK) }
-            ModeTab("Світла", Icons.Rounded.LightMode, theme == AppTheme.LIGHT, Modifier.weight(1f)) { onThemeChange(AppTheme.LIGHT) }
-            ModeTab("Різдвяна", Icons.Rounded.AcUnit, theme == AppTheme.CHRISTMAS, Modifier.weight(1f)) { onThemeChange(AppTheme.CHRISTMAS) }
+        val footer: @Composable () -> Unit = {
+            Text(
+                "Підсилення, шумовий поріг і фільтр гулу налаштовуються в програмі на ПК.",
+                color = Palette.TextSecondary,
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+            )
+            Text(
+                "MicBridge ${BuildConfig.VERSION_NAME}",
+                color = Palette.TextMuted,
+                fontSize = 12.sp,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                textAlign = TextAlign.Center,
+            )
         }
-        Text(
-            "Підсилення, шумовий поріг і фільтр гулу налаштовуються в програмі на ПК.",
-            color = Palette.TextSecondary,
-            fontSize = 13.sp,
-            lineHeight = 18.sp,
-        )
-        Text(
-            "MicBridge ${BuildConfig.VERSION_NAME}",
-            color = Palette.TextMuted,
-            fontSize = 12.sp,
-            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-            textAlign = TextAlign.Center,
-        )
+
+        if (twoPane) {
+            Row(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .widthIn(max = 1080.dp)
+                    .fillMaxHeight()
+                    .padding(horizontal = sidePadding),
+                horizontalArrangement = Arrangement.spacedBy(24.dp),
+            ) {
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState())
+                        .padding(vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    header()
+                    hero()
+                    connection()
+                }
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState())
+                        .padding(vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    microphone()
+                    appearance()
+                    footer()
+                }
+            }
+        } else {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Column(
+                    Modifier
+                        .widthIn(max = 600.dp)
+                        .fillMaxWidth()
+                        .padding(horizontal = sidePadding, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    header()
+                    hero()
+                    connection()
+                    microphone()
+                    appearance()
+                    footer()
+                }
+            }
+        }
     }
 }
 
@@ -230,7 +314,14 @@ private fun StatusChip(link: LinkState, muted: Boolean) {
 }
 
 @Composable
-private fun HeroCard(link: LinkState, muted: Boolean, level: Float, onToggle: () -> Unit, onMute: () -> Unit) {
+private fun HeroCard(
+    link: LinkState,
+    muted: Boolean,
+    level: Float,
+    micSize: Dp,
+    onToggle: () -> Unit,
+    onMute: () -> Unit,
+) {
     val (title, subtitle) = when {
         !link.streaming ->
             "Готовий до роботи" to "Натисни на мікрофон, щоб почати трансляцію"
@@ -259,6 +350,7 @@ private fun HeroCard(link: LinkState, muted: Boolean, level: Float, onToggle: ()
                 connected = link.status == LinkStatus.CONNECTED,
                 muted = muted,
                 level = level,
+                size = micSize,
                 onClick = onToggle,
             )
             Spacer(Modifier.height(18.dp))
@@ -324,7 +416,7 @@ private fun Snowfall(modifier: Modifier) {
 
 /** Big round button; the glow around it follows the microphone level. */
 @Composable
-private fun MicButton(active: Boolean, connected: Boolean, muted: Boolean, level: Float, onClick: () -> Unit) {
+private fun MicButton(active: Boolean, connected: Boolean, muted: Boolean, level: Float, size: Dp, onClick: () -> Unit) {
     val target = if (active && !muted) level else 0f
     val animLevel by animateFloatAsState(target, animationSpec = tween(90), label = "level")
     val color = when {
@@ -335,7 +427,7 @@ private fun MicButton(active: Boolean, connected: Boolean, muted: Boolean, level
     }
     val animColor by animateColorAsState(color, label = "micColor")
 
-    Box(Modifier.size(200.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.matchParentSize()) {
             val outer = size.minDimension / 2f
             val base = outer * 0.62f
@@ -345,7 +437,7 @@ private fun MicButton(active: Boolean, connected: Boolean, muted: Boolean, level
         }
         Box(
             Modifier
-                .size(124.dp)
+                .size(size * 0.62f)
                 .clip(CircleShape)
                 .background(animColor)
                 .clickable(onClick = onClick),
@@ -355,7 +447,7 @@ private fun MicButton(active: Boolean, connected: Boolean, muted: Boolean, level
                 imageVector = if (active && muted) Icons.Rounded.MicOff else Icons.Rounded.Mic,
                 contentDescription = if (active) "Зупинити" else "Почати",
                 tint = Palette.OnAccent,
-                modifier = Modifier.size(52.dp),
+                modifier = Modifier.size(size * 0.26f),
             )
         }
     }
@@ -391,25 +483,41 @@ private fun ModeSwitch(mode: ConnectionMode, onChange: (ConnectionMode) -> Unit)
 }
 
 @Composable
-private fun ModeTab(label: String, icon: ImageVector, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun ModeTab(
+    label: String,
+    icon: ImageVector,
+    selected: Boolean,
+    modifier: Modifier,
+    showIcon: Boolean = true,
+    onClick: () -> Unit,
+) {
     val bg by animateColorAsState(if (selected) Palette.SurfaceHigh else Color.Transparent, label = "tab")
     Row(
         modifier
             .clip(RoundedCornerShape(14.dp))
             .background(bg)
             .clickable(onClick = onClick)
-            .padding(vertical = 12.dp),
+            .padding(horizontal = 6.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = if (selected) Palette.Accent else Palette.TextSecondary, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(label, color = if (selected) Palette.TextPrimary else Palette.TextSecondary, fontWeight = FontWeight.Medium)
+        if (showIcon) {
+            Icon(icon, contentDescription = null, tint = if (selected) Palette.Accent else Palette.TextSecondary, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(
+            label,
+            color = if (selected) Palette.TextPrimary else Palette.TextSecondary,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
 @Composable
-private fun WifiPanel(found: List<FoundPc>, selectedHost: String, onSelect: (String) -> Unit) {
+private fun WifiPanel(found: List<FoundPc>, selectedHost: String, onSelect: (host: String, name: String) -> Unit) {
     var manual by remember { mutableStateOf("") }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (found.isEmpty()) {
@@ -422,7 +530,7 @@ private fun WifiPanel(found: List<FoundPc>, selectedHost: String, onSelect: (Str
             }
         }
         for (pc in found) {
-            PcRow(pc.name, pc.host, selected = pc.host == selectedHost) { onSelect(pc.host) }
+            PcRow(pc.name, pc.host, selected = pc.host == selectedHost) { onSelect(pc.host, pc.name) }
         }
         if (selectedHost.isNotBlank() && found.none { it.host == selectedHost }) {
             PcRow("Вибраний вручну", selectedHost, selected = true) {}
@@ -441,7 +549,7 @@ private fun WifiPanel(found: List<FoundPc>, selectedHost: String, onSelect: (Str
             Spacer(Modifier.width(10.dp))
             FilledTonalButton(
                 onClick = {
-                    onSelect(manual)
+                    onSelect(manual, "")
                     manual = ""
                 },
                 enabled = manual.isNotBlank(),

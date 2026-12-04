@@ -43,6 +43,7 @@ class StreamEngine(private val context: Context) {
     fun start() {
         if (running) return
         running = true
+        AppState.muted.value = false
         AppState.updateLink { LinkState(streaming = true, status = LinkStatus.CONNECTING) }
         thread(name = "MicBridge-capture") { captureLoop() }
         thread(name = "MicBridge-net") { netLoop() }
@@ -72,70 +73,82 @@ class StreamEngine(private val context: Context) {
 
         try {
             while (running) {
-                if (recorder == null || configVersion != AppState.audioConfigVersion.value) {
-                    recorder?.release()
-                    recorder = null
-                    configVersion = AppState.audioConfigVersion.value
-                    recorder = Recorder.open(context, settings)
-                    if (recorder == null) {
-                        AppState.updateLink {
-                            if (running) it.copy(hint = "Не вдалося відкрити мікрофон. Можливо, його зайняла інша програма.") else it
+                try {
+                    if (recorder == null || configVersion != AppState.audioConfigVersion.value) {
+                        recorder?.release()
+                        recorder = null
+                        configVersion = AppState.audioConfigVersion.value
+                        recorder = Recorder.open(context, settings)
+                        if (recorder == null) {
+                            AppState.updateLink {
+                                if (running) it.copy(hint = "Не вдалося відкрити мікрофон. Можливо, його зайняла інша програма.") else it
+                            }
+                            sleep(1000)
+                            continue
                         }
-                        sleep(1000)
+                    }
+                    val rec = recorder ?: continue
+
+                    val n = rec.read(frame)
+                    if (n <= 0) {
+                        rec.release()
+                        recorder = null
+                        sleep(200)
                         continue
                     }
-                }
-                val rec = recorder ?: continue
 
-                val n = rec.read(frame)
-                if (n <= 0) {
-                    rec.release()
+                    // level meter (throttled to ~33 updates per second)
+                    for (i in 0 until n) {
+                        val v = abs(frame[i].toInt())
+                        if (v > peakAcc) peakAcc = v
+                    }
+                    if (++framesSinceLevel >= 3) {
+                        AppState.level.value = levelFromPeak(peakAcc)
+                        peakAcc = 0
+                        framesSinceLevel = 0
+                    }
+
+                    val t = transport ?: continue
+                    val muted = AppState.muted.value
+                    if (muted) Arrays.fill(frame, 0, n, 0.toShort())
+
+                    Protocol.writeAudioHeader(packet, seq++, if (muted) Protocol.FLAG_MUTED else 0)
+                    var o = Protocol.AUDIO_HEADER
+                    for (i in 0 until n) {
+                        val s = frame[i].toInt()
+                        packet[o] = s.toByte()
+                        packet[o + 1] = (s shr 8).toByte()
+                        o += 2
+                    }
+
+                    try {
+                        t.send(packet, o)
+                        val now = SystemClock.elapsedRealtime()
+                        if (now - lastPing >= 1000) {
+                            lastPing = now
+                            t.send(Protocol.ping(System.nanoTime()))
+                        }
+                        val quiet = now - lastReplyAt > 3000
+                        val helloEvery = if (pcName == null || quiet) 1000 else 5000
+                        if (now - lastHello >= helloEvery) {
+                            lastHello = now
+                            t.send(Protocol.hello(deviceName))
+                        }
+                    } catch (e: IOException) {
+                        // the network thread notices the broken link and reconnects
+                    }
+                } catch (e: Exception) {
+                    // e.g. the microphone was taken away: reopen it instead of giving up
+                    AppState.updateLink { if (running) it.copy(hint = "Помилка запису: ${e.message}. Пробую ще раз…") else it }
+                    try {
+                        recorder?.release()
+                    } catch (ex: Exception) {
+                        // already gone
+                    }
                     recorder = null
-                    sleep(200)
-                    continue
-                }
-
-                // level meter (throttled to ~33 updates per second)
-                for (i in 0 until n) {
-                    val v = abs(frame[i].toInt())
-                    if (v > peakAcc) peakAcc = v
-                }
-                if (++framesSinceLevel >= 3) {
-                    AppState.level.value = levelFromPeak(peakAcc)
-                    peakAcc = 0
-                    framesSinceLevel = 0
-                }
-
-                val t = transport ?: continue
-                val muted = AppState.muted.value
-                if (muted) Arrays.fill(frame, 0, n, 0.toShort())
-
-                Protocol.writeAudioHeader(packet, seq++, if (muted) Protocol.FLAG_MUTED else 0)
-                var o = Protocol.AUDIO_HEADER
-                for (i in 0 until n) {
-                    val s = frame[i].toInt()
-                    packet[o] = s.toByte()
-                    packet[o + 1] = (s shr 8).toByte()
-                    o += 2
-                }
-
-                try {
-                    t.send(packet, o)
-                    val now = SystemClock.elapsedRealtime()
-                    if (now - lastPing >= 1000) {
-                        lastPing = now
-                        t.send(Protocol.ping(System.nanoTime()))
-                    }
-                    if (pcName == null && now - lastHello >= 1000) {
-                        lastHello = now
-                        t.send(Protocol.hello(deviceName))
-                    }
-                } catch (e: IOException) {
-                    // the network thread notices the broken link and reconnects
+                    sleep(500)
                 }
             }
-        } catch (e: Exception) {
-            AppState.updateLink { if (running) it.copy(hint = "Помилка запису: ${e.message}") else it }
         } finally {
             recorder?.release()
             transport?.let { t ->

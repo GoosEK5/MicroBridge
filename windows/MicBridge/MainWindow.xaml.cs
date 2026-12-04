@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
 using MicBridge.Services;
 using MicBridge.ViewModels;
 
@@ -8,11 +9,15 @@ namespace MicBridge;
 
 public partial class MainWindow : Window
 {
+    /// <summary>From this width the settings move into a second column.</summary>
+    private const double TwoColumnWidth = 980;
+
     private readonly MainViewModel _vm;
     private readonly TrayIcon _tray = new();
     private readonly HotkeyManager _hotkey = new();
     private bool _exiting;
     private bool _cleaned;
+    private bool? _twoColumns;
 
     public MainWindow(MainViewModel vm)
     {
@@ -26,11 +31,20 @@ public partial class MainWindow : Window
         _vm.TrayStateChanged += () => _tray.Update(_vm.TrayText, _vm.IsMuted);
 
         _hotkey.Pressed += () => _vm.IsMuted = !_vm.IsMuted;
-        _hotkey.Register(this);
+        if (!_hotkey.Register(this)) _vm.HotkeyHint = "Ctrl+Alt+M зайнята";
+
+        ApplySavedBounds();
+        UpdateLayoutMode();
+        SizeChanged += (_, _) => UpdateLayoutMode();
 
         // A maximized WindowChrome window hangs slightly off-screen; pad it back in.
         StateChanged += (_, _) =>
-            RootGrid.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
+        {
+            Thickness b = SystemParameters.WindowResizeBorderThickness;
+            RootGrid.Margin = WindowState == WindowState.Maximized
+                ? new Thickness(b.Left + 4, b.Top + 4, b.Right + 4, b.Bottom + 4)
+                : new Thickness(0);
+        };
         Closing += OnClosing;
     }
 
@@ -43,11 +57,82 @@ public partial class MainWindow : Window
         Topmost = false;
     }
 
+    // ------------------------------------------------------------------ screen size
+
+    /// <summary>
+    /// Puts the window back where it was if that spot is still on a screen, and never lets it
+    /// be taller or wider than the screen (small laptops, 150–200 % scaling).
+    /// </summary>
+    private void ApplySavedBounds()
+    {
+        AppSettings s = _vm.Settings;
+        Rect work = SystemParameters.WorkArea;
+        double vLeft = SystemParameters.VirtualScreenLeft;
+        double vTop = SystemParameters.VirtualScreenTop;
+        double vRight = vLeft + SystemParameters.VirtualScreenWidth;
+        double vBottom = vTop + SystemParameters.VirtualScreenHeight;
+
+        bool restored = false;
+        if (s.WindowLeft is double left && s.WindowTop is double top &&
+            s.WindowWidth is double width && s.WindowHeight is double height &&
+            width >= 300 && height >= 300 &&
+            left + 120 <= vRight && left + width - 120 >= vLeft &&
+            top >= vTop - 8 && top + 40 <= vBottom)
+        {
+            WindowStartupLocation = WindowStartupLocation.Manual;
+            Left = left;
+            Top = top;
+            Width = width;
+            Height = Math.Min(height, vBottom - top - 8);
+            if (s.WindowMaximized) WindowState = WindowState.Maximized;
+            restored = true;
+        }
+
+        if (!restored)
+        {
+            Width = Math.Min(Width, work.Width - 24);
+            Height = Math.Min(Height, work.Height - 24);
+        }
+        MinWidth = Math.Min(MinWidth, Math.Max(360, work.Width - 24));
+        MinHeight = Math.Min(MinHeight, Math.Max(300, work.Height - 24));
+    }
+
+    private void SaveBounds()
+    {
+        Rect r = WindowState == WindowState.Normal ? new Rect(Left, Top, ActualWidth, ActualHeight) : RestoreBounds;
+        if (r.IsEmpty || double.IsNaN(r.Left) || r.Width < 100 || r.Height < 100) return;
+        AppSettings s = _vm.Settings;
+        s.WindowLeft = r.Left;
+        s.WindowTop = r.Top;
+        s.WindowWidth = r.Width;
+        s.WindowHeight = r.Height;
+        s.WindowMaximized = WindowState == WindowState.Maximized;
+    }
+
+    /// <summary>One column in a normal window; two side by side when it is wide or maximized.</summary>
+    private void UpdateLayoutMode()
+    {
+        bool two = ActualWidth >= TwoColumnWidth;
+        if (_twoColumns == two) return;
+        _twoColumns = two;
+
+        ContentGrid.ColumnDefinitions[1].Width = two ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        Grid.SetColumn(RightPanel, two ? 1 : 0);
+        Grid.SetRow(RightPanel, two ? 0 : 1);
+        RightPanel.Margin = two ? new Thickness(24, 0, 0, 0) : new Thickness(0);
+        ProcessingTitle.Margin = two ? new Thickness(4, 0, 0, 8) : new Thickness(4, 22, 0, 8);
+        ContentGrid.MaxWidth = two ? 1180 : 620;
+    }
+
+    // ------------------------------------------------------------------ closing
+
     private void OnClosing(object? sender, CancelEventArgs e)
     {
+        SaveBounds();
         if (_exiting || !_vm.CloseToTray) return;
         e.Cancel = true;
         Hide();
+        _vm.Settings.Save();
         if (!_vm.Settings.TrayHintShown)
         {
             _tray.ShowHint("MicBridge працює далі",
@@ -69,9 +154,10 @@ public partial class MainWindow : Window
         if (!_cleaned)
         {
             _cleaned = true;
+            SaveBounds();
             _hotkey.Dispose();
             _tray.Dispose();
-            _vm.Dispose();
+            _vm.Dispose(); // saves the settings, window position included
             Application.Current.Shutdown();
         }
     }

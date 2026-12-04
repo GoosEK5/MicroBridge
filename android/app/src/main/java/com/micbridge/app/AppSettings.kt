@@ -46,6 +46,11 @@ class AppSettings(context: Context) {
         get() = prefs.getString("host", "") ?: ""
         set(value) = prefs.edit().putString("host", value.trim()).apply()
 
+    /** Name of the chosen PC, to find it again when its IP changes (DHCP). */
+    var hostName: String
+        get() = prefs.getString("hostName", "") ?: ""
+        set(value) = prefs.edit().putString("hostName", value).apply()
+
     var micSource: MicSource
         get() = enumOr(prefs.getString("micSource", null), MicSource.VOICE)
         set(value) = prefs.edit().putString("micSource", value.name).apply()

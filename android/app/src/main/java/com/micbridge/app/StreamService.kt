@@ -39,7 +39,8 @@ class StreamService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> stopStreaming()
-            ACTION_TOGGLE_MUTE -> AppState.toggleMute()
+            // A tap on a stale notification after the app was killed: nothing to mute, just go away.
+            ACTION_TOGGLE_MUTE -> if (engine != null) AppState.toggleMute() else stopSelf()
             else -> startStreaming()
         }
         return START_NOT_STICKY

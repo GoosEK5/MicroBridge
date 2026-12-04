@@ -35,6 +35,9 @@ public sealed class AudioEngine : IDisposable
     public Dsp Dsp { get; } = new(SampleRate);
     public JitterBuffer Buffer => _main;
     public string? OutputDeviceId { get; private set; }
+
+    /// <summary>True while the output device is open and playing.</summary>
+    public bool IsOutputActive => _out != null && _out.PlaybackState == PlaybackState.Playing;
     public string? LastError { get; private set; }
 
     /// <summary>Raised (on an audio thread) when an output device stops unexpectedly, e.g. it was removed.</summary>

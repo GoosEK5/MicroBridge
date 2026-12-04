@@ -79,6 +79,8 @@ public sealed class NetServer : IDisposable
     private volatile bool _stopping;
 
     private IClientChannel? _active;
+    private string _activeName = "";
+    private readonly Dictionary<string, string> _names = new();
     private long _lastSeen;
     private uint _expectedSeq;
     private bool _hasSeq;
@@ -258,15 +260,35 @@ public sealed class NetServer : IDisposable
         }
     }
 
+    /// <summary>
+    /// Makes this phone the active one. A repeated HELLO from the active phone only refreshes it
+    /// (no new session); names are remembered, so a phone that comes back after a pause or
+    /// a PC-side restart keeps its name even before it says hello again.
+    /// </summary>
     private void Activate(IClientChannel ch, string name)
     {
+        ClientInfo? changed = null;
         lock (_gate)
         {
-            _active = ch;
+            string key = ch.IsUsb ? "usb" : ch.Address;
+            if (!string.IsNullOrWhiteSpace(name)) _names[key] = name;
+            else if (_names.TryGetValue(key, out string? known)) name = known;
+            string display = string.IsNullOrWhiteSpace(name) ? "Телефон" : name;
+
+            bool same = _active != null && Equals(_active, ch);
             _lastSeen = Environment.TickCount64;
-            _hasSeq = false;
+            if (!same)
+            {
+                _active = ch;
+                _hasSeq = false;
+            }
+            if (!same || display != _activeName)
+            {
+                _activeName = display;
+                changed = new ClientInfo(display, ch.IsUsb, ch.Address);
+            }
         }
-        Connected?.Invoke(new ClientInfo(string.IsNullOrWhiteSpace(name) ? "Телефон" : name, ch.IsUsb, ch.Address));
+        if (changed != null) Connected?.Invoke(changed);
     }
 
     /// <summary>True for the active phone; a phone talking while nobody is active becomes active.</summary>

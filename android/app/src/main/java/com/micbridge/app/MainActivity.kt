@@ -1,9 +1,12 @@
 package com.micbridge.app
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -24,10 +27,16 @@ class MainActivity : ComponentActivity() {
 
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-            if (hasPermission(Manifest.permission.RECORD_AUDIO)) {
-                StreamService.start(this)
-            } else {
-                Toast.makeText(this, "Без доступу до мікрофона трансляція неможлива", Toast.LENGTH_LONG).show()
+            when {
+                hasPermission(Manifest.permission.RECORD_AUDIO) -> StreamService.start(this)
+                !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO) -> {
+                    // "Don't ask again": the system won't show the dialog any more, so open the app's settings.
+                    Toast.makeText(this, "Дозволь доступ до мікрофона в налаштуваннях застосунку", Toast.LENGTH_LONG).show()
+                    startActivity(
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)),
+                    )
+                }
+                else -> Toast.makeText(this, "Без доступу до мікрофона трансляція неможлива", Toast.LENGTH_LONG).show()
             }
         }
 

@@ -22,7 +22,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private readonly DispatcherTimer _meterTimer;
     private readonly DispatcherTimer _usbTimer;
     private readonly DispatcherTimer _saveTimer;
-    private readonly HashSet<string> _reversed = new();
+    private readonly Dictionary<string, DateTime> _reversedAt = new();
+    private readonly DispatcherTimer _deviceTimer;
+    private readonly DeviceWatcher? _deviceWatcher;
 
     private string? _adbPath;
     private bool _usbBusy;
@@ -54,14 +56,18 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _audio.Dsp.GateEnabled = _gateEnabled;
         _audio.Dsp.GateThresholdDb = (float)_gateThresholdDb;
         _audio.SetBufferMs((int)_bufferMs);
-        _audio.OutputFailed += msg => _ui.InvokeAsync(() => OutputError = "Пристрій виводу зупинився: " + msg);
+        _audio.OutputFailed += msg => _ui.InvokeAsync(() =>
+        {
+            OutputError = "Пристрій виводу зупинився: " + msg;
+            ScheduleDeviceRefresh();
+        });
 
         _server.Connected += info => _ui.InvokeAsync(() => OnConnected(info));
         _server.Disconnected += () => _ui.InvokeAsync(OnDisconnected);
         _server.AudioReceived += OnAudio;
 
         ToggleMuteCommand = new RelayCommand(() => IsMuted = !IsMuted);
-        RefreshDevicesCommand = new RelayCommand(RefreshDevices);
+        RefreshDevicesCommand = new RelayCommand(() => RefreshDevices(force: true));
         DownloadCableCommand = new RelayCommand(() => SystemIntegration.OpenUrl("https://vb-audio.com/Cable/"));
         OpenSoundSettingsCommand = new RelayCommand(SystemIntegration.OpenRecordingDevices);
         FirewallCommand = new RelayCommand(async () => await AddFirewallRule());
@@ -74,6 +80,25 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _meterTimer.Tick += (_, _) => OnMeterTick();
         _usbTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         _usbTimer.Tick += async (_, _) => await UsbTick(force: false);
+        // Windows tells us when audio devices appear or disappear (VB-Cable installed,
+        // headphones plugged in): refresh the list shortly after, without restarting the sound.
+        _deviceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(800) };
+        _deviceTimer.Tick += (_, _) =>
+        {
+            _deviceTimer.Stop();
+            RefreshDevices(force: false);
+            if (_monitor) ApplyMonitor();
+        };
+        try
+        {
+            _deviceWatcher = new DeviceWatcher();
+            _deviceWatcher.Changed += () => _ui.InvokeAsync(ScheduleDeviceRefresh);
+        }
+        catch (Exception)
+        {
+            _deviceWatcher = null; // the manual refresh button still works
+        }
+
         _saveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(600) };
         _saveTimer.Tick += (_, _) =>
         {
@@ -94,8 +119,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             ServerError = $"Не вдалося відкрити порт {Protocol.Port}: {ex.Message}";
         }
 
-        RefreshDevices();
-        if (_monitor) ApplyMonitor();
+        RefreshDevices(force: true);
         LocalAddresses = string.Join("   ", SystemIntegration.GetLocalIPv4());
         RefreshAdb();
         UpdateConnectionTexts();
@@ -148,10 +172,14 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     private void OnConnected(ClientInfo info)
     {
-        _audio.ClearBuffers();
-        _server.ResetStats();
-        _prevReceived = 0;
-        _prevLost = 0;
+        bool newSession = !IsConnected || info.IsUsb != IsUsbConnection || info.Address != _connAddress;
+        if (newSession)
+        {
+            _audio.ClearBuffers();
+            _server.ResetStats();
+            _prevReceived = 0;
+            _prevLost = 0;
+        }
         IsConnected = true;
         IsUsbConnection = info.IsUsb;
         _connAddress = info.Address;
@@ -248,6 +276,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public string MuteButtonText => IsMuted ? "Увімкнути мікрофон" : "Вимкнути мікрофон";
 
+    private string _hotkeyHint = "Ctrl+Alt+M";
+    /// <summary>Shown on the mute button; says so when another program already uses the shortcut.</summary>
+    public string HotkeyHint { get => _hotkeyHint; set => Set(ref _hotkeyHint, value); }
+
     // ================================================================== output device
 
     public ObservableCollection<OutputDevice> Devices { get; } = new();
@@ -271,7 +303,13 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private string? _outputError;
     public string? OutputError { get => _outputError; private set => Set(ref _outputError, value); }
 
-    private void RefreshDevices()
+    private void ScheduleDeviceRefresh()
+    {
+        _deviceTimer.Stop();
+        _deviceTimer.Start();
+    }
+
+    private void RefreshDevices(bool force)
     {
         List<OutputDevice> list;
         try
@@ -292,10 +330,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _suppressDeviceChange = false;
 
         CableMissing = !list.Any(d => d.IsVirtualCable);
-        ApplyOutput();
+        ApplyOutput(force);
     }
 
-    private void ApplyOutput()
+    private void ApplyOutput(bool force = true)
     {
         OutputDevice? d = _selectedDevice;
         if (d != null && _s.OutputDeviceId != d.Id)
@@ -304,8 +342,13 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             ScheduleSave();
         }
 
-        bool ok = _audio.SetOutputDevice(d?.Id);
-        OutputError = ok ? null : $"Не вдалося відкрити «{d?.Name}»: {_audio.LastError}";
+        // An automatic refresh leaves a device that is already playing alone (no audio gap).
+        bool unchanged = !force && d != null && d.Id == _audio.OutputDeviceId && _audio.IsOutputActive;
+        if (!unchanged)
+        {
+            bool ok = _audio.SetOutputDevice(d?.Id);
+            OutputError = ok ? null : $"Не вдалося відкрити «{d?.Name}»: {_audio.LastError}";
+        }
 
         if (d == null)
             OutputHint = "Вибери пристрій, куди подавати звук з телефона.";
@@ -314,7 +357,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         else
             OutputHint = "Звук іде на цей пристрій. Щоб інші програми бачили телефон як мікрофон, потрібен VB-Cable.";
 
-        if (_monitor) ApplyMonitor();
+        if (_monitor && !unchanged) ApplyMonitor();
     }
 
     // ================================================================== processing
@@ -483,11 +526,15 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
             foreach (AdbDevice d in ready)
             {
-                // adb reverse is cheap and idempotent; repeating it survives adb restarts.
-                if (await Adb.ReverseAsync(adb, d.Serial, Protocol.Port)) _reversed.Add(d.Serial);
-                else _reversed.Remove(d.Serial);
+                // Repeated now and then, so the forwarding survives an adb restart.
+                bool due = force || !_reversedAt.TryGetValue(d.Serial, out DateTime at) ||
+                           DateTime.UtcNow - at > TimeSpan.FromSeconds(30);
+                if (!due) continue;
+                if (await Adb.ReverseAsync(adb, d.Serial, Protocol.Port)) _reversedAt[d.Serial] = DateTime.UtcNow;
+                else _reversedAt.Remove(d.Serial);
             }
-            _reversed.RemoveWhere(serial => ready.All(d => d.Serial != serial));
+            foreach (string gone in _reversedAt.Keys.Where(serial => ready.All(d => d.Serial != serial)).ToList())
+                _reversedAt.Remove(gone);
 
             if (devices.Any(d => d.State == "unauthorized"))
                 AdbStatus = "На телефоні з'явився запит — дозволь налагодження по USB для цього ПК.";
@@ -495,7 +542,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 AdbStatus = devices.Count == 0
                     ? "Телефон по USB не знайдено. Підключи кабель і ввімкни «Налагодження по USB»."
                     : $"Телефон знайдено, але він ще не готовий ({devices[0].State}).";
-            else if (_reversed.Count > 0)
+            else if (_reversedAt.Count > 0)
                 AdbStatus = $"USB готовий: {string.Join(", ", ready.Select(d => d.Model ?? d.Serial))}. На телефоні вибери режим USB.";
             else
                 AdbStatus = "Не вдалося налаштувати переадресацію USB. Спробуй перепідключити кабель.";
@@ -627,6 +674,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _meterTimer.Stop();
         _usbTimer.Stop();
         _saveTimer.Stop();
+        _deviceTimer.Stop();
+        _deviceWatcher?.Dispose();
         _s.Save();
         _server.Dispose();
         _audio.Dispose();

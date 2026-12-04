@@ -12,6 +12,7 @@
     <AssemblyName>MicBridge</AssemblyName>
     <RootNamespace>MicBridge</RootNamespace>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
     <Version>0.1.0</Version>
     <Product>MicBridge</Product>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
