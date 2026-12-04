@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MicOff
 import androidx.compose.material.icons.rounded.QrCodeScanner
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Usb
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.AlertDialog
@@ -33,6 +34,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -73,6 +75,8 @@ import com.micbridge.app.LinkStatus
 import com.micbridge.app.MicSource
 import com.micbridge.app.PairedPc
 import com.micbridge.app.StreamEngine
+import com.micbridge.app.UpdateState
+import com.micbridge.app.Updates
 import com.micbridge.app.net.Discovery
 import com.micbridge.app.net.FoundPc
 import com.micbridge.app.net.PairingKey
@@ -89,12 +93,16 @@ fun MainScreen(
     onStop: () -> Unit,
     onBlackScreen: () -> Unit,
     onScanQr: () -> Unit,
+    onCheckUpdates: () -> Unit,
+    onUpdateAction: () -> Unit,
+    onPostponeUpdate: () -> Unit,
 ) {
     val link by AppState.link.collectAsState()
     val muted by AppState.muted.collectAsState()
     val level by AppState.level.collectAsState()
     val visible by AppState.uiVisible.collectAsState()
     val pairingVersion by AppState.pairingVersion.collectAsState()
+    val update by AppState.update.collectAsState()
     val context = LocalContext.current
 
     var mode by remember { mutableStateOf(settings.mode) }
@@ -178,7 +186,10 @@ fun MainScreen(
         }
         val sidePadding = if (narrow) 14.dp else 20.dp
 
-        val header: @Composable () -> Unit = { Header(link, muted) }
+        val header: @Composable () -> Unit = {
+            Header(link, muted)
+            UpdateCard(update, onAction = onUpdateAction, onLater = onPostponeUpdate)
+        }
         val hero: @Composable () -> Unit = {
             HeroCard(
                 link = link,
@@ -279,13 +290,16 @@ fun MainScreen(
                 fontSize = 13.sp,
                 lineHeight = 18.sp,
             )
-            Text(
-                "MicBridge ${BuildConfig.VERSION_NAME}",
-                color = Palette.TextMuted,
-                fontSize = 12.sp,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                textAlign = TextAlign.Center,
-            )
+            Column(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("MicBridge ${Updates.current}", color = Palette.TextMuted, fontSize = 12.sp, textAlign = TextAlign.Center)
+                TextButton(onClick = onCheckUpdates) { Text("Перевірити оновлення", color = Palette.Accent, fontSize = 13.sp) }
+                Text(
+                    "Створено з допомогою Claude (Anthropic)",
+                    color = Palette.TextMuted,
+                    fontSize = 12.sp,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
 
         if (twoPane) {
@@ -342,6 +356,97 @@ fun MainScreen(
                     microphone()
                     appearance()
                     footer()
+                }
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------------ update
+
+/** The app's own update, in the colours of the current theme. */
+@Composable
+private fun UpdateCard(state: UpdateState, onAction: () -> Unit, onLater: () -> Unit) {
+    val title: String
+    val text: String?
+    val action: String?
+    when (state) {
+        is UpdateState.Available -> {
+            title = if (state.release.isMajor) "Велике оновлення — ${state.release.display}" else "Оновлення ${state.release.display}"
+            text = state.release.notes.ifBlank { null }
+            action = "Оновити"
+        }
+        is UpdateState.Downloading -> {
+            title = "Завантажую ${state.release.display}…"
+            text = null
+            action = null
+        }
+        is UpdateState.Ready -> {
+            title = "${state.release.display} завантажено"
+            text = "Android попросить підтвердити встановлення. Трансляція зупиниться на кілька секунд."
+            action = "Встановити"
+        }
+        is UpdateState.Failed -> {
+            title = "Оновлення не вдалося"
+            text = state.message
+            action = "Спробувати ще"
+        }
+        UpdateState.UpToDate -> {
+            title = "У тебе найновіша версія"
+            text = "MicBridge ${Updates.current}"
+            action = null
+        }
+        UpdateState.Checking -> {
+            title = "Шукаю оновлення…"
+            text = null
+            action = null
+        }
+        is UpdateState.Updated -> {
+            title = "MicBridge оновлено — ${Updates.current}"
+            text = state.notes.ifBlank { null }
+            action = null
+        }
+        UpdateState.None -> return
+    }
+
+    val shape = RoundedCornerShape(20.dp)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Palette.Surface)
+            .border(1.dp, Palette.Accent, shape)
+            .padding(16.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.SystemUpdate, contentDescription = null, tint = Palette.Accent, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(10.dp))
+            Text(title, color = Palette.TextPrimary, fontWeight = FontWeight.SemiBold)
+        }
+        if (text != null) {
+            Spacer(Modifier.height(6.dp))
+            Text(text, color = Palette.TextSecondary, fontSize = 13.sp, lineHeight = 18.sp, maxLines = 8, overflow = TextOverflow.Ellipsis)
+        }
+        if (state is UpdateState.Downloading) {
+            Spacer(Modifier.height(12.dp))
+            LinearProgressIndicator(
+                progress = { state.progress },
+                modifier = Modifier.fillMaxWidth(),
+                color = Palette.Accent,
+                trackColor = Palette.SurfaceHigh,
+            )
+        }
+        if (state !is UpdateState.Downloading && state !is UpdateState.Checking) {
+            Spacer(Modifier.height(10.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (action != null) {
+                    FilledTonalButton(
+                        onClick = onAction,
+                        colors = ButtonDefaults.filledTonalButtonColors(containerColor = Palette.Accent, contentColor = Palette.OnAccent),
+                    ) { Text(action) }
+                }
+                TextButton(onClick = onLater) {
+                    Text(if (action == null) "Добре" else "Пізніше", color = Palette.TextSecondary)
                 }
             }
         }

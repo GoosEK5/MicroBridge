@@ -28,7 +28,7 @@ public static class Installers
     private static HttpClient CreateHttp()
     {
         var http = new HttpClient { Timeout = TimeSpan.FromMinutes(3) };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("MicBridge/0.1 (Windows)");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("MicBridge/" + AppVersion.Number + " (Windows)");
         return http;
     }
 

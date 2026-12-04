@@ -13,7 +13,8 @@
     <RootNamespace>MicBridge</RootNamespace>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.1.0</Version>
+    <!-- the real number comes from ../../version.properties (the build passes it in) -->
+    <Version>1.0.0</Version>
     <Product>MicBridge</Product>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
@@ -27,6 +28,8 @@
   <ItemGroup>
     <Resource Include="Assets\app.ico" />
     <!-- RNNoise, built by the GitHub workflow from the official 0.2 sources (see build.yml) -->
+    <!-- version number and treat name, see Services/AppVersion.cs -->
+    <EmbeddedResource Include="..\..\version.properties" Link="version.properties" LogicalName="version.properties" />
     <EmbeddedResource Include="native\rnnoise.dll" Condition="Exists('native\rnnoise.dll')" LogicalName="rnnoise.dll" />
   </ItemGroup>
 

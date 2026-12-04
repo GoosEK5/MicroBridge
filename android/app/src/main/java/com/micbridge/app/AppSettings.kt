@@ -110,6 +110,26 @@ class AppSettings(context: Context) {
         get() = prefs.getBoolean("autoBlack", false)
         set(value) = prefs.edit().putBoolean("autoBlack", value).apply()
 
+    /** When the app last looked for an update (ms since epoch). */
+    var lastUpdateCheck: Long
+        get() = prefs.getLong("lastUpdateCheck", 0L)
+        set(value) = prefs.edit().putLong("lastUpdateCheck", value).apply()
+
+    /** A version the user postponed with "Пізніше"; not offered again until a newer one appears. */
+    var postponedUpdate: String
+        get() = prefs.getString("postponedUpdate", "") ?: ""
+        set(value) = prefs.edit().putString("postponedUpdate", value).apply()
+
+    /** The version that ran last time, to say "оновлено" once after an update. */
+    var lastVersionCode: Int
+        get() = prefs.getInt("lastVersionCode", 0)
+        set(value) = prefs.edit().putInt("lastVersionCode", value).apply()
+
+    /** What's new in the update being installed, shown after it. */
+    var updateNotes: String
+        get() = prefs.getString("updateNotes", "") ?: ""
+        set(value) = prefs.edit().putString("updateNotes", value).apply()
+
     var micSource: MicSource
         get() = enumOr(prefs.getString("micSource", null), MicSource.VOICE)
         set(value) = prefs.edit().putString("micSource", value.name).apply()

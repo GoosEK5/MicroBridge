@@ -72,6 +72,53 @@
                     <TextBlock Style="{StaticResource Body}" Foreground="{DynamicResource DangerBrush}" Text="{Binding ServerError}" />
                 </Border>
 
+                <!-- ======================================================= update -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,14" BorderThickness="1" BorderBrush="{DynamicResource AccentBrush}"
+                        Visibility="{Binding UpdateVisible, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="36" Height="36" CornerRadius="10" VerticalAlignment="Top"
+                                    Background="{DynamicResource AccentSoftBrush}">
+                                <Grid>
+                                    <Path Data="{StaticResource UpdateGeometry}" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          Width="18" Height="18" Stretch="Uniform"
+                                          Visibility="{Binding IsChristmasTheme, Converter={StaticResource InvBoolToVis}}" />
+                                    <!-- the Christmas theme gets a snowflake instead -->
+                                    <Path Data="{StaticResource SnowflakeGeometry}" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.8"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                          Width="18" Height="18" Stretch="Uniform"
+                                          Visibility="{Binding IsChristmasTheme, Converter={StaticResource BoolToVis}}" />
+                                </Grid>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource Title}" TextWrapping="Wrap" Text="{Binding UpdateTitle}" />
+                                <TextBlock Style="{StaticResource Body}" Margin="0,2,0,0" Text="{Binding UpdateSubtitle}"
+                                           Visibility="{Binding UpdateSubtitle, Converter={StaticResource NullToVis}}" />
+                            </StackPanel>
+                        </Grid>
+                        <Border Margin="0,12,0,0" Padding="12,10" CornerRadius="10" Background="{DynamicResource SurfaceHighBrush}"
+                                Visibility="{Binding UpdateNotesText, Converter={StaticResource NullToVis}}">
+                            <TextBlock Style="{StaticResource Body}" MaxHeight="170" TextTrimming="CharacterEllipsis"
+                                       Text="{Binding UpdateNotesText}" />
+                        </Border>
+                        <ProgressBar Style="{StaticResource ThinProgress}" Margin="0,14,0,0" Value="{Binding UpdateProgress, Mode=OneWay}"
+                                     Visibility="{Binding UpdateShowsProgress, Converter={StaticResource BoolToVis}}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0"
+                                    Visibility="{Binding UpdateShowsButtons, Converter={StaticResource BoolToVis}}">
+                            <Button Style="{StaticResource AccentButton}" Margin="0,0,14,0" Content="{Binding UpdateActionText}"
+                                    Command="{Binding UpdateActionCommand}"
+                                    Visibility="{Binding UpdateActionText, Converter={StaticResource NullToVis}}" />
+                            <Button Style="{StaticResource LinkButton}" VerticalAlignment="Center" Content="{Binding UpdateDismissText}"
+                                    Foreground="{DynamicResource TextSecondaryBrush}" Command="{Binding UpdateLaterCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
                 <!-- ======================================================= first-run setup -->
                 <Border Style="{StaticResource Card}" Margin="0,0,0,14" BorderThickness="1" BorderBrush="{DynamicResource WarnBrush}"
                         Visibility="{Binding SetupNeeded, Converter={StaticResource BoolToVis}}">
@@ -448,11 +495,24 @@
                                 <TextBlock Style="{StaticResource Body}" Text="Повністю вийти можна через іконку біля годинника." />
                             </StackPanel>
                         </CheckBox>
+                        <Border Style="{StaticResource Divider}" />
+                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AutoUpdate}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Title}" Text="Оновлюватися автоматично" />
+                                <TextBlock Style="{StaticResource Body}" Text="Нова версія завантажується сама й ставиться за один клік або коли виходиш з програми." />
+                            </StackPanel>
+                        </CheckBox>
                     </StackPanel>
                 </Border>
 
-                <TextBlock Style="{StaticResource Body}" Margin="0,20,0,0" HorizontalAlignment="Center" FontSize="12"
-                           Foreground="{DynamicResource TextMutedBrush}" Text="{Binding VersionText}" />
+                <StackPanel Margin="0,20,0,0" HorizontalAlignment="Center">
+                    <TextBlock Style="{StaticResource Body}" HorizontalAlignment="Center" FontSize="12"
+                               Foreground="{DynamicResource TextMutedBrush}" Text="{Binding VersionText}" />
+                    <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Center" FontSize="12.5"
+                            Content="Перевірити оновлення" Command="{Binding CheckUpdatesCommand}" />
+                    <TextBlock Style="{StaticResource Body}" HorizontalAlignment="Center" FontSize="12"
+                               Foreground="{DynamicResource TextMutedBrush}" Text="Створено з допомогою Claude (Anthropic)" />
+                </StackPanel>
             </StackPanel>
             </Grid>
         </ScrollViewer>

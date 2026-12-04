@@ -63,13 +63,16 @@ jobs:
         with:
           dotnet-version: "8.0.x"
       - name: Build MicBridge.exe
-        run: >
-          dotnet publish windows/MicBridge/MicBridge.csproj -c Release -r win-x64
-          --self-contained true
-          -p:PublishSingleFile=true
-          -p:IncludeNativeLibrariesForSelfExtract=true
-          -p:EnableCompressionInSingleFile=true
-          -o out
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path version.properties -Pattern '^version=(.+)$').Matches[0].Groups[1].Value.Trim()
+          dotnet publish windows/MicBridge/MicBridge.csproj -c Release -r win-x64 `
+            --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -p:Version=$version `
+            -o out
       - name: Add licence notices
         shell: pwsh
         run: |
@@ -82,3 +85,39 @@ jobs:
             out/MicBridge.exe
             out/THIRD-PARTY-NOTICES.md
             out/RNNOISE-LICENSE.txt
+
+  # Every new version in version.properties becomes a GitHub release;
+  # both apps look there for updates (the repository must be public for that).
+  release:
+    runs-on: ubuntu-latest
+    needs: [android, windows]
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: MicBridge-android
+          path: dist/android
+      - uses: actions/download-artifact@v4
+        with:
+          name: MicBridge-windows
+          path: dist/windows
+      - name: Publish the release (only for a new version)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(grep '^version=' version.properties | cut -d= -f2 | tr -d '\r ')
+          CODENAME=$(grep '^codename=' version.properties | cut -d= -f2- | tr -d '\r')
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "v$VERSION is already published"
+            exit 0
+          fi
+          awk -v v="## $VERSION" '$0 == v || index($0, v " ") == 1 { on = 1; next } on && /^## / { exit } on { print }' CHANGELOG.md > notes.md
+          cp dist/android/*.apk dist/MicBridge.apk
+          gh release create "v$VERSION" \
+            dist/MicBridge.apk dist/windows/MicBridge.exe \
+            dist/windows/THIRD-PARTY-NOTICES.md dist/windows/RNNOISE-LICENSE.txt \
+            --title "MicBridge «$CODENAME» $VERSION" \
+            --notes-file notes.md

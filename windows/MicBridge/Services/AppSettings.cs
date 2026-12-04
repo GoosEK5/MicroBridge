@@ -28,6 +28,13 @@ public sealed class AppSettings
     public bool RequirePairing { get; set; } = true;
     public bool PairedOnce { get; set; }
     public bool NoiseSuppression { get; set; } = true;
+    public bool AutoUpdate { get; set; } = true;
+    /// <summary>A version the user hid with "Пізніше"; its card is not shown again by itself.</summary>
+    public string? PostponedUpdate { get; set; }
+    /// <summary>The version that ran last time, to say "оновлено" once after an update.</summary>
+    public string? LastVersion { get; set; }
+    /// <summary>What's new in the update being installed, shown after the restart.</summary>
+    public string? UpdateNotes { get; set; }
 
     private static string FilePath =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MicBridge", "settings.json");

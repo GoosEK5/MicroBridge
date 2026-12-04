@@ -36,6 +36,9 @@ object AppState {
     /** Bumped when the target PC or mode changes, so the link reconnects. */
     val connectionVersion = MutableStateFlow(0)
 
+    /** The app's own update (see Updates.kt). */
+    val update = MutableStateFlow<UpdateState>(UpdateState.None)
+
     /** Bumped when a PC is paired, forgotten or selected, so the screen re-reads the list. */
     val pairingVersion = MutableStateFlow(0)
 

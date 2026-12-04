@@ -24,6 +24,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -34,7 +36,11 @@ import com.micbridge.app.net.PairingInfo
 import com.micbridge.app.ui.BlackScreen
 import com.micbridge.app.ui.MainScreen
 import com.micbridge.app.ui.MicBridgeTheme
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 
 class MainActivity : ComponentActivity() {
     private lateinit var settings: AppSettings
@@ -62,13 +68,26 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         settings = AppSettings(this)
+        // An update that was already installed (or abandoned) leaves its APK behind; clear it.
+        if (AppState.update.value !is UpdateState.Ready) File(cacheDir, "update").deleteRecursively()
+        if (settings.lastVersionCode != BuildConfig.VERSION_CODE) {
+            if (settings.lastVersionCode in 1 until BuildConfig.VERSION_CODE) AppState.update.value = UpdateState.Updated(settings.updateNotes)
+            settings.lastVersionCode = BuildConfig.VERSION_CODE
+            settings.updateNotes = ""
+        }
         setContent {
             var theme by remember { mutableStateOf(settings.theme) }
             var black by remember { mutableStateOf(false) }
             val link by AppState.link.collectAsState()
             val muted by AppState.muted.collectAsState()
             val level by AppState.level.collectAsState()
+            val visible by AppState.uiVisible.collectAsState()
             val connected = link.status == LinkStatus.CONNECTED
+
+            // Look for an update when the app is opened, at most every 6 hours.
+            LaunchedEffect(visible) {
+                if (visible && System.currentTimeMillis() - settings.lastUpdateCheck > 6 * 3600_000L) checkUpdates(manual = false)
+            }
 
             val light = theme == AppTheme.LIGHT
             DisposableEffect(light) {
@@ -106,6 +125,9 @@ class MainActivity : ComponentActivity() {
                         onStop = { StreamService.stop(this@MainActivity) },
                         onBlackScreen = { black = true },
                         onScanQr = { scanQr() },
+                        onCheckUpdates = { checkUpdates(manual = true) },
+                        onUpdateAction = { onUpdateAction() },
+                        onPostponeUpdate = { postponeUpdate() },
                     )
                     if (black) BlackScreen(link, muted, level) { black = false }
                 }
@@ -155,6 +177,80 @@ class MainActivity : ComponentActivity() {
         AppState.bumpPairing()
         AppState.bumpConnection()
         Toast.makeText(this, "Готово: телефон спарено з ${info.pcName}", Toast.LENGTH_LONG).show()
+    }
+
+    // ------------------------------------------------------------------ updates
+
+    private fun checkUpdates(manual: Boolean) {
+        val now = AppState.update.value
+        if (now is UpdateState.Downloading || now is UpdateState.Checking) return
+        if (manual) AppState.update.value = UpdateState.Checking
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) { runCatching { Updates.check() } }
+            settings.lastUpdateCheck = System.currentTimeMillis()
+            result.onSuccess { release ->
+                AppState.update.value = when {
+                    release == null -> if (manual) UpdateState.UpToDate else UpdateState.None
+                    !manual && release.version == settings.postponedUpdate -> UpdateState.None
+                    else -> UpdateState.Available(release)
+                }
+            }.onFailure { e ->
+                AppState.update.value =
+                    if (manual) UpdateState.Failed(null, "Не вдалося перевірити оновлення: ${e.message}") else UpdateState.None
+            }
+        }
+    }
+
+    private fun downloadUpdate(release: Updates.Release) {
+        AppState.update.value = UpdateState.Downloading(release, 0f)
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    Updates.download(applicationContext, release) { p -> AppState.update.value = UpdateState.Downloading(release, p) }
+                }
+            }
+            result.onSuccess { file ->
+                settings.updateNotes = release.notes
+                AppState.update.value = UpdateState.Ready(release, file)
+                installUpdate(file)
+            }.onFailure { e ->
+                AppState.update.value = UpdateState.Failed(release, "Не вдалося завантажити: ${e.message}")
+            }
+        }
+    }
+
+    private fun installUpdate(file: File) {
+        if (!packageManager.canRequestPackageInstalls()) {
+            Toast.makeText(this, "Дозволь MicBridge встановлювати оновлення, потім натисни «Встановити» ще раз", Toast.LENGTH_LONG).show()
+            startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+            return
+        }
+        val uri = FileProvider.getUriForFile(this, "$packageName.files", file)
+        startActivity(
+            Intent(Intent.ACTION_VIEW)
+                .setDataAndType(uri, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+        )
+    }
+
+    private fun onUpdateAction() {
+        when (val s = AppState.update.value) {
+            is UpdateState.Available -> downloadUpdate(s.release)
+            is UpdateState.Ready -> installUpdate(s.file)
+            is UpdateState.Failed -> s.release?.let { downloadUpdate(it) } ?: checkUpdates(manual = true)
+            else -> {}
+        }
+    }
+
+    private fun postponeUpdate() {
+        val release = when (val s = AppState.update.value) {
+            is UpdateState.Available -> s.release
+            is UpdateState.Ready -> s.release
+            is UpdateState.Failed -> s.release
+            else -> null
+        }
+        if (release != null) settings.postponedUpdate = release.version
+        AppState.update.value = UpdateState.None
     }
 
     private fun applyBlackWindow(on: Boolean) {

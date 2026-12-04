@@ -1,8 +1,20 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+// One version for both apps: ../version.properties (read as UTF-8 for the treat name).
+val versionProps = Properties().apply {
+    rootProject.file("../version.properties").reader(Charsets.UTF_8).use { load(it) }
+}
+val appVersion: String = versionProps.getProperty("version")
+val appCodename: String = versionProps.getProperty("codename")
+val versionParts = appVersion.split(".").map { it.toInt() }
+// Java string literal with \uXXXX escapes, so the Cyrillic name survives any build encoding
+val codenameLiteral = appCodename.map { if (it.code < 128) it.toString() else "\\u%04x".format(it.code) }.joinToString("")
 
 android {
     namespace = "com.micbridge.app"
@@ -12,8 +24,9 @@ android {
         applicationId = "com.micbridge.app"
         minSdk = 29
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = versionParts[0] * 10000 + versionParts[1] * 100 + versionParts[2]
+        versionName = appVersion
+        buildConfigField("String", "CODENAME", "\"$codenameLiteral\"")
     }
 
     // One shared key for local and CI builds, so a new APK installs over the old one.

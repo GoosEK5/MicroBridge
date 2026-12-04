@@ -26,6 +26,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private readonly DispatcherTimer _saveTimer;
     private readonly Dictionary<string, DateTime> _reversedAt = new();
     private readonly DispatcherTimer _deviceTimer;
+    private readonly DispatcherTimer _updateTimer;
     private readonly DeviceWatcher? _deviceWatcher;
 
     private string? _adbPath;
@@ -114,6 +115,18 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         ConnectUsbCommand = new RelayCommand(async () => await UsbTick(force: true));
         BrowseAdbCommand = new RelayCommand(BrowseAdb);
         DownloadAdbCommand = new RelayCommand(async () => await DownloadAdb(), () => !_adbBusy);
+        CheckUpdatesCommand = new RelayCommand(async () => await CheckUpdates(manual: true));
+        UpdateActionCommand = new RelayCommand(async () => await UpdateAction());
+        UpdateLaterCommand = new RelayCommand(UpdateLater);
+        _autoUpdate = settings.AutoUpdate;
+        // First look shortly after start (not to slow it down), then every 6 hours.
+        _updateTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
+        _updateTimer.Tick += async (_, _) =>
+        {
+            _updateTimer.Interval = TimeSpan.FromHours(6);
+            Updater.Cleanup(); // the old exe is unlocked by now
+            if (_autoUpdate) await CheckUpdates(manual: false);
+        };
 
         _meterTimer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(33) };
         _meterTimer.Tick += (_, _) => OnMeterTick();
@@ -167,6 +180,22 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _meterTimer.Start();
         _usbTimer.Start();
         _ = UsbTick(force: true);
+
+        Updater.Cleanup();
+        if (_s.LastVersion != AppVersion.Number)
+        {
+            // Just updated: say so once, with what's new.
+            if (_s.LastVersion != null && (AppVersion.CodeOf(_s.LastVersion) ?? 0) < AppVersion.Code)
+            {
+                _release = null;
+                UpdateNotesText = _s.UpdateNotes;
+                SetUpdatePhase(UpdatePhase.Updated);
+            }
+            _s.LastVersion = AppVersion.Number;
+            _s.UpdateNotes = null;
+            ScheduleSave();
+        }
+        if (Updater.Supported) _updateTimer.Start();
     }
 
     // ================================================================== connection
@@ -976,7 +1005,204 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public AppSettings Settings => _s;
 
-    public string VersionText => "MicBridge " + (typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? "");
+    public string VersionText => "MicBridge " + AppVersion.Display;
+
+    // ================================================================== updates
+
+    private enum UpdatePhase { None, Checking, UpToDate, Available, Downloading, Ready, Installing, Failed, Updated }
+
+    private UpdatePhase _updatePhase;
+    private Updater.Release? _release;
+    private string? _updateFile;
+    private string? _updateError;
+
+    private bool _autoUpdate;
+    public bool AutoUpdate
+    {
+        get => _autoUpdate;
+        set
+        {
+            if (!Set(ref _autoUpdate, value)) return;
+            _s.AutoUpdate = value;
+            ScheduleSave();
+            if (value && _updatePhase == UpdatePhase.None) _ = CheckUpdates(manual: false);
+        }
+    }
+
+    public bool UpdateVisible => _updatePhase != UpdatePhase.None;
+    public bool UpdateShowsProgress => _updatePhase is UpdatePhase.Downloading or UpdatePhase.Installing;
+    public bool UpdateShowsButtons => _updatePhase is not (UpdatePhase.Checking or UpdatePhase.Downloading or UpdatePhase.Installing);
+
+    public string UpdateTitle => _updatePhase switch
+    {
+        UpdatePhase.Checking => "Шукаю оновлення…",
+        UpdatePhase.UpToDate => "У тебе найновіша версія",
+        UpdatePhase.Available when _release!.IsMajor => "Велике оновлення — " + _release.Display,
+        UpdatePhase.Available => "Оновлення " + _release!.Display,
+        UpdatePhase.Downloading => "Завантажую " + _release!.Display + "…",
+        UpdatePhase.Ready => _release!.Display + " готове до встановлення",
+        UpdatePhase.Installing => "Встановлюю " + _release!.Display + "…",
+        UpdatePhase.Failed => "Оновлення не вдалося",
+        UpdatePhase.Updated => "MicBridge оновлено — " + AppVersion.Display,
+        _ => "",
+    };
+
+    public string? UpdateSubtitle => _updatePhase switch
+    {
+        UpdatePhase.UpToDate => VersionText,
+        UpdatePhase.Ready => "MicBridge перезапуститься за пару секунд, телефон підключиться сам. Або «Пізніше» — оновлення встановиться, коли вийдеш з програми.",
+        UpdatePhase.Failed => _updateError,
+        _ => null,
+    };
+
+    private string? _updateNotesText;
+    public string? UpdateNotesText { get => _updateNotesText; private set => Set(ref _updateNotesText, value); }
+
+    private double _updateProgress;
+    public double UpdateProgress { get => _updateProgress; private set => Set(ref _updateProgress, value); }
+
+    public string? UpdateActionText => _updatePhase switch
+    {
+        UpdatePhase.Available => "Оновити",
+        UpdatePhase.Ready => "Перезапустити й оновити",
+        UpdatePhase.Failed => "Спробувати ще",
+        _ => null,
+    };
+
+    public string UpdateDismissText => UpdateActionText == null ? "Добре" : "Пізніше";
+
+    /// <summary>The downloaded exe that should replace this one when MicBridge quits, if any.</summary>
+    public string? PendingUpdateFile => _updatePhase == UpdatePhase.Installing ? null : _updateFile;
+
+    /// <summary>The new exe is in place: the window restarts MicBridge.</summary>
+    public event Action? RestartRequested;
+
+    public ICommand CheckUpdatesCommand { get; }
+    public ICommand UpdateActionCommand { get; }
+    public ICommand UpdateLaterCommand { get; }
+
+    private void SetUpdatePhase(UpdatePhase phase)
+    {
+        _updatePhase = phase;
+        OnPropertyChanged(nameof(UpdateVisible));
+        OnPropertyChanged(nameof(UpdateShowsProgress));
+        OnPropertyChanged(nameof(UpdateShowsButtons));
+        OnPropertyChanged(nameof(UpdateTitle));
+        OnPropertyChanged(nameof(UpdateSubtitle));
+        OnPropertyChanged(nameof(UpdateActionText));
+        OnPropertyChanged(nameof(UpdateDismissText));
+    }
+
+    private static string? PrettyNotes(string? notes) =>
+        string.IsNullOrWhiteSpace(notes)
+            ? null
+            : string.Join("\n", notes.Replace("\r", "").Split('\n')
+                .Select(l => l.StartsWith("- ", StringComparison.Ordinal) ? "•  " + l[2..] : l)
+                .Where(l => !l.StartsWith("#", StringComparison.Ordinal)))
+                .Trim();
+
+    private async Task CheckUpdates(bool manual)
+    {
+        if (!Updater.Supported) return;
+        if (_updatePhase is UpdatePhase.Checking or UpdatePhase.Downloading or UpdatePhase.Installing) return;
+        if (_updateFile != null && !manual) return; // already downloaded, waiting for a restart
+        if (manual) SetUpdatePhase(UpdatePhase.Checking);
+        try
+        {
+            Updater.Release? release = await Updater.CheckAsync();
+            if (release == null)
+            {
+                SetUpdatePhase(manual ? UpdatePhase.UpToDate : UpdatePhase.None);
+                return;
+            }
+            if (_updateFile != null && _release?.Version == release.Version)
+            {
+                SetUpdatePhase(UpdatePhase.Ready);
+                return;
+            }
+            _release = release;
+            UpdateNotesText = PrettyNotes(release.Notes);
+            bool postponed = !manual && _s.PostponedUpdate == release.Version;
+            if (_autoUpdate || manual)
+                await DownloadUpdate(quiet: postponed, notify: !manual);
+            else
+                SetUpdatePhase(postponed ? UpdatePhase.None : UpdatePhase.Available);
+        }
+        catch (Exception ex)
+        {
+            _updateError = "Не вдалося перевірити: " + ex.Message;
+            SetUpdatePhase(manual ? UpdatePhase.Failed : UpdatePhase.None);
+        }
+    }
+
+    private async Task DownloadUpdate(bool quiet, bool notify = false)
+    {
+        if (_release == null) return;
+        UpdateProgress = 0;
+        if (!quiet) SetUpdatePhase(UpdatePhase.Downloading);
+        try
+        {
+            _updateFile = await Updater.DownloadAsync(_release, new Progress<double>(p => UpdateProgress = p));
+            _s.UpdateNotes = UpdateNotesText;
+            ScheduleSave();
+            SetUpdatePhase(quiet ? UpdatePhase.None : UpdatePhase.Ready);
+            if (!quiet && notify) Notify?.Invoke($"Оновлення {_release.Display} готове. Відкрий MicBridge, щоб встановити.");
+        }
+        catch (Exception ex)
+        {
+            _updateFile = null;
+            _updateError = "Не вдалося завантажити: " + ex.Message;
+            SetUpdatePhase(quiet ? UpdatePhase.None : UpdatePhase.Failed);
+        }
+    }
+
+    private async Task UpdateAction()
+    {
+        switch (_updatePhase)
+        {
+            case UpdatePhase.Available:
+                await DownloadUpdate(quiet: false);
+                break;
+            case UpdatePhase.Ready when _updateFile != null:
+                SetUpdatePhase(UpdatePhase.Installing);
+                UpdateProgress = 1;
+                bool ok;
+                try
+                {
+                    ok = await Updater.InstallAsync(_updateFile, mayElevate: true);
+                }
+                catch (Exception ex)
+                {
+                    _updateError = "Не вдалося замінити програму: " + ex.Message;
+                    SetUpdatePhase(UpdatePhase.Failed);
+                    return;
+                }
+                if (!ok)
+                {
+                    _updateError = "Windows не дозволила замінити файл програми. Спробуй ще раз або завантаж нову версію з GitHub.";
+                    SetUpdatePhase(UpdatePhase.Failed);
+                    return;
+                }
+                _updateFile = null;
+                RestartRequested?.Invoke();
+                break;
+            case UpdatePhase.Failed:
+                if (_release != null && _updateFile == null) await DownloadUpdate(quiet: false);
+                else if (_release != null && _updateFile != null) SetUpdatePhase(UpdatePhase.Ready);
+                else await CheckUpdates(manual: true);
+                break;
+        }
+    }
+
+    private void UpdateLater()
+    {
+        if (_release != null && _updatePhase is UpdatePhase.Available or UpdatePhase.Ready or UpdatePhase.Failed)
+        {
+            _s.PostponedUpdate = _release.Version;
+            ScheduleSave();
+        }
+        SetUpdatePhase(UpdatePhase.None);
+    }
 
     // ================================================================== commands
 
@@ -1002,6 +1228,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _usbTimer.Stop();
         _saveTimer.Stop();
         _deviceTimer.Stop();
+        _updateTimer.Stop();
         _deviceWatcher?.Dispose();
         _s.Save();
         _server.Dispose();

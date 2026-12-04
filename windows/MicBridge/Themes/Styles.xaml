@@ -47,6 +47,29 @@
         <Setter Property="Margin" Value="0,14" />
     </Style>
 
+    <!-- thin bar in the theme's accent colour (update download) -->
+    <Style x:Key="ThinProgress" TargetType="ProgressBar">
+        <Setter Property="Height" Value="6" />
+        <Setter Property="Minimum" Value="0" />
+        <Setter Property="Maximum" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceHighBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Grid>
+                        <Border x:Name="PART_Track" CornerRadius="3" Background="{TemplateBinding Background}" />
+                        <Border x:Name="PART_Indicator" CornerRadius="3" HorizontalAlignment="Left"
+                                Background="{TemplateBinding Foreground}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- arrow into a tray: "update" -->
+    <StreamGeometry x:Key="UpdateGeometry">M12,3 L12,15 M7,10 L12,15 L17,10 M4,17 L4,20 L20,20 L20,17</StreamGeometry>
+
     <!-- ============================================================ buttons -->
 
     <Style x:Key="BaseButton" TargetType="Button">

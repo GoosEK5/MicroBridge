@@ -18,6 +18,13 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         _mutex = new Mutex(true, MutexName, out bool isFirst);
+        bool updated = e.Args.Contains("--updated");
+        if (!isFirst && updated)
+        {
+            // Restarted by an update: the old copy is closing, wait for it.
+            try { isFirst = _mutex.WaitOne(TimeSpan.FromSeconds(20)); }
+            catch (AbandonedMutexException) { isFirst = true; }
+        }
         if (!isFirst)
         {
             // Already running: ask the first copy to show its window and quit.
@@ -47,7 +54,7 @@ public partial class App : Application
         MainWindow = window;
         vm.Start();
 
-        bool minimized = e.Args.Any(a => a == "--minimized") || settings.StartMinimized;
+        bool minimized = !updated && (e.Args.Any(a => a == "--minimized") || settings.StartMinimized);
         if (!minimized) window.Show();
 
         new Thread(() =>

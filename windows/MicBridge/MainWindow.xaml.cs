@@ -16,6 +16,7 @@ public partial class MainWindow : Window
     private readonly TrayIcon _tray = new();
     private readonly HotkeyManager _hotkey = new();
     private bool _exiting;
+    private bool _restartAfterExit;
     private bool _cleaned;
     private bool? _twoColumns;
 
@@ -32,6 +33,11 @@ public partial class MainWindow : Window
 
         _vm.Notify += text => _tray.ShowHint("MicBridge", text);
         _vm.Attention += ShowFromTray; // a phone asks to pair: show the QR code
+        _vm.RestartRequested += () =>
+        {
+            _restartAfterExit = true;
+            ExitApp();
+        };
 
         _hotkey.Pressed += () => _vm.IsMuted = !_vm.IsMuted;
         if (!_hotkey.Register(this)) _vm.HotkeyHint = "Ctrl+Alt+M зайнята";
@@ -160,7 +166,15 @@ public partial class MainWindow : Window
             SaveBounds();
             _hotkey.Dispose();
             _tray.Dispose();
-            _vm.Dispose(); // saves the settings, window position included
+            string? update = _vm.PendingUpdateFile;
+            _vm.Dispose(); // saves the settings, window position included (and frees the port)
+            // A downloaded update the user postponed goes in quietly when they quit.
+            if (update != null && !_restartAfterExit) Updater.InstallQuietly(update);
+            if (_restartAfterExit)
+            {
+                try { Updater.Restart(); }
+                catch (Exception) { }
+            }
             Application.Current.Shutdown();
         }
     }
