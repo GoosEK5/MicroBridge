@@ -350,7 +350,7 @@ private fun HeroCard(
                 connected = link.status == LinkStatus.CONNECTED,
                 muted = muted,
                 level = level,
-                size = micSize,
+                diameter = micSize,
                 onClick = onToggle,
             )
             Spacer(Modifier.height(18.dp))
@@ -416,7 +416,7 @@ private fun Snowfall(modifier: Modifier) {
 
 /** Big round button; the glow around it follows the microphone level. */
 @Composable
-private fun MicButton(active: Boolean, connected: Boolean, muted: Boolean, level: Float, size: Dp, onClick: () -> Unit) {
+private fun MicButton(active: Boolean, connected: Boolean, muted: Boolean, level: Float, diameter: Dp, onClick: () -> Unit) {
     val target = if (active && !muted) level else 0f
     val animLevel by animateFloatAsState(target, animationSpec = tween(90), label = "level")
     val color = when {
@@ -427,7 +427,7 @@ private fun MicButton(active: Boolean, connected: Boolean, muted: Boolean, level
     }
     val animColor by animateColorAsState(color, label = "micColor")
 
-    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(diameter), contentAlignment = Alignment.Center) {
         Canvas(Modifier.matchParentSize()) {
             val outer = size.minDimension / 2f
             val base = outer * 0.62f
@@ -437,7 +437,7 @@ private fun MicButton(active: Boolean, connected: Boolean, muted: Boolean, level
         }
         Box(
             Modifier
-                .size(size * 0.62f)
+                .size(diameter * 0.62f)
                 .clip(CircleShape)
                 .background(animColor)
                 .clickable(onClick = onClick),
@@ -447,7 +447,7 @@ private fun MicButton(active: Boolean, connected: Boolean, muted: Boolean, level
                 imageVector = if (active && muted) Icons.Rounded.MicOff else Icons.Rounded.Mic,
                 contentDescription = if (active) "Зупинити" else "Почати",
                 tint = Palette.OnAccent,
-                modifier = Modifier.size(size * 0.26f),
+                modifier = Modifier.size(diameter * 0.26f),
             )
         }
     }
