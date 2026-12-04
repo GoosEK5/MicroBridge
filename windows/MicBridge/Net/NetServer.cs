@@ -77,6 +77,7 @@ public sealed class NetServer : IDisposable
     private readonly List<TcpChannel> _tcpClients = new();
     private Socket? _udp;
     private TcpListener? _tcp;
+    private TcpListener? _tcp6;
     private volatile bool _stopping;
 
     private readonly Dictionary<IClientChannel, SecureSession> _sessions = new();
@@ -103,7 +104,7 @@ public sealed class NetServer : IDisposable
     public event Action<bool>? MuteReceived;
 
     /// <summary>
-    /// A phone wants to pair (it tapped "Спарити") or knocked with an old key.
+    /// A phone wants to pair (it tapped "Сполучити") or knocked with an old key.
     /// The bool is true for the old-key case.
     /// </summary>
     public event Action<string, bool>? PairingRequested;
@@ -168,9 +169,21 @@ public sealed class NetServer : IDisposable
         var tcp = new TcpListener(IPAddress.Loopback, Protocol.Port);
         tcp.Start();
         _tcp = tcp;
+        // adb usually forwards to 127.0.0.1, but some setups resolve "localhost" to ::1 first.
+        try
+        {
+            var tcp6 = new TcpListener(IPAddress.IPv6Loopback, Protocol.Port);
+            tcp6.Start();
+            _tcp6 = tcp6;
+        }
+        catch (Exception)
+        {
+            _tcp6 = null; // IPv6 switched off: IPv4 is enough
+        }
 
         StartThread("MicBridge UDP", UdpLoop);
-        StartThread("MicBridge TCP", AcceptLoop);
+        StartThread("MicBridge TCP", () => AcceptLoop(tcp));
+        if (_tcp6 is TcpListener v6) StartThread("MicBridge TCP6", () => AcceptLoop(v6));
     }
 
     public void ResetStats()
@@ -224,14 +237,14 @@ public sealed class NetServer : IDisposable
         }
     }
 
-    private void AcceptLoop()
+    private void AcceptLoop(TcpListener listener)
     {
         while (!_stopping)
         {
             TcpClient client;
             try
             {
-                client = _tcp!.AcceptTcpClient();
+                client = listener.AcceptTcpClient();
             }
             catch (Exception)
             {
@@ -290,7 +303,8 @@ public sealed class NetServer : IDisposable
         switch (p[1])
         {
             case Protocol.TDiscover:
-                if (!ch.IsUsb) ch.Send(Protocol.DiscoverReply(Environment.MachineName, Protocol.Port, Key.PcId));
+                // Over USB too: the phone asks which PC is across the cable to pick the right key.
+                ch.Send(Protocol.DiscoverReply(Environment.MachineName, Protocol.Port, Key.PcId));
                 return;
 
             case Protocol.TPairRequest:
@@ -535,6 +549,7 @@ public sealed class NetServer : IDisposable
         _stopping = true;
         try { _udp?.Close(); } catch (Exception) { }
         try { _tcp?.Stop(); } catch (Exception) { }
+        try { _tcp6?.Stop(); } catch (Exception) { }
         lock (_gate)
         {
             foreach (var c in _tcpClients) c.Close();

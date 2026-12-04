@@ -176,7 +176,7 @@ class MainActivity : ComponentActivity() {
         Discovery.pickReachable(info.hosts)?.let { settings.host = it }
         AppState.bumpPairing()
         AppState.bumpConnection()
-        Toast.makeText(this, "Готово: телефон спарено з ${info.pcName}", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, "Готово: телефон сполучено з ${info.pcName}", Toast.LENGTH_LONG).show()
     }
 
     // ------------------------------------------------------------------ updates

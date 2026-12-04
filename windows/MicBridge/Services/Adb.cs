@@ -66,6 +66,13 @@ public static class Adb
         return list;
     }
 
+    /// <summary>True if the phone already forwards this port to the PC (it is lost when adb or the phone restarts).</summary>
+    public static async Task<bool> HasReverseAsync(string adb, string serial, int port)
+    {
+        var (code, output) = await RunAsync(adb, $"-s {serial} reverse --list");
+        return code == 0 && output.Contains($"tcp:{port} tcp:{port}", StringComparison.Ordinal);
+    }
+
     public static async Task<bool> ReverseAsync(string adb, string serial, int port)
     {
         var (code, _) = await RunAsync(adb, $"-s {serial} reverse tcp:{port} tcp:{port}");

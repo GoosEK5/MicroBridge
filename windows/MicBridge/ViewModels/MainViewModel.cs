@@ -45,7 +45,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _gainDb = settings.GainDb;
         _highPass = settings.HighPass;
         _gateEnabled = settings.Gate;
-        _gateThresholdDb = settings.GateThresholdDb;
+        // Older versions allowed −10 dB, which chops every word; keep it in the safe range.
+        _gateThresholdDb = Math.Clamp(settings.GateThresholdDb, Dsp.GateMinDb, Dsp.GateMaxDb);
         _bufferMs = settings.BufferMs;
         _monitor = settings.Monitor;
         _autoUsb = settings.AutoUsb;
@@ -115,6 +116,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         ConnectUsbCommand = new RelayCommand(async () => await UsbTick(force: true));
         BrowseAdbCommand = new RelayCommand(BrowseAdb);
         DownloadAdbCommand = new RelayCommand(async () => await DownloadAdb(), () => !_adbBusy);
+        ResetAudioCommand = new RelayCommand(ResetAudio);
         CheckUpdatesCommand = new RelayCommand(async () => await CheckUpdates(manual: true));
         UpdateActionCommand = new RelayCommand(async () => await UpdateAction());
         UpdateLaterCommand = new RelayCommand(UpdateLater);
@@ -324,10 +326,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         LevelRemainder = 1 - _shownLevel;
         GateOpen = _audio.Dsp.GateOpen;
         PhoneMuted = IsConnected && _phoneMutedFlag && !IsMuted;
+        if (db > _secondPeakDb) _secondPeakDb = db;
 
         if (++_statsTick >= 30)
         {
             _statsTick = 0;
+            CheckSoundHealth();
             if (IsConnected)
             {
                 long rec = _server.PacketsReceived;
@@ -337,7 +341,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 _prevReceived = rec;
                 _prevLost = lost;
                 double lossPct = dRec + dLost > 0 ? 100.0 * dLost / (dRec + dLost) : 0;
-                StatsText = $"Буфер {_audio.Buffer.BufferedMs} мс  ·  втрати {lossPct:0.#}%";
+                int target = _audio.Buffer.TargetMs;
+                StatsText = target > _bufferMs + 7
+                    ? $"Буфер {target} мс — збільшено автоматично, бо мережа нестабільна  ·  втрати {lossPct:0.#}%"
+                    : $"Буфер {_audio.Buffer.BufferedMs} мс  ·  втрати {lossPct:0.#}%";
             }
         }
     }
@@ -410,8 +417,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private void ResetPairing()
     {
         MessageBoxResult answer = MessageBox.Show(
-            "Буде створено новий ключ. Усі телефони доведеться спарити заново, а підключений зараз відключиться.\n\nПродовжити?",
-            "Скинути ключ спарювання", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            "Буде створено новий ключ. Усі телефони доведеться сполучити заново, а підключений зараз відключиться.\n\nПродовжити?",
+            "Скинути ключ сполучення", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (answer != MessageBoxResult.Yes) return;
         _key = PairingKey.Generate();
         _s.PairingCode = _key.Code;
@@ -729,6 +736,65 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public string BufferText => $"{BufferMs:0} мс";
 
+    // ================================================================== sound health
+
+    private readonly Queue<double> _peaks = new();
+    private double _secondPeakDb = -120;
+    private DateTime _resetNoteUntil;
+
+    /// <summary>A plain-words hint when the sound is likely to be bad (too quiet, chopped by the gate).</summary>
+    private string? _audioHint;
+    public string? AudioHint { get => _audioHint; private set => Set(ref _audioHint, value); }
+
+    public ICommand ResetAudioCommand { get; }
+
+    /// <summary>Called about once a second: looks at the loudest moment of the last 10 seconds.</summary>
+    private void CheckSoundHealth()
+    {
+        double second = _secondPeakDb;
+        _secondPeakDb = -120;
+        if (DateTime.UtcNow < _resetNoteUntil) return;
+
+        bool listening = IsConnected && !IsMuted && !PhoneMuted;
+        if (!listening)
+        {
+            _peaks.Clear();
+            AudioHint = null;
+            return;
+        }
+        _peaks.Enqueue(second);
+        while (_peaks.Count > 10) _peaks.Dequeue();
+        if (_peaks.Count < 10) return;
+
+        double loudest = _peaks.Max();
+        if (loudest < -55)
+            AudioHint = null; // silence or the noise suppression at work: nothing to say
+        else if (_gateEnabled && loudest < _gateThresholdDb + 6)
+            AudioHint = "Шумовий поріг вищий за твій голос — слова обрізаються й звучать як у робота. Посунь поріг лівіше або вимкни його.";
+        else if (loudest < -32)
+            AudioHint = "Голос дуже тихий. Додай підсилення тут або вибери на телефоні режим «Голос».";
+        else
+            AudioHint = null;
+    }
+
+    /// <summary>Everything about the sound back to the defaults that work for most people.</summary>
+    private void ResetAudio()
+    {
+        GainDb = 0;
+        HighPass = true;
+        GateEnabled = false;
+        GateThresholdDb = -50;
+        BufferMs = 40;
+        Monitor = false;
+        if (NoiseSuppressionAvailable) NoiseSuppression = true;
+        OutputDevice? cable = Devices.FirstOrDefault(d => d.IsVirtualCable);
+        if (cable != null && _selectedDevice?.Id != cable.Id) SelectedDevice = cable;
+        _audio.ClearBuffers();
+        _peaks.Clear();
+        AudioHint = "Налаштування звуку скинуто до стандартних.";
+        _resetNoteUntil = DateTime.UtcNow.AddSeconds(5);
+    }
+
     private bool _monitor;
     public bool Monitor
     {
@@ -845,10 +911,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
             foreach (AdbDevice d in ready)
             {
-                // Repeated now and then, so the forwarding survives an adb restart.
-                bool due = force || !_reversedAt.TryGetValue(d.Serial, out DateTime at) ||
-                           DateTime.UtcNow - at > TimeSpan.FromSeconds(30);
-                if (!due) continue;
+                // Checked every few seconds: the forwarding is lost when adb or the phone's USB mode restarts.
+                if (!force && _reversedAt.ContainsKey(d.Serial) && await Adb.HasReverseAsync(adb, d.Serial, Protocol.Port)) continue;
                 if (await Adb.ReverseAsync(adb, d.Serial, Protocol.Port)) _reversedAt[d.Serial] = DateTime.UtcNow;
                 else _reversedAt.Remove(d.Serial);
             }

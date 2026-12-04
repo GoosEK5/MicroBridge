@@ -259,6 +259,12 @@
                             <TextBlock Text="Звук вимкнено на телефоні" Foreground="{DynamicResource WarnBrush}" FontWeight="SemiBold" />
                         </Border>
 
+                        <!-- plain-words hint when the voice is too quiet or chopped -->
+                        <Border Margin="0,12,0,0" CornerRadius="10" Padding="12,8" Background="{DynamicResource WarnSoftBrush}"
+                                Visibility="{Binding AudioHint, Converter={StaticResource NullToVis}}">
+                            <TextBlock Style="{StaticResource Body}" Foreground="{DynamicResource WarnBrush}" Text="{Binding AudioHint}" />
+                        </Border>
+
                         <ToggleButton Style="{StaticResource MuteToggle}" Margin="0,16,0,0" IsChecked="{Binding IsMuted}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -344,7 +350,7 @@
                 </Border>
 
                 <!-- ======================================================= pairing -->
-                <TextBlock Style="{StaticResource Section}" Text="СПАРЮВАННЯ" />
+                <TextBlock Style="{StaticResource Section}" Text="СПОЛУЧЕННЯ" />
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <Border CornerRadius="10" Padding="12,8" Margin="0,0,0,12" Background="{DynamicResource AccentSoftBrush}"
@@ -374,7 +380,7 @@
                         <Border Style="{StaticResource Divider}" />
                         <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding RequirePairing}">
                             <StackPanel>
-                                <TextBlock Style="{StaticResource Title}" Text="Пускати лише спарені телефони" />
+                                <TextBlock Style="{StaticResource Title}" Text="Пускати лише сполучені телефони" />
                                 <TextBlock Style="{StaticResource Body}"
                                            Text="Вимкни, лише якщо треба підключити стару версію застосунку чи tools/fake_phone.py." />
                             </StackPanel>
@@ -435,7 +441,7 @@
                                 <TextBlock HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
                                            Text="{Binding GateThresholdText}" />
                             </Grid>
-                            <Slider Margin="0,4,0,0" Minimum="-60" Maximum="-10" SmallChange="1" LargeChange="5"
+                            <Slider Margin="0,4,0,0" Minimum="-70" Maximum="-30" SmallChange="1" LargeChange="5"
                                     Value="{Binding GateThresholdDb}" />
                         </StackPanel>
 
@@ -449,7 +455,7 @@
                         <Slider Margin="0,6,0,0" Minimum="20" Maximum="200" SmallChange="5" LargeChange="20"
                                 Value="{Binding BufferMs}" />
                         <TextBlock Style="{StaticResource Body}" Margin="0,4,0,0"
-                                   Text="Менше — швидше, більше — стабільніше на слабкому Wi‑Fi. Для USB вистачає 20–30 мс." />
+                                   Text="Найменша затримка. Якщо Wi‑Fi підводить, буфер сам тимчасово збільшиться, щоб голос не переривався." />
 
                         <Border Style="{StaticResource Divider}" />
 
@@ -462,6 +468,11 @@
                         </CheckBox>
                         <TextBlock Style="{StaticResource Body}" Margin="0,6,0,0" Foreground="{DynamicResource WarnBrush}"
                                    Text="{Binding MonitorNote}" Visibility="{Binding MonitorNote, Converter={StaticResource NullToVis}}" />
+
+                        <Border Style="{StaticResource Divider}" />
+                        <Button Style="{StaticResource LinkButton}" Content="Скинути налаштування звуку"
+                                Command="{Binding ResetAudioCommand}"
+                                ToolTip="Підсилення, поріг, буфер і шумозаглушення — як після встановлення" />
                     </StackPanel>
                 </Border>
 

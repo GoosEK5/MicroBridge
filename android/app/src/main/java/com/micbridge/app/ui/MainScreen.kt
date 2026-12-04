@@ -702,10 +702,10 @@ private fun ModeTab(
 @Composable
 private fun PairingIntro(onScan: () -> Unit, onEnterCode: () -> Unit) {
     Panel {
-        Text("Спарь телефон з ПК — один раз", color = Palette.TextPrimary, fontWeight = FontWeight.SemiBold)
+        Text("Сполучи телефон з ПК — один раз", color = Palette.TextPrimary, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(6.dp))
         Text(
-            "Відкрий MicBridge на комп'ютері й відскануй QR-код з картки «Спарювання». " +
+            "Відкрий MicBridge на комп'ютері й відскануй QR-код з картки «Сполучення». " +
                 "Після цього підключатимуться лише твої телефони, а звук шифрується.",
             color = Palette.TextSecondary,
             fontSize = 14.sp,
@@ -762,8 +762,8 @@ private fun PcList(
             )
         }
         for (f in unpaired) {
-            PcRow(name = f.name, subtitle = "${f.host} · не спарено", selected = false, onClick = { onPair(f) }) {
-                TextButton(onClick = { onPair(f) }) { Text("Спарити", color = Palette.Accent) }
+            PcRow(name = f.name, subtitle = "${f.host} · не сполучено", selected = false, onClick = { onPair(f) }) {
+                TextButton(onClick = { onPair(f) }) { Text("Сполучити", color = Palette.Accent) }
             }
         }
         if (found.isEmpty()) {
@@ -868,7 +868,7 @@ private fun CodeDialog(onDismiss: () -> Unit, onConfirm: (String) -> String?) {
     var error by remember { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Код спарювання") },
+        title = { Text("Код сполучення") },
         text = {
             Column {
                 Text(
@@ -892,7 +892,7 @@ private fun CodeDialog(onDismiss: () -> Unit, onConfirm: (String) -> String?) {
             }
         },
         confirmButton = {
-            TextButton(onClick = { error = onConfirm(code) }) { Text("Спарити") }
+            TextButton(onClick = { error = onConfirm(code) }) { Text("Сполучити") }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("Скасувати") }
@@ -906,10 +906,10 @@ private fun UsbPanel() {
     Panel {
         Text("Як підключити через USB", color = Palette.TextPrimary, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(10.dp))
-        Step(1, "Увімкни «Налагодження по USB» у параметрах розробника.")
-        Step(2, "Підключи телефон кабелем і дозволь налагодження для цього ПК.")
-        Step(3, "У MicBridge на ПК увімкни «Автопідключення USB» або натисни «Підключити».")
-        Step(4, "Натисни мікрофон угорі. Через USB затримка найменша.")
+        Step(1, "Налаштування → Про телефон → 7 разів торкнись «Номер збірки». Потім у «Для розробників» увімкни «Налагодження по USB».")
+        Step(2, "У MicBridge на ПК, у розділі USB, натисни «Завантажити ADB автоматично» (лише перший раз).")
+        Step(3, "Під'єднай кабель. На телефоні з'явиться запит — постав «Завжди дозволяти» й натисни «Дозволити».")
+        Step(4, "Коли на ПК з'явиться «USB готовий», натисни мікрофон угорі. Сполучати ще раз не треба.")
     }
 }
 

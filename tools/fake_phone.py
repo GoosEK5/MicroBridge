@@ -8,8 +8,8 @@ Android app does and streams a test tone for a few seconds.
     python fake_phone.py 192.168.1.20  # specific PC
     python fake_phone.py 127.0.0.1 10  # this PC, 10 seconds
 
-It speaks the old, unpaired protocol: first switch off «Пускати лише спарені телефони»
-in MicBridge (card «Спарювання»), and switch it back on afterwards.
+It speaks the old, unpaired protocol: first switch off «Пускати лише сполучені телефони»
+in MicBridge (card «Сполучення»), and switch it back on afterwards.
 
 You should see "Fake phone" connect in MicBridge and hear a beeping tone in
 "CABLE Output" (or on your speakers with "Слухати себе" on).

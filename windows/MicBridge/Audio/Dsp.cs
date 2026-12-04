@@ -5,12 +5,17 @@ namespace MicBridge.Audio;
 
 /// <summary>
 /// Voice processing on the PC side, per sample:
-/// high-pass (removes rumble) → gain → noise gate → limiter (no clipping) → mute.
+/// [RNNoise] → high-pass (removes rumble) → gain → noise gate → limiter (no clipping) → mute.
+/// The gate never closes completely (−30 dB), and its threshold is kept between −70 and −30 dB:
+/// a fully closed or too high gate chops words into a quiet, robotic sound.
 /// Settings are plain volatile fields so the UI can change them while audio runs.
 /// </summary>
 public sealed class Dsp : IDisposable
 {
     private const float Ceiling = 0.89f; // −1 dBFS
+    public const float GateMinDb = -70f;
+    public const float GateMaxDb = -30f;
+    private const float GateFloor = 0.0316f; // −30 dB while closed
 
     private readonly Biquad _highPass;
     private readonly float _envRelease;
@@ -48,7 +53,7 @@ public sealed class Dsp : IDisposable
     }
 
     public float GainDb { get => _gainDb; set => _gainDb = Math.Clamp(value, -20f, 30f); }
-    public float GateThresholdDb { get => _gateThresholdDb; set => _gateThresholdDb = value; }
+    public float GateThresholdDb { get => _gateThresholdDb; set => _gateThresholdDb = Math.Clamp(value, GateMinDb, GateMaxDb); }
     public bool HighPassEnabled { get => _highPassEnabled; set => _highPassEnabled = value; }
     public bool GateEnabled { get => _gateEnabled; set => _gateEnabled = value; }
     public bool Muted { get => _muted; set => _muted = value; }
@@ -89,7 +94,7 @@ public sealed class Dsp : IDisposable
                 bool open = _env > threshold;
                 if (open) _hold = _gateHoldSamples;
                 else if (_hold > 0) { _hold--; open = true; }
-                float target = open ? 1f : 0f;
+                float target = open ? 1f : GateFloor;
                 _gateGain += (target - _gateGain) * (target > _gateGain ? _gateAttack : _gateRelease);
                 s *= _gateGain;
             }

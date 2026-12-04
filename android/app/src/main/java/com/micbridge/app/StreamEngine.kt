@@ -23,6 +23,7 @@ import com.micbridge.app.net.TcpTransport
 import com.micbridge.app.net.Transport
 import com.micbridge.app.net.UdpTransport
 import com.micbridge.app.net.closeQuietly
+import com.micbridge.app.net.toHex
 import java.io.IOException
 import java.util.Arrays
 import kotlin.concurrent.thread
@@ -225,16 +226,15 @@ class StreamEngine(private val context: Context) {
             val mode = settings.mode
             val host = settings.host
             val version = AppState.connectionVersion.value
-            val pc = settings.targetPc()
-            val key: PairingKey? = pc?.key
+            var pc = settings.targetPc()
 
-            if (key == null) {
-                setWaiting("", mode == ConnectionMode.USB, "Спершу спарь телефон з ПК: відскануй QR-код у програмі MicBridge на комп'ютері.")
+            if (mode == ConnectionMode.WIFI && pc?.key == null) {
+                setWaiting("", false, "Спершу сполучи телефон з ПК: відскануй QR-код у програмі MicBridge на комп'ютері.")
                 sleepUntilChanged(version, 1000)
                 continue
             }
             if (mode == ConnectionMode.WIFI && host.isBlank()) {
-                setWaiting("", false, "Шукаю ${pc.name} у мережі…")
+                setWaiting("", false, "Шукаю ${pc?.name ?: "ПК"} у мережі…")
                 sleepUntilChanged(version, 500)
                 continue
             }
@@ -247,7 +247,11 @@ class StreamEngine(private val context: Context) {
                 }
             } catch (e: Exception) {
                 if (mode == ConnectionMode.USB) {
-                    setWaiting("USB", true, "Чекаю на USB: підключи кабель, увімкни налагодження по USB і відкрий MicBridge на ПК")
+                    setWaiting(
+                        "USB", true,
+                        "Кабель ще не працює. Перевір: на ПК відкрито MicBridge і в ньому написано «USB готовий»; " +
+                            "на телефоні увімкнено «Налагодження по USB» і дозволено цей ПК.",
+                    )
                 } else {
                     setWaiting(host, false, "Не вдалося зв'язатися з $host")
                 }
@@ -255,7 +259,25 @@ class StreamEngine(private val context: Context) {
                 continue
             }
 
-            pcName = pc.name
+            if (t.isUsb) {
+                // Over the cable the PC could be any of the paired ones (or a new one): ask it who it is.
+                val usbPc = identifyUsbPc(t)
+                if (usbPc == null) {
+                    t.closeQuietly()
+                    sleepUntilChanged(version, 2500)
+                    continue
+                }
+                pc = usbPc
+            }
+            val target = pc
+            val key = target?.key
+            if (target == null || key == null) {
+                t.closeQuietly()
+                sleepUntilChanged(version, 1000)
+                continue
+            }
+
+            pcName = target.name
             lastReplyAt = 0L
             notPaired = false
             lastSentMute = AppState.muted.value
@@ -325,6 +347,64 @@ class StreamEngine(private val context: Context) {
             }
             else -> {}
         }
+    }
+
+    /**
+     * USB: the PC across the cable answers DISCOVER with its id. Returns the paired PC with that id,
+     * or — for an older PC version that stays silent — the chosen one. If this PC is not paired yet,
+     * asks it to show its QR code and returns null.
+     */
+    private fun identifyUsbPc(t: Transport): PairedPc? {
+        val paired = settings.pairedPcs
+        val buf = ByteArray(512)
+        var reply: Protocol.DiscoverReply? = null
+        var answered = false
+        try {
+            t.send(Protocol.discover())
+            val until = SystemClock.elapsedRealtime() + 900
+            while (running && SystemClock.elapsedRealtime() < until) {
+                val n = t.receive(buf)
+                if (n < 0) return null // adb forwards nothing: MicBridge isn't running on the PC
+                if (n == 0) continue
+                answered = true
+                val m = Protocol.parse(buf, n)
+                if (m is Protocol.DiscoverReply) {
+                    reply = m
+                    break
+                }
+            }
+        } catch (e: Exception) {
+            return null
+        }
+
+        val id = reply?.pcId?.toHex()
+        if (id == null) {
+            // An older MicBridge on the PC doesn't answer over USB: use the chosen PC as before.
+            val chosen = settings.targetPc()
+            if (chosen == null) {
+                setWaiting(
+                    "USB", true,
+                    if (paired.isEmpty()) "Спершу сполучи телефон з ПК: відскануй QR-код у програмі MicBridge на комп'ютері."
+                    else if (!answered) "Кабель під'єднано, але MicBridge на ПК не відповідає. Відкрий програму на ПК."
+                    else "Вибери ПК у режимі Wi‑Fi або онови MicBridge на ПК.",
+                )
+            }
+            return chosen
+        }
+        val match = paired.firstOrNull { it.id == id }
+        if (match == null) {
+            // A PC we haven't paired with: make it show its QR code.
+            try {
+                t.send(Protocol.pairRequest(deviceName))
+            } catch (e: Exception) {
+                // the hint below still explains what to do
+            }
+            val name = reply?.name?.ifBlank { null } ?: "Цей ПК"
+            setWaiting("USB", true, "$name ще не сполучений з телефоном. На ПК з'явився QR-код — натисни «Сканувати QR» і наведи камеру.")
+            return null
+        }
+        if (settings.selectedPcId != match.id) settings.selectedPcId = match.id
+        return match
     }
 
     private fun refreshStatus(t: Transport) {
