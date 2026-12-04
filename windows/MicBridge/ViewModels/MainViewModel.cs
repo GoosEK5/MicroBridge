@@ -341,9 +341,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 _prevReceived = rec;
                 _prevLost = lost;
                 double lossPct = dRec + dLost > 0 ? 100.0 * dLost / (dRec + dLost) : 0;
-                int target = _audio.Buffer.TargetMs;
-                StatsText = target > _bufferMs + 7
-                    ? $"Буфер {target} мс — збільшено автоматично, бо мережа нестабільна  ·  втрати {lossPct:0.#}%"
+                int bufTarget = _audio.Buffer.TargetMs;
+                StatsText = bufTarget > _bufferMs + 7
+                    ? $"Буфер {bufTarget} мс — збільшено автоматично, бо мережа нестабільна  ·  втрати {lossPct:0.#}%"
                     : $"Буфер {_audio.Buffer.BufferedMs} мс  ·  втрати {lossPct:0.#}%";
             }
         }
