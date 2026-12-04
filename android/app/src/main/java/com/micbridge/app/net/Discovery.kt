@@ -17,7 +17,8 @@ import java.net.InetAddress
 import java.net.NetworkInterface
 import java.net.SocketTimeoutException
 
-data class FoundPc(val name: String, val host: String, val port: Int, val lastSeen: Long)
+/** A PC that answered the search; pcId (hex) is null for an old MicBridge version. */
+data class FoundPc(val name: String, val host: String, val port: Int, val pcId: String?, val lastSeen: Long)
 
 /**
  * Finds PCs running MicBridge: broadcasts a small probe every second,
@@ -62,7 +63,7 @@ class Discovery {
                         val msg = Protocol.parse(buf, packet.length)
                         val host = packet.address?.hostAddress
                         if (msg is Protocol.DiscoverReply && host != null) {
-                            add(FoundPc(msg.name.ifBlank { host }, host, msg.port, SystemClock.elapsedRealtime()))
+                            add(FoundPc(msg.name.ifBlank { host }, host, msg.port, msg.pcId?.toHex(), SystemClock.elapsedRealtime()))
                         }
                     } catch (e: SocketTimeoutException) {
                         // nothing this round
@@ -81,12 +82,42 @@ class Discovery {
         job = null
     }
 
+    /** Asks the PC to show its QR code (the phone is not paired with it yet). */
+    fun requestPairing(host: String, deviceName: String) {
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                DatagramSocket().use { socket ->
+                    val p = Protocol.pairRequest(deviceName)
+                    socket.send(DatagramPacket(p, p.size, InetAddress.getByName(host), Protocol.DEFAULT_PORT))
+                }
+            } catch (e: Exception) {
+                // only a convenience
+            }
+        }
+    }
+
     private fun add(pc: FoundPc) = _found.update { list ->
         (list.filterNot { it.host == pc.host } + pc).sortedBy { it.name.lowercase() }
     }
 
     private fun prune(now: Long) = _found.update { list ->
         list.filter { now - it.lastSeen < 4000 }
+    }
+
+    companion object {
+        /** Of the PC's addresses, the one in the same network as this phone (same first three numbers). */
+        fun pickReachable(hosts: List<String>): String? {
+            val mine = try {
+                NetworkInterface.getNetworkInterfaces().toList()
+                    .filter { it.isUp && !it.isLoopback }
+                    .flatMap { ni -> ni.inetAddresses.toList() }
+                    .mapNotNull { a -> a.hostAddress?.takeIf { '.' in it && ':' !in it } }
+            } catch (e: Exception) {
+                emptyList()
+            }
+            fun prefix(ip: String) = ip.substringBeforeLast('.')
+            return hosts.firstOrNull { h -> mine.any { prefix(it) == prefix(h) } } ?: hosts.firstOrNull()
+        }
     }
 
     private fun broadcastTargets(): List<InetAddress> {

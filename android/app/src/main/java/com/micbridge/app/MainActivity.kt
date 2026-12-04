@@ -7,20 +7,34 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
+import com.micbridge.app.net.Discovery
+import com.micbridge.app.net.PairingInfo
+import com.micbridge.app.ui.BlackScreen
 import com.micbridge.app.ui.MainScreen
 import com.micbridge.app.ui.MicBridgeTheme
+import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
     private lateinit var settings: AppSettings
@@ -40,12 +54,22 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+    private val scanLauncher = registerForActivityResult(ScanContract()) { result ->
+        result.contents?.let { onQrScanned(it) }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         settings = AppSettings(this)
         setContent {
             var theme by remember { mutableStateOf(settings.theme) }
+            var black by remember { mutableStateOf(false) }
+            val link by AppState.link.collectAsState()
+            val muted by AppState.muted.collectAsState()
+            val level by AppState.level.collectAsState()
+            val connected = link.status == LinkStatus.CONNECTED
+
             val light = theme == AppTheme.LIGHT
             DisposableEffect(light) {
                 // Dark status bar icons on the light theme, light icons otherwise.
@@ -54,17 +78,37 @@ class MainActivity : ComponentActivity() {
                 this@MainActivity.enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
                 onDispose {}
             }
+
+            // Black screen: leave it when streaming stops; turn it on by itself if asked to.
+            LaunchedEffect(link.streaming) { if (!link.streaming) black = false }
+            LaunchedEffect(connected) {
+                if (connected && settings.autoBlackScreen) {
+                    delay(5000)
+                    if (AppState.link.value.status == LinkStatus.CONNECTED && AppState.uiVisible.value) black = true
+                }
+            }
+            DisposableEffect(black) {
+                applyBlackWindow(black)
+                onDispose {}
+            }
+            BackHandler(enabled = black) { black = false }
+
             MicBridgeTheme(theme) {
-                MainScreen(
-                    settings = settings,
-                    theme = theme,
-                    onThemeChange = {
-                        theme = it
-                        settings.theme = it
-                    },
-                    onStart = { startStreaming() },
-                    onStop = { StreamService.stop(this@MainActivity) },
-                )
+                Box {
+                    MainScreen(
+                        settings = settings,
+                        theme = theme,
+                        onThemeChange = {
+                            theme = it
+                            settings.theme = it
+                        },
+                        onStart = { startStreaming() },
+                        onStop = { StreamService.stop(this@MainActivity) },
+                        onBlackScreen = { black = true },
+                        onScanQr = { scanQr() },
+                    )
+                    if (black) BlackScreen(link, muted, level) { black = false }
+                }
             }
         }
     }
@@ -86,6 +130,47 @@ class MainActivity : ComponentActivity() {
             needed.add(Manifest.permission.POST_NOTIFICATIONS)
         }
         if (needed.isEmpty()) StreamService.start(this) else permissionLauncher.launch(needed.toTypedArray())
+    }
+
+    private fun scanQr() {
+        val options = ScanOptions().apply {
+            setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+            setPrompt("Наведи камеру на QR-код у програмі MicBridge на ПК")
+            setBeepEnabled(false)
+            setOrientationLocked(false)
+        }
+        scanLauncher.launch(options)
+    }
+
+    private fun onQrScanned(text: String) {
+        val info = PairingInfo.parse(text)
+        if (info == null) {
+            Toast.makeText(this, "Це не QR-код MicBridge", Toast.LENGTH_LONG).show()
+            return
+        }
+        settings.savePaired(PairedPc(info.key.pcIdHex, info.pcName, info.key.code, info.hosts))
+        settings.selectedPcId = info.key.pcIdHex
+        // Of the PC's addresses, take the one in the phone's own network; the search corrects it later.
+        Discovery.pickReachable(info.hosts)?.let { settings.host = it }
+        AppState.bumpPairing()
+        AppState.bumpConnection()
+        Toast.makeText(this, "Готово: телефон спарено з ${info.pcName}", Toast.LENGTH_LONG).show()
+    }
+
+    private fun applyBlackWindow(on: Boolean) {
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        val attrs = window.attributes
+        if (on) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            attrs.screenBrightness = 0.01f
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            attrs.screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+            controller.show(WindowInsetsCompat.Type.systemBars())
+        }
+        window.attributes = attrs
     }
 
     private fun hasPermission(permission: String) =

@@ -24,6 +24,10 @@ public sealed class AppSettings
     public double? WindowWidth { get; set; }
     public double? WindowHeight { get; set; }
     public bool WindowMaximized { get; set; }
+    public string? PairingCode { get; set; }
+    public bool RequirePairing { get; set; } = true;
+    public bool PairedOnce { get; set; }
+    public bool NoiseSuppression { get; set; } = true;
 
     private static string FilePath =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MicBridge", "settings.json");

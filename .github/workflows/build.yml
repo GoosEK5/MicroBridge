@@ -24,10 +24,41 @@ jobs:
           name: MicBridge-android
           path: android/app/build/outputs/apk/release/*.apk
 
+  # RNNoise 0.2 (Xiph.Org, BSD licence) for the PC's smart noise suppression,
+  # built from the official release sources for 64-bit Windows.
+  rnnoise:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build rnnoise.dll
+        run: |
+          curl -fsSL -o rnnoise.tar.gz https://github.com/xiph/rnnoise/releases/download/v0.2/rnnoise-0.2.tar.gz
+          echo "90fce4b00b9ff24c08dbfe31b82ffd43bae383d85c5535676d28b0a2b11c0d37  rnnoise.tar.gz" | sha256sum -c -
+          tar xzf rnnoise.tar.gz
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc-mingw-w64-x86-64
+          S=rnnoise-0.2
+          x86_64-w64-mingw32-gcc -O2 -shared -DRNNOISE_BUILD -DDLL_EXPORT -I$S/include -I$S/src \
+            $S/src/denoise.c $S/src/rnn.c $S/src/pitch.c $S/src/kiss_fft.c $S/src/celt_lpc.c \
+            $S/src/nnet.c $S/src/nnet_default.c $S/src/parse_lpcnet_weights.c \
+            $S/src/rnnoise_data.c $S/src/rnnoise_tables.c \
+            -static-libgcc -o rnnoise.dll
+          mkdir out
+          cp rnnoise.dll out/
+          cp $S/COPYING out/RNNOISE-LICENSE.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rnnoise
+          path: out/
+
   windows:
     runs-on: windows-latest
+    needs: rnnoise
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: rnnoise
+          path: windows/MicBridge/native
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
@@ -39,7 +70,15 @@ jobs:
           -p:IncludeNativeLibrariesForSelfExtract=true
           -p:EnableCompressionInSingleFile=true
           -o out
+      - name: Add licence notices
+        shell: pwsh
+        run: |
+          Copy-Item THIRD-PARTY-NOTICES.md out/
+          Copy-Item windows/MicBridge/native/RNNOISE-LICENSE.txt out/
       - uses: actions/upload-artifact@v4
         with:
           name: MicBridge-windows
-          path: out/MicBridge.exe
+          path: |
+            out/MicBridge.exe
+            out/THIRD-PARTY-NOTICES.md
+            out/RNNOISE-LICENSE.txt

@@ -10,12 +10,15 @@ import android.media.MediaRecorder
 import android.media.audiofx.AudioEffect
 import android.media.audiofx.AutomaticGainControl
 import android.media.audiofx.NoiseSuppressor
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Process
 import android.os.SystemClock
 import android.provider.Settings
 import androidx.core.content.ContextCompat
+import com.micbridge.app.net.PairingKey
 import com.micbridge.app.net.Protocol
+import com.micbridge.app.net.SecureLink
 import com.micbridge.app.net.TcpTransport
 import com.micbridge.app.net.Transport
 import com.micbridge.app.net.UdpTransport
@@ -28,8 +31,8 @@ import kotlin.math.log10
 
 /**
  * Two threads:
- *  - capture: reads 10 ms of audio from the mic and sends it to the PC;
- *  - network: opens the link, reconnects when needed, reads replies (welcome, pong).
+ *  - capture: reads 10 ms of audio from the mic and sends it to the PC (sealed);
+ *  - network: opens the link, runs the pairing handshake, reads replies, reconnects when needed.
  */
 class StreamEngine(private val context: Context) {
     private val settings = AppSettings(context)
@@ -37,13 +40,17 @@ class StreamEngine(private val context: Context) {
 
     @Volatile private var running = false
     @Volatile private var transport: Transport? = null
+    @Volatile private var link: SecureLink? = null
     @Volatile private var pcName: String? = null
     @Volatile private var lastReplyAt = 0L
+    @Volatile private var notPaired = false
+    @Volatile private var lastSentMute = false
 
     fun start() {
         if (running) return
         running = true
         AppState.muted.value = false
+        lastSentMute = false
         AppState.updateLink { LinkState(streaming = true, status = LinkStatus.CONNECTING) }
         thread(name = "MicBridge-capture") { captureLoop() }
         thread(name = "MicBridge-net") { netLoop() }
@@ -68,6 +75,11 @@ class StreamEngine(private val context: Context) {
         var seq = 0
         var lastPing = 0L
         var lastHello = 0L
+        var lastAuth = 0L
+        var muteResends = 0
+        var battery = 255
+        var charging = false
+        var lastBatteryRead = 0L
         var peakAcc = 0
         var framesSinceLevel = 0
 
@@ -109,30 +121,63 @@ class StreamEngine(private val context: Context) {
                     }
 
                     val t = transport ?: continue
-                    val muted = AppState.muted.value
-                    if (muted) Arrays.fill(frame, 0, n, 0.toShort())
-
-                    Protocol.writeAudioHeader(packet, seq++, if (muted) Protocol.FLAG_MUTED else 0)
-                    var o = Protocol.AUDIO_HEADER
-                    for (i in 0 until n) {
-                        val s = frame[i].toInt()
-                        packet[o] = s.toByte()
-                        packet[o + 1] = (s shr 8).toByte()
-                        o += 2
-                    }
+                    val l = link ?: continue
+                    val now = SystemClock.elapsedRealtime()
 
                     try {
-                        t.send(packet, o)
-                        val now = SystemClock.elapsedRealtime()
-                        if (now - lastPing >= 1000) {
-                            lastPing = now
-                            t.send(Protocol.ping(System.nanoTime()))
-                        }
-                        val quiet = now - lastReplyAt > 3000
-                        val helloEvery = if (pcName == null || quiet) 1000 else 5000
-                        if (now - lastHello >= helloEvery) {
-                            lastHello = now
-                            t.send(Protocol.hello(deviceName))
+                        when (l.state) {
+                            SecureLink.State.HELLO_SENT -> {
+                                val every = if (notPaired) 5000 else 1000
+                                if (now - lastHello >= every) {
+                                    lastHello = now
+                                    t.send(l.hello(deviceName))
+                                }
+                            }
+                            SecureLink.State.AUTH_SENT -> {
+                                if (now - lastAuth >= 300) {
+                                    lastAuth = now
+                                    l.authPacket()?.let { t.send(it) }
+                                }
+                            }
+                            SecureLink.State.ESTABLISHED -> {
+                                // The PC went quiet (restarted, out of range): start a fresh handshake.
+                                if (now - lastReplyAt > 3500) {
+                                    link = SecureLink(l.key)
+                                    continue
+                                }
+                                val muted = AppState.muted.value
+                                if (muted) Arrays.fill(frame, 0, n, 0.toShort())
+                                Protocol.writeAudioHeader(packet, seq++, if (muted) Protocol.FLAG_MUTED else 0)
+                                var o = Protocol.AUDIO_HEADER
+                                for (i in 0 until n) {
+                                    val s = frame[i].toInt()
+                                    packet[o] = s.toByte()
+                                    packet[o + 1] = (s shr 8).toByte()
+                                    o += 2
+                                }
+                                l.seal(packet, o)?.let { t.send(it) }
+
+                                // shared mute: tell the PC when it changes here (sent a few times over UDP)
+                                if (muted != lastSentMute) {
+                                    lastSentMute = muted
+                                    muteResends = 3
+                                }
+                                if (muteResends > 0) {
+                                    muteResends--
+                                    l.seal(Protocol.mute(lastSentMute))?.let { t.send(it) }
+                                }
+
+                                if (now - lastBatteryRead >= 10_000) {
+                                    lastBatteryRead = now
+                                    val (b, c) = readBattery()
+                                    battery = b
+                                    charging = c
+                                }
+                                if (now - lastPing >= 1000) {
+                                    lastPing = now
+                                    l.seal(Protocol.ping(System.nanoTime(), battery, charging))?.let { t.send(it) }
+                                }
+                            }
                         }
                     } catch (e: IOException) {
                         // the network thread notices the broken link and reconnects
@@ -151,15 +196,25 @@ class StreamEngine(private val context: Context) {
             }
         } finally {
             recorder?.release()
-            transport?.let { t ->
+            val t = transport
+            val l = link
+            if (t != null && l != null && l.state == SecureLink.State.ESTABLISHED) {
                 try {
-                    t.send(Protocol.bye())
+                    l.seal(Protocol.bye())?.let { t.send(it) }
                 } catch (e: Exception) {
                     // already closed
                 }
             }
             AppState.level.value = 0f
         }
+    }
+
+    private fun readBattery(): Pair<Int, Boolean> = try {
+        val bm = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+        val level = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        (if (level in 0..100) level else 255) to bm.isCharging
+    } catch (e: Exception) {
+        255 to false
     }
 
     // ---------------------------------------------------------------- network
@@ -170,9 +225,16 @@ class StreamEngine(private val context: Context) {
             val mode = settings.mode
             val host = settings.host
             val version = AppState.connectionVersion.value
+            val pc = settings.targetPc()
+            val key: PairingKey? = pc?.key
 
+            if (key == null) {
+                setWaiting("", mode == ConnectionMode.USB, "Спершу спарь телефон з ПК: відскануй QR-код у програмі MicBridge на комп'ютері.")
+                sleepUntilChanged(version, 1000)
+                continue
+            }
             if (mode == ConnectionMode.WIFI && host.isBlank()) {
-                setWaiting("", false, "Обери комп'ютер у списку нижче або введи його IP")
+                setWaiting("", false, "Шукаю ${pc.name} у мережі…")
                 sleepUntilChanged(version, 500)
                 continue
             }
@@ -193,12 +255,16 @@ class StreamEngine(private val context: Context) {
                 continue
             }
 
-            pcName = null
+            pcName = pc.name
             lastReplyAt = 0L
+            notPaired = false
+            lastSentMute = AppState.muted.value
+            val first = SecureLink(key)
+            link = first
             transport = t
             refreshStatus(t)
             try {
-                t.send(Protocol.hello(deviceName))
+                t.send(first.hello(deviceName))
             } catch (e: Exception) {
                 // retried by the capture thread
             }
@@ -207,20 +273,7 @@ class StreamEngine(private val context: Context) {
                 while (running && AppState.connectionVersion.value == version) {
                     val n = t.receive(buf)
                     if (n < 0) break
-                    if (n > 0) {
-                        when (val m = Protocol.parse(buf, n)) {
-                            is Protocol.Welcome -> {
-                                pcName = m.pcName
-                                lastReplyAt = SystemClock.elapsedRealtime()
-                            }
-                            is Protocol.Pong -> {
-                                lastReplyAt = SystemClock.elapsedRealtime()
-                                val ping = ((System.nanoTime() - m.sentAtNanos) / 1_000_000L).toInt()
-                                AppState.updateLink { if (running) it.copy(pingMs = ping) else it }
-                            }
-                            else -> {}
-                        }
-                    }
+                    if (n > 0) handle(t, buf, n)
                     refreshStatus(t)
                 }
             } catch (e: Exception) {
@@ -228,16 +281,57 @@ class StreamEngine(private val context: Context) {
             }
 
             transport = null
+            link = null
             t.closeQuietly()
             if (running && AppState.connectionVersion.value == version) sleep(500)
         }
         transport?.closeQuietly()
     }
 
+    private fun handle(t: Transport, buf: ByteArray, n: Int) {
+        val l = link ?: return
+        when (val m = Protocol.parse(buf, n)) {
+            is Protocol.Welcome2 -> {
+                if (l.state != SecureLink.State.HELLO_SENT) return
+                val auth = l.onWelcome(m)
+                if (auth == null) {
+                    AppState.updateLink { if (running) it.copy(hint = "Цей ПК не пройшов перевірку. Відскануй його QR-код ще раз.") else it }
+                    return
+                }
+                if (m.pcName.isNotBlank()) pcName = m.pcName
+                notPaired = false
+                t.send(auth)
+            }
+            is Protocol.Secure -> {
+                val inner = l.open(buf, n) ?: return
+                lastReplyAt = SystemClock.elapsedRealtime()
+                when (val im = Protocol.parse(inner, inner.size)) {
+                    is Protocol.Welcome -> if (im.pcName.isNotBlank()) pcName = im.pcName
+                    is Protocol.Pong -> {
+                        val ping = ((System.nanoTime() - im.sentAtNanos) / 1_000_000L).toInt()
+                        AppState.updateLink { if (running) it.copy(pingMs = ping) else it }
+                    }
+                    is Protocol.Mute -> {
+                        // muted or unmuted on the PC (Ctrl+Alt+M): the same switch here
+                        lastSentMute = im.muted
+                        AppState.muted.value = im.muted
+                    }
+                    else -> {}
+                }
+            }
+            is Protocol.Reject -> when (m.reason) {
+                Protocol.REJECT_NO_SESSION -> link = SecureLink(l.key) // the PC restarted: shake hands again
+                else -> notPaired = true
+            }
+            else -> {}
+        }
+    }
+
     private fun refreshStatus(t: Transport) {
         if (!running) return
         val alive = lastReplyAt != 0L && SystemClock.elapsedRealtime() - lastReplyAt < 3500
         val name = pcName
+        val rejected = notPaired
         // `running` is re-checked inside the update so a late update never overrides stop()
         AppState.updateLink { cur ->
             if (!running) {
@@ -246,7 +340,7 @@ class StreamEngine(private val context: Context) {
                 cur.copy(
                     streaming = true,
                     status = LinkStatus.CONNECTED,
-                    pcName = name ?: cur.pcName ?: "ПК",
+                    pcName = name ?: "ПК",
                     target = t.description,
                     viaUsb = t.isUsb,
                     hint = null,
@@ -258,10 +352,10 @@ class StreamEngine(private val context: Context) {
                     target = t.description,
                     viaUsb = t.isUsb,
                     pingMs = null,
-                    hint = if (t.isUsb) {
-                        "USB-з'єднання є, чекаю відповіді від MicBridge на ПК"
-                    } else {
-                        "ПК ${t.description} не відповідає. Перевір, що MicBridge на ПК запущено і в ньому немає жовтого блоку «Ще кілька кліків»."
+                    hint = when {
+                        rejected -> "ПК не впізнав цей телефон: мабуть, на ПК скинули ключ. Відскануй QR-код ще раз."
+                        t.isUsb -> "USB-з'єднання є, чекаю відповіді від MicBridge на ПК"
+                        else -> "${name ?: "ПК"} (${t.description}) не відповідає. Перевір, що MicBridge на ПК запущено і в ньому немає жовтого блоку «Ще кілька кліків»."
                     },
                 )
             }
@@ -269,7 +363,6 @@ class StreamEngine(private val context: Context) {
     }
 
     private fun setWaiting(target: String, usb: Boolean, hint: String) {
-        if (!running) return
         AppState.updateLink {
             if (!running) it
             else it.copy(streaming = true, status = LinkStatus.CONNECTING, target = target, viaUsb = usb, pingMs = null, hint = hint)

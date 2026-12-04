@@ -2,6 +2,9 @@ package com.micbridge.app
 
 import android.content.Context
 import android.media.MediaRecorder
+import com.micbridge.app.net.PairingKey
+import org.json.JSONArray
+import org.json.JSONObject
 
 enum class ConnectionMode { WIFI, USB }
 
@@ -34,6 +37,11 @@ enum class MicSource(val androidSource: Int, val title: String, val subtitle: St
     ),
 }
 
+/** A PC this phone has paired with by scanning its QR code (or typing its code). */
+data class PairedPc(val id: String, val name: String, val code: String, val hosts: List<String>) {
+    val key: PairingKey? get() = PairingKey.fromCode(code)
+}
+
 class AppSettings(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("micbridge", Context.MODE_PRIVATE)
 
@@ -50,6 +58,57 @@ class AppSettings(context: Context) {
     var hostName: String
         get() = prefs.getString("hostName", "") ?: ""
         set(value) = prefs.edit().putString("hostName", value).apply()
+
+    /** Id (hex) of the paired PC to stream to. */
+    var selectedPcId: String
+        get() = prefs.getString("selectedPcId", "") ?: ""
+        set(value) = prefs.edit().putString("selectedPcId", value).apply()
+
+    var pairedPcs: List<PairedPc>
+        get() = try {
+            val arr = JSONArray(prefs.getString("paired", "[]") ?: "[]")
+            List(arr.length()) { i ->
+                val o = arr.getJSONObject(i)
+                val hosts = o.optJSONArray("hosts")
+                PairedPc(
+                    id = o.getString("id"),
+                    name = o.optString("name", "ПК"),
+                    code = o.getString("code"),
+                    hosts = if (hosts == null) emptyList() else List(hosts.length()) { hosts.getString(it) },
+                )
+            }
+        } catch (e: Exception) {
+            emptyList()
+        }
+        set(value) {
+            val arr = JSONArray()
+            for (pc in value) {
+                val hosts = JSONArray()
+                pc.hosts.forEach { hosts.put(it) }
+                arr.put(JSONObject().put("id", pc.id).put("name", pc.name).put("code", pc.code).put("hosts", hosts))
+            }
+            prefs.edit().putString("paired", arr.toString()).apply()
+        }
+
+    fun savePaired(pc: PairedPc) {
+        pairedPcs = pairedPcs.filterNot { it.id == pc.id } + pc
+    }
+
+    fun forgetPaired(id: String) {
+        pairedPcs = pairedPcs.filterNot { it.id == id }
+        if (selectedPcId == id) selectedPcId = ""
+    }
+
+    /** The PC to stream to: the selected one, or the only paired one. */
+    fun targetPc(): PairedPc? {
+        val all = pairedPcs
+        return all.firstOrNull { it.id == selectedPcId } ?: all.singleOrNull()
+    }
+
+    /** Turn on the black screen by itself a few seconds after streaming starts. */
+    var autoBlackScreen: Boolean
+        get() = prefs.getBoolean("autoBlack", false)
+        set(value) = prefs.edit().putBoolean("autoBlack", value).apply()
 
     var micSource: MicSource
         get() = enumOr(prefs.getString("micSource", null), MicSource.VOICE)

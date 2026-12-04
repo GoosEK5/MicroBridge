@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 using MicBridge.Audio;
 using MicBridge.Net;
@@ -65,6 +67,43 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _server.Connected += info => _ui.InvokeAsync(() => OnConnected(info));
         _server.Disconnected += () => _ui.InvokeAsync(OnDisconnected);
         _server.AudioReceived += OnAudio;
+        _server.BatteryReceived += (level, charging) => _ui.InvokeAsync(() => UpdateBattery(level, charging));
+        _server.MuteReceived += muted => _ui.InvokeAsync(() =>
+        {
+            _applyingRemoteMute = true;
+            IsMuted = muted;
+            _applyingRemoteMute = false;
+        });
+        _server.PairingRequested += (phone, oldKey) => _ui.InvokeAsync(() =>
+        {
+            BuildQr();
+            ShowPairing = true;
+            PairingBanner = oldKey
+                ? $"«{phone}» має старий ключ. Відскануй цей QR-код телефоном ще раз."
+                : $"«{phone}» хоче підключитися — відскануй цей QR-код телефоном.";
+            Attention?.Invoke();
+        });
+
+        // Pairing key: made once, kept in the settings, shown as a QR code.
+        _key = PairingKey.FromCode(settings.PairingCode) ?? PairingKey.Generate();
+        if (settings.PairingCode != _key.Code)
+        {
+            settings.PairingCode = _key.Code;
+            settings.Save();
+        }
+        _server.SetKey(_key);
+        _server.RequirePairing = settings.RequirePairing;
+        _requirePairing = settings.RequirePairing;
+        _showPairing = !settings.PairedOnce;
+
+        _noiseSuppression = settings.NoiseSuppression && Rnnoise.IsAvailable;
+        _audio.Dsp.NoiseSuppression = _noiseSuppression;
+        TogglePairingCommand = new RelayCommand(() =>
+        {
+            if (!ShowPairing) BuildQr();
+            ShowPairing = !ShowPairing;
+        });
+        ResetPairingCommand = new RelayCommand(ResetPairing);
 
         ToggleMuteCommand = new RelayCommand(() => IsMuted = !IsMuted);
         RefreshDevicesCommand = new RelayCommand(() => RefreshDevices(force: true));
@@ -120,6 +159,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
 
         RefreshDevices(force: true);
+        BuildQr();
         LocalAddresses = string.Join("   ", SystemIntegration.GetLocalIPv4());
         _ = CheckFirewall();
         RefreshAdb();
@@ -183,6 +223,18 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
         IsConnected = true;
         IsUsbConnection = info.IsUsb;
+        _connSecure = info.Secure;
+        if (info.Secure)
+        {
+            // Paired and connected: the QR code is no longer needed on screen.
+            ShowPairing = false;
+            PairingBanner = null;
+            if (!_s.PairedOnce)
+            {
+                _s.PairedOnce = true;
+                ScheduleSave();
+            }
+        }
         _connAddress = info.Address;
         _phoneName = info.Name;
         UpdateConnectionTexts();
@@ -192,6 +244,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         IsConnected = false;
         PhoneMuted = false;
+        PhoneBattery = null;
+        PhoneBatteryLow = false;
         _audio.ClearBuffers();
         UpdateConnectionTexts();
     }
@@ -203,7 +257,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         if (IsConnected)
         {
             StatusTitle = string.IsNullOrWhiteSpace(_phoneName) ? "Телефон підключено" : _phoneName;
-            StatusSubtitle = IsUsbConnection ? "Підключено через USB" : $"Підключено через Wi‑Fi · {_connAddress}";
+            StatusSubtitle = (IsUsbConnection ? "Підключено через USB" : $"Підключено через Wi‑Fi · {_connAddress}") +
+                             (_connSecure ? " · зашифровано" : "");
             ConnectionBadge = IsUsbConnection ? "USB" : "Wi‑Fi";
         }
         else
@@ -239,7 +294,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         Level = _shownLevel;
         LevelRemainder = 1 - _shownLevel;
         GateOpen = _audio.Dsp.GateOpen;
-        PhoneMuted = IsConnected && _phoneMutedFlag;
+        PhoneMuted = IsConnected && _phoneMutedFlag && !IsMuted;
 
         if (++_statsTick >= 30)
         {
@@ -258,6 +313,136 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
+    // ================================================================== pairing
+
+    private PairingKey _key;
+    private bool _connSecure;
+    private bool _applyingRemoteMute;
+
+    /// <summary>Raised when a phone asks to pair, so the window can come to the front.</summary>
+    public event Action? Attention;
+
+    /// <summary>Short messages for the tray balloon (e.g. the phone's battery is low).</summary>
+    public event Action<string>? Notify;
+
+    public string PairingCodeDisplay => _key.DisplayCode;
+
+    private ImageSource? _qrImage;
+    public ImageSource? QrImage { get => _qrImage; private set => Set(ref _qrImage, value); }
+
+    private bool _showPairing;
+    public bool ShowPairing
+    {
+        get => _showPairing;
+        set
+        {
+            if (Set(ref _showPairing, value)) OnPropertyChanged(nameof(PairingButtonText));
+        }
+    }
+
+    public string PairingButtonText => ShowPairing ? "Сховати QR-код" : "Показати QR-код";
+
+    private string? _pairingBanner;
+    public string? PairingBanner { get => _pairingBanner; private set => Set(ref _pairingBanner, value); }
+
+    private bool _requirePairing;
+    public bool RequirePairing
+    {
+        get => _requirePairing;
+        set
+        {
+            if (!Set(ref _requirePairing, value)) return;
+            _server.RequirePairing = value;
+            _s.RequirePairing = value;
+            ScheduleSave();
+        }
+    }
+
+    public ICommand TogglePairingCommand { get; }
+    public ICommand ResetPairingCommand { get; }
+
+    /// <summary>The QR code holds the key, this PC's name and its addresses: micbridge://pair?k=…&amp;n=…&amp;a=…&amp;p=…</summary>
+    private void BuildQr()
+    {
+        string link = "micbridge://pair?k=" + _key.Code +
+                      "&n=" + Uri.EscapeDataString(Environment.MachineName) +
+                      "&a=" + string.Join(",", SystemIntegration.GetLocalIPv4()) +
+                      "&p=" + Protocol.Port;
+        try
+        {
+            QrImage = QrRenderer.Render(link);
+        }
+        catch (Exception)
+        {
+            QrImage = null; // the code under it still works
+        }
+    }
+
+    private void ResetPairing()
+    {
+        MessageBoxResult answer = MessageBox.Show(
+            "Буде створено новий ключ. Усі телефони доведеться спарити заново, а підключений зараз відключиться.\n\nПродовжити?",
+            "Скинути ключ спарювання", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (answer != MessageBoxResult.Yes) return;
+        _key = PairingKey.Generate();
+        _s.PairingCode = _key.Code;
+        _s.Save();
+        _server.SetKey(_key);
+        OnPropertyChanged(nameof(PairingCodeDisplay));
+        BuildQr();
+        ShowPairing = true;
+        PairingBanner = null;
+    }
+
+    // ================================================================== phone battery
+
+    private string? _phoneBattery;
+    public string? PhoneBattery { get => _phoneBattery; private set => Set(ref _phoneBattery, value); }
+
+    private bool _phoneBatteryLow;
+    public bool PhoneBatteryLow { get => _phoneBatteryLow; private set => Set(ref _phoneBatteryLow, value); }
+
+    private bool _lowBatteryWarned;
+
+    private void UpdateBattery(int level, bool charging)
+    {
+        if (!IsConnected || level > 100)
+        {
+            PhoneBattery = null;
+            return;
+        }
+        PhoneBattery = $"Батарея телефона: {level} %" + (charging ? " · заряджається" : "");
+        bool low = level <= 15 && !charging;
+        PhoneBatteryLow = low;
+        if (low && !_lowBatteryWarned)
+        {
+            _lowBatteryWarned = true;
+            Notify?.Invoke($"Телефон розряджається: {level} %. Підключи зарядку, щоб трансляція не обірвалася.");
+        }
+        if (!low && level > 20) _lowBatteryWarned = false;
+    }
+
+    // ================================================================== noise suppression
+
+    private bool _noiseSuppression;
+    public bool NoiseSuppression
+    {
+        get => _noiseSuppression;
+        set
+        {
+            if (!Set(ref _noiseSuppression, value)) return;
+            _audio.Dsp.NoiseSuppression = value;
+            _s.NoiseSuppression = value;
+            ScheduleSave();
+        }
+    }
+
+    public bool NoiseSuppressionAvailable => Rnnoise.IsAvailable;
+
+    public string? NoiseSuppressionNote => NoiseSuppressionAvailable
+        ? null
+        : "Недоступно в цій збірці: немає бібліотеки RNNoise (її додає збірка на GitHub).";
+
     // ================================================================== mute
 
     private bool _isMuted;
@@ -269,6 +454,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             if (!Set(ref _isMuted, value)) return;
             _audio.Dsp.Muted = value;
             _server.PcMuted = value;
+            if (!_applyingRemoteMute) _server.SendMute(value);
             OnPropertyChanged(nameof(MuteButtonText));
             OnPropertyChanged(nameof(TrayText));
             TrayStateChanged?.Invoke();

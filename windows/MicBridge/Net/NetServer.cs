@@ -9,13 +9,14 @@ namespace MicBridge.Net;
 
 public delegate void AudioReceivedHandler(ReadOnlySpan<byte> pcm, bool phoneMuted);
 
-public sealed record ClientInfo(string Name, bool IsUsb, string Address);
+public sealed record ClientInfo(string Name, bool IsUsb, string Address, bool Secure);
 
 /// <summary>Where replies to a phone go: a UDP endpoint or a TCP (USB) connection.</summary>
 public interface IClientChannel
 {
     bool IsUsb { get; }
     string Address { get; }
+    bool IsSecure => false;
     void Send(byte[] data);
 }
 
@@ -78,6 +79,10 @@ public sealed class NetServer : IDisposable
     private TcpListener? _tcp;
     private volatile bool _stopping;
 
+    private readonly Dictionary<IClientChannel, SecureSession> _sessions = new();
+    private long _lastRejectAt;
+    private long _lastPairRequestAt;
+    private PairingKey _key = PairingKey.Generate();
     private IClientChannel? _active;
     private string _activeName = "";
     private readonly Dictionary<string, string> _names = new();
@@ -90,6 +95,52 @@ public sealed class NetServer : IDisposable
     public event Action<ClientInfo>? Connected;
     public event Action? Disconnected;
     public event AudioReceivedHandler? AudioReceived;
+
+    /// <summary>Battery of the active phone: 0–100 % (255 = unknown) and whether it is charging.</summary>
+    public event Action<int, bool>? BatteryReceived;
+
+    /// <summary>The phone muted or unmuted itself (the mute switch is shared by both sides).</summary>
+    public event Action<bool>? MuteReceived;
+
+    /// <summary>
+    /// A phone wants to pair (it tapped "Спарити") or knocked with an old key.
+    /// The bool is true for the old-key case.
+    /// </summary>
+    public event Action<string, bool>? PairingRequested;
+
+    /// <summary>When true (default), only phones that scanned this PC's QR code may connect.</summary>
+    public bool RequirePairing { get; set; } = true;
+
+    public PairingKey Key
+    {
+        get { lock (_gate) return _key; }
+    }
+
+    /// <summary>New key: every phone has to scan the QR code again; whoever is connected now is dropped.</summary>
+    public void SetKey(PairingKey key)
+    {
+        bool wasActive;
+        lock (_gate)
+        {
+            _key = key;
+            foreach (SecureSession session in _sessions.Values) session.Dispose();
+            _sessions.Clear();
+            wasActive = _active != null;
+            _active = null;
+        }
+        if (wasActive) Disconnected?.Invoke();
+    }
+
+    /// <summary>Tells the active phone that the shared mute switch changed here (sent twice, it is tiny).</summary>
+    public void SendMute(bool muted)
+    {
+        IClientChannel? active;
+        lock (_gate) active = _active;
+        if (active == null) return;
+        byte[] packet = Protocol.Mute(muted);
+        active.Send(packet);
+        active.Send(packet);
+    }
 
     /// <summary>Sent to the phone in every PONG so it can show that the PC muted it.</summary>
     public bool PcMuted { get; set; }
@@ -159,7 +210,16 @@ public sealed class NetServer : IDisposable
             }
 
             if (remote is IPEndPoint ep)
-                Handle(new UdpChannel(udp, ep), buf.AsSpan(0, n));
+            {
+                try
+                {
+                    Handle(new UdpChannel(udp, ep), buf.AsSpan(0, n));
+                }
+                catch (Exception)
+                {
+                    // one bad packet (or a session dropped mid-way) must never stop the listener
+                }
+            }
             CheckTimeout();
         }
     }
@@ -213,8 +273,9 @@ public sealed class NetServer : IDisposable
             lock (_gate)
             {
                 _tcpClients.Remove(ch);
-                wasActive = ReferenceEquals(_active, ch);
+                wasActive = ReferenceEquals(_active, ch) || (_active is SecureChannel sc && ReferenceEquals(sc.Raw, ch));
                 if (wasActive) _active = null;
+                if (_sessions.Remove(ch, out SecureSession? gone)) gone.Dispose();
             }
             if (wasActive) Disconnected?.Invoke();
         }
@@ -229,23 +290,121 @@ public sealed class NetServer : IDisposable
         switch (p[1])
         {
             case Protocol.TDiscover:
-                if (!ch.IsUsb) ch.Send(Protocol.DiscoverReply(Environment.MachineName, Protocol.Port));
-                break;
+                if (!ch.IsUsb) ch.Send(Protocol.DiscoverReply(Environment.MachineName, Protocol.Port, Key.PcId));
+                return;
 
+            case Protocol.TPairRequest:
+                if (Environment.TickCount64 - Interlocked.Read(ref _lastPairRequestAt) > 2000)
+                {
+                    Interlocked.Exchange(ref _lastPairRequestAt, Environment.TickCount64);
+                    PairingRequested?.Invoke(Utf8(p.Slice(2)), false);
+                }
+                return;
+
+            case Protocol.THello2:
+                HandleHello2(ch, p);
+                return;
+
+            case Protocol.TAuth:
+                HandleAuth(ch, p);
+                return;
+
+            case Protocol.TSecure:
+                HandleSecure(ch, p);
+                return;
+        }
+
+        // Version 1 packets (no pairing, e.g. tools/fake_phone.py): only when pairing is switched off.
+        if (RequirePairing)
+        {
+            RejectLimited(ch, Protocol.RejectPairingRequired);
+            return;
+        }
+        HandleInner(ch, p);
+    }
+
+    private void HandleHello2(IClientChannel ch, ReadOnlySpan<byte> p)
+    {
+        if (p.Length < 3 + Protocol.PcIdSize + Protocol.NonceSize) return;
+        PairingKey key = Key;
+        string name = Protocol.Hello2Name(p);
+        if (!p.Slice(3, Protocol.PcIdSize).SequenceEqual(key.PcId))
+        {
+            // Paired with an older key of this PC (or with another PC): ask it to scan again.
+            RejectLimited(ch, Protocol.RejectNotPaired);
+            if (Environment.TickCount64 - Interlocked.Read(ref _lastPairRequestAt) > 10_000)
+            {
+                Interlocked.Exchange(ref _lastPairRequestAt, Environment.TickCount64);
+                PairingRequested?.Invoke(name, true);
+            }
+            return;
+        }
+
+        var session = new SecureSession(key, p.Slice(3 + Protocol.PcIdSize, Protocol.NonceSize).ToArray(), name);
+        lock (_gate)
+        {
+            if (_sessions.TryGetValue(ch, out SecureSession? old) && !IsActiveSession(old)) old.Dispose();
+            _sessions[ch] = session;
+            TrimSessions();
+        }
+        ch.Send(Protocol.Welcome2(session.PcNonce, session.WelcomeProof, Environment.MachineName));
+    }
+
+    private void HandleAuth(IClientChannel ch, ReadOnlySpan<byte> p)
+    {
+        SecureSession? session;
+        lock (_gate) _sessions.TryGetValue(ch, out session);
+        if (session == null || !session.VerifyAuth(p.Slice(2))) return;
+
+        var secure = new SecureChannel(ch, session);
+        // The phone repeats AUTH until it hears from us; the sealed WELCOME is that answer.
+        secure.Send(Protocol.Welcome(Environment.MachineName));
+        if (session.Established) return;
+        session.Established = true;
+        Activate(secure, session.PhoneName);
+        secure.Send(Protocol.Mute(PcMuted)); // the PC's mute switch wins at the start of a session
+    }
+
+    private void HandleSecure(IClientChannel ch, ReadOnlySpan<byte> p)
+    {
+        SecureSession? session;
+        lock (_gate) _sessions.TryGetValue(ch, out session);
+        if (session == null || !session.Established)
+        {
+            // Unknown session (this app restarted): tell the phone to shake hands again.
+            RejectLimited(ch, Protocol.RejectNoSession);
+            return;
+        }
+        byte[]? inner = session.Open(p);
+        if (inner != null) HandleInner(new SecureChannel(ch, session), inner);
+    }
+
+    private void HandleInner(IClientChannel ch, ReadOnlySpan<byte> p)
+    {
+        if (p.Length < 2 || p[0] != Protocol.Magic) return;
+
+        switch (p[1])
+        {
             case Protocol.THello:
+                if (ch.IsSecure) break;
                 Activate(ch, Protocol.HelloName(p));
                 ch.Send(Protocol.Welcome(Environment.MachineName));
                 break;
 
             case Protocol.TPing:
-                if (IsActiveOrClaim(ch))
-                    ch.Send(Protocol.Pong(p, PcMuted ? (byte)1 : (byte)0));
+                if (!IsActiveOrClaim(ch)) break;
+                ch.Send(Protocol.Pong(p, PcMuted ? (byte)1 : (byte)0));
+                if (p.Length >= 12) BatteryReceived?.Invoke(p[10], p[11] != 0);
                 break;
 
             case Protocol.TAudio:
                 if (p.Length <= Protocol.AudioHeader || !IsActiveOrClaim(ch)) break;
                 if (!AcceptSequence(Protocol.AudioSeq(p))) break;
                 AudioReceived?.Invoke(p.Slice(Protocol.AudioHeader), (p[6] & Protocol.FlagMuted) != 0);
+                break;
+
+            case Protocol.TMute:
+                if (p.Length >= 3 && IsActiveOrClaim(ch)) MuteReceived?.Invoke(p[2] != 0);
                 break;
 
             case Protocol.TBye:
@@ -259,6 +418,33 @@ public sealed class NetServer : IDisposable
                 break;
         }
     }
+
+    private void RejectLimited(IClientChannel ch, byte reason)
+    {
+        long now = Environment.TickCount64;
+        if (now - Interlocked.Read(ref _lastRejectAt) < 200) return;
+        Interlocked.Exchange(ref _lastRejectAt, now);
+        ch.Send(Protocol.Reject(reason));
+    }
+
+    private bool IsActiveSession(SecureSession session) =>
+        _active is SecureChannel sc && ReferenceEquals(sc.Session, session);
+
+    /// <summary>Keeps at most 32 half-open sessions (called under the lock).</summary>
+    private void TrimSessions()
+    {
+        if (_sessions.Count <= 32) return;
+        foreach (KeyValuePair<IClientChannel, SecureSession> pair in new List<KeyValuePair<IClientChannel, SecureSession>>(_sessions))
+        {
+            if (_sessions.Count <= 16) break;
+            if (IsActiveSession(pair.Value)) continue;
+            pair.Value.Dispose();
+            _sessions.Remove(pair.Key);
+        }
+    }
+
+    private static string Utf8(ReadOnlySpan<byte> bytes) =>
+        bytes.Length == 0 ? "" : System.Text.Encoding.UTF8.GetString(bytes).Trim();
 
     /// <summary>
     /// Makes this phone the active one. A repeated HELLO from the active phone only refreshes it
@@ -285,7 +471,7 @@ public sealed class NetServer : IDisposable
             if (!same || display != _activeName)
             {
                 _activeName = display;
-                changed = new ClientInfo(display, ch.IsUsb, ch.Address);
+                changed = new ClientInfo(display, ch.IsUsb, ch.Address, ch.IsSecure);
             }
         }
         if (changed != null) Connected?.Invoke(changed);

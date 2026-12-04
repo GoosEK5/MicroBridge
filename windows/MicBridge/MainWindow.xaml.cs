@@ -30,6 +30,9 @@ public partial class MainWindow : Window
         _tray.ExitRequested += ExitApp;
         _vm.TrayStateChanged += () => _tray.Update(_vm.TrayText, _vm.IsMuted);
 
+        _vm.Notify += text => _tray.ShowHint("MicBridge", text);
+        _vm.Attention += ShowFromTray; // a phone asks to pair: show the QR code
+
         _hotkey.Pressed += () => _vm.IsMuted = !_vm.IsMuted;
         if (!_hotkey.Register(this)) _vm.HotkeyHint = "Ctrl+Alt+M зайнята";
 

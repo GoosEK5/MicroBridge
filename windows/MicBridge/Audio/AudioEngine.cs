@@ -170,6 +170,7 @@ public sealed class AudioEngine : IDisposable
         _monitorEnabled = false;
         StopOutput(ref _monitorOut);
         StopOutput(ref _out);
+        lock (_pushLock) Dsp.Dispose();
     }
 }
 

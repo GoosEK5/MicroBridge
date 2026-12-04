@@ -8,7 +8,7 @@ namespace MicBridge.Audio;
 /// high-pass (removes rumble) → gain → noise gate → limiter (no clipping) → mute.
 /// Settings are plain volatile fields so the UI can change them while audio runs.
 /// </summary>
-public sealed class Dsp
+public sealed class Dsp : IDisposable
 {
     private const float Ceiling = 0.89f; // −1 dBFS
 
@@ -25,6 +25,11 @@ public sealed class Dsp
     private volatile bool _gateEnabled;
     private volatile bool _muted;
     private volatile bool _gateOpen = true;
+    private volatile bool _noiseSuppression;
+
+    private Rnnoise? _rnnoise;
+    private readonly float[] _rnIn = new float[Rnnoise.FrameSize];
+    private readonly float[] _rnOut = new float[Rnnoise.FrameSize];
 
     private float _env;
     private float _gateGain = 1f;
@@ -47,6 +52,10 @@ public sealed class Dsp
     public bool HighPassEnabled { get => _highPassEnabled; set => _highPassEnabled = value; }
     public bool GateEnabled { get => _gateEnabled; set => _gateEnabled = value; }
     public bool Muted { get => _muted; set => _muted = value; }
+    public bool NoiseSuppression { get => _noiseSuppression; set => _noiseSuppression = value; }
+
+    /// <summary>Set when the RNNoise library could not be loaded; suppression then stays off.</summary>
+    public bool NoiseSuppressionFailed { get; private set; }
 
     /// <summary>True while the gate lets the voice through.</summary>
     public bool GateOpen => _gateOpen;
@@ -56,6 +65,8 @@ public sealed class Dsp
 
     public void Process(Span<float> x)
     {
+        if (_noiseSuppression) Denoise(x);
+
         float gain = (float)Math.Pow(10, _gainDb / 20.0);
         float threshold = (float)Math.Pow(10, _gateThresholdDb / 20.0);
         bool hp = _highPassEnabled;
@@ -103,6 +114,33 @@ public sealed class Dsp
             if (peak <= cur) break;
             if (Interlocked.CompareExchange(ref _meterPeak, peak, cur) == cur) break;
         }
+    }
+
+    /// <summary>RNNoise works on 480-sample blocks in 16-bit scale.</summary>
+    private void Denoise(Span<float> x)
+    {
+        if (_rnnoise == null)
+        {
+            _rnnoise = Rnnoise.TryCreate();
+            if (_rnnoise == null)
+            {
+                _noiseSuppression = false;
+                NoiseSuppressionFailed = true;
+                return;
+            }
+        }
+        for (int off = 0; off + Rnnoise.FrameSize <= x.Length; off += Rnnoise.FrameSize)
+        {
+            for (int i = 0; i < Rnnoise.FrameSize; i++) _rnIn[i] = x[off + i] * 32768f;
+            _rnnoise.Process(_rnOut, _rnIn);
+            for (int i = 0; i < Rnnoise.FrameSize; i++) x[off + i] = _rnOut[i] / 32768f;
+        }
+    }
+
+    public void Dispose()
+    {
+        _rnnoise?.Dispose();
+        _rnnoise = null;
     }
 
     private sealed class Biquad

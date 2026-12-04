@@ -13,7 +13,7 @@ namespace MicBridge.Net;
 public static class Protocol
 {
     public const byte Magic = 0xA7;
-    public const byte Version = 1;
+    public const byte Version = 2;
     public const int Port = 47820;
     public const int SampleRate = 48000;
     public const int AudioHeader = 7;
@@ -27,18 +27,55 @@ public static class Protocol
     public const byte TPing = 6;
     public const byte TPong = 7;
     public const byte TBye = 8;
+    public const byte TMute = 9;
 
-    public static byte[] DiscoverReply(string pcName, int port)
+    // pairing / session (cleartext); everything else travels inside TSecure — see SecureSession
+    public const byte THello2 = 10;
+    public const byte TWelcome2 = 11;
+    public const byte TAuth = 12;
+    public const byte TReject = 13;
+    public const byte TSecure = 14;
+    public const byte TPairRequest = 15;
+
+    public const byte RejectNotPaired = 1;
+    public const byte RejectNoSession = 2;
+    public const byte RejectPairingRequired = 3;
+
+    public const int NonceSize = 16;
+    public const int ProofSize = 16;
+    public const int PcIdSize = 8;
+
+    /// <summary>[magic][type][version][u16 port][pcId 8][utf8 name] — the id lets paired phones recognise this PC.</summary>
+    public static byte[] DiscoverReply(string pcName, int port, byte[] pcId)
     {
         byte[] name = Utf8(pcName, 64);
-        var b = new byte[5 + name.Length];
+        var b = new byte[5 + PcIdSize + name.Length];
         b[0] = Magic;
         b[1] = TDiscoverReply;
         b[2] = Version;
         BinaryPrimitives.WriteUInt16BigEndian(b.AsSpan(3), (ushort)port);
-        name.CopyTo(b, 5);
+        pcId.AsSpan(0, PcIdSize).CopyTo(b.AsSpan(5));
+        name.CopyTo(b, 5 + PcIdSize);
         return b;
     }
+
+    /// <summary>[magic][type][version][pcNonce 16][proof 16][utf8 PC name]</summary>
+    public static byte[] Welcome2(byte[] pcNonce, byte[] proof, string pcName)
+    {
+        byte[] name = Utf8(pcName, 64);
+        var b = new byte[3 + NonceSize + ProofSize + name.Length];
+        b[0] = Magic;
+        b[1] = TWelcome2;
+        b[2] = Version;
+        pcNonce.CopyTo(b, 3);
+        proof.AsSpan(0, ProofSize).CopyTo(b.AsSpan(3 + NonceSize));
+        name.CopyTo(b, 3 + NonceSize + ProofSize);
+        return b;
+    }
+
+    public static byte[] Reject(byte reason) => new[] { Magic, TReject, reason };
+
+    public static byte[] Mute(bool muted) => new[] { Magic, TMute, muted ? (byte)1 : (byte)0 };
 
     public static byte[] Welcome(string pcName)
     {
@@ -62,7 +99,11 @@ public static class Protocol
         return b;
     }
 
-    /// <summary>HELLO = [magic][type][version][u32 sampleRate][u8 channels][utf8 name]</summary>
+    /// <summary>HELLO2 = [magic][type][version][pcId 8][phoneNonce 16][utf8 phone name]</summary>
+    public static string Hello2Name(ReadOnlySpan<byte> p) =>
+        p.Length > 3 + PcIdSize + NonceSize ? Encoding.UTF8.GetString(p.Slice(3 + PcIdSize + NonceSize)).Trim() : "";
+
+    /// <summary>HELLO (version 1, no pairing) = [magic][type][version][u32 sampleRate][u8 channels][utf8 name]</summary>
     public static string HelloName(ReadOnlySpan<byte> p) =>
         p.Length > 8 ? Encoding.UTF8.GetString(p.Slice(8)).Trim() : "";
 

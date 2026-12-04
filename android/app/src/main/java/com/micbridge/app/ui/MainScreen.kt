@@ -25,8 +25,10 @@ import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MicOff
+import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Usb
 import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
@@ -38,6 +40,7 @@ import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -52,6 +55,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -67,8 +71,11 @@ import com.micbridge.app.ConnectionMode
 import com.micbridge.app.LinkState
 import com.micbridge.app.LinkStatus
 import com.micbridge.app.MicSource
+import com.micbridge.app.PairedPc
+import com.micbridge.app.StreamEngine
 import com.micbridge.app.net.Discovery
 import com.micbridge.app.net.FoundPc
+import com.micbridge.app.net.PairingKey
 import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.sin
@@ -80,17 +87,25 @@ fun MainScreen(
     onThemeChange: (AppTheme) -> Unit,
     onStart: () -> Unit,
     onStop: () -> Unit,
+    onBlackScreen: () -> Unit,
+    onScanQr: () -> Unit,
 ) {
     val link by AppState.link.collectAsState()
     val muted by AppState.muted.collectAsState()
     val level by AppState.level.collectAsState()
     val visible by AppState.uiVisible.collectAsState()
+    val pairingVersion by AppState.pairingVersion.collectAsState()
+    val context = LocalContext.current
 
     var mode by remember { mutableStateOf(settings.mode) }
     var host by remember { mutableStateOf(settings.host) }
     var micSource by remember { mutableStateOf(settings.micSource) }
     var noiseSuppression by remember { mutableStateOf(settings.noiseSuppression) }
     var autoGain by remember { mutableStateOf(settings.autoGain) }
+    var autoBlack by remember { mutableStateOf(settings.autoBlackScreen) }
+    var showCodeDialog by remember { mutableStateOf(false) }
+    val paired = remember(pairingVersion) { settings.pairedPcs }
+    val targetId = remember(pairingVersion) { settings.targetPc()?.id ?: "" }
 
     val discovery = remember { Discovery() }
     DisposableEffect(mode, visible) {
@@ -99,21 +114,50 @@ fun MainScreen(
     }
     val found by discovery.found.collectAsState()
 
-    fun selectHost(newHost: String, name: String) {
+    fun setHost(newHost: String) {
         host = newHost
         settings.host = newHost
-        settings.hostName = name
         AppState.bumpConnection()
     }
 
-    LaunchedEffect(found) {
-        val savedName = settings.hostName
-        if (host.isBlank() && found.size == 1) {
-            // The only PC around becomes the target automatically.
-            selectHost(found[0].host, found[0].name)
-        } else if (savedName.isNotBlank() && found.none { it.host == host }) {
-            // The chosen PC got a new IP from the router: follow it by name.
-            found.firstOrNull { it.name == savedName }?.let { selectHost(it.host, it.name) }
+    fun selectPc(pc: PairedPc, foundHost: String?) {
+        settings.selectedPcId = pc.id
+        val newHost = foundHost ?: Discovery.pickReachable(pc.hosts)
+        if (newHost != null) {
+            host = newHost
+            settings.host = newHost
+        }
+        AppState.bumpPairing()
+        AppState.bumpConnection()
+    }
+
+    fun pairWithCode(code: String): String? {
+        val key = PairingKey.fromCode(code) ?: return "Код має 16 символів, наприклад ABCD-EFGH-IJKL-MNOP."
+        val match = found.firstOrNull { it.pcId == key.pcIdHex }
+        val pc = PairedPc(key.pcIdHex, match?.name ?: "ПК", key.code, listOfNotNull(match?.host))
+        settings.savePaired(pc)
+        selectPc(pc, match?.host)
+        return null
+    }
+
+    fun forget(pc: PairedPc) {
+        settings.forgetPaired(pc.id)
+        AppState.bumpPairing()
+        AppState.bumpConnection()
+    }
+
+    // Follow the chosen PC when the router gives it a new IP: it is recognised by its id.
+    LaunchedEffect(found, pairingVersion) {
+        val target = settings.targetPc()
+        val match = if (target == null) null else found.firstOrNull { it.pcId == target.id }
+        if (match != null && match.host != host) setHost(match.host)
+    }
+
+    if (showCodeDialog) {
+        CodeDialog(onDismiss = { showCodeDialog = false }) { code ->
+            val error = pairWithCode(code)
+            if (error == null) showCodeDialog = false
+            error
         }
     }
 
@@ -143,6 +187,7 @@ fun MainScreen(
                 micSize = micSize,
                 onToggle = { if (link.streaming) onStop() else onStart() },
                 onMute = { AppState.toggleMute() },
+                onBlackScreen = onBlackScreen,
             )
         }
         val connection: @Composable () -> Unit = {
@@ -154,8 +199,24 @@ fun MainScreen(
                     AppState.bumpConnection()
                 }
             }
+            if (paired.isEmpty()) {
+                PairingIntro(onScan = onScanQr, onEnterCode = { showCodeDialog = true })
+            }
             if (mode == ConnectionMode.WIFI) {
-                WifiPanel(found = found, selectedHost = host, onSelect = { h, name -> selectHost(h, name) })
+                PcList(
+                    found = found,
+                    paired = paired,
+                    targetId = targetId,
+                    onSelect = { pc, h -> selectPc(pc, h) },
+                    onPair = { pc ->
+                        discovery.requestPairing(pc.host, StreamEngine.buildDeviceName(context))
+                        onScanQr()
+                    },
+                    onScan = onScanQr,
+                    onEnterCode = { showCodeDialog = true },
+                    onForget = { forget(it) },
+                    onManualHost = { setHost(it) },
+                )
             } else {
                 UsbPanel()
             }
@@ -199,6 +260,16 @@ fun MainScreen(
                 ModeTab("Темна", Icons.Rounded.DarkMode, theme == AppTheme.DARK, Modifier.weight(1f), icons) { onThemeChange(AppTheme.DARK) }
                 ModeTab("Світла", Icons.Rounded.LightMode, theme == AppTheme.LIGHT, Modifier.weight(1f), icons) { onThemeChange(AppTheme.LIGHT) }
                 ModeTab("Різдвяна", Icons.Rounded.AcUnit, theme == AppTheme.CHRISTMAS, Modifier.weight(1f), icons) { onThemeChange(AppTheme.CHRISTMAS) }
+            }
+            Panel {
+                ToggleRow(
+                    "Чорний екран автоматично",
+                    "Вмикається через 5 с після підключення. Економить батарею; двічі торкнись, щоб вийти.",
+                    autoBlack,
+                ) {
+                    autoBlack = it
+                    settings.autoBlackScreen = it
+                }
             }
         }
         val footer: @Composable () -> Unit = {
@@ -322,6 +393,7 @@ private fun HeroCard(
     micSize: Dp,
     onToggle: () -> Unit,
     onMute: () -> Unit,
+    onBlackScreen: () -> Unit,
 ) {
     val (title, subtitle) = when {
         !link.streaming ->
@@ -374,6 +446,11 @@ private fun HeroCard(
                         Text(if (muted) "Увімкнути звук" else "Вимкнути звук")
                     }
                     link.pingMs?.let { InfoPill("Пінг $it мс") }
+                }
+                TextButton(onClick = onBlackScreen, modifier = Modifier.padding(top = 6.dp)) {
+                    Icon(Icons.Rounded.DarkMode, contentDescription = null, modifier = Modifier.size(18.dp), tint = Palette.TextSecondary)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Чорний екран", color = Palette.TextSecondary)
                 }
             }
         }
@@ -518,7 +595,44 @@ private fun ModeTab(
 }
 
 @Composable
-private fun WifiPanel(found: List<FoundPc>, selectedHost: String, onSelect: (host: String, name: String) -> Unit) {
+private fun PairingIntro(onScan: () -> Unit, onEnterCode: () -> Unit) {
+    Panel {
+        Text("Спарь телефон з ПК — один раз", color = Palette.TextPrimary, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "Відкрий MicBridge на комп'ютері й відскануй QR-код з картки «Спарювання». " +
+                "Після цього підключатимуться лише твої телефони, а звук шифрується.",
+            color = Palette.TextSecondary,
+            fontSize = 14.sp,
+            lineHeight = 20.sp,
+        )
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            FilledTonalButton(
+                onClick = onScan,
+                colors = ButtonDefaults.filledTonalButtonColors(containerColor = Palette.Accent, contentColor = Palette.OnAccent),
+            ) {
+                Icon(Icons.Rounded.QrCodeScanner, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Сканувати QR-код")
+            }
+            TextButton(onClick = onEnterCode) { Text("Ввести код", color = Palette.Accent) }
+        }
+    }
+}
+
+@Composable
+private fun PcList(
+    found: List<FoundPc>,
+    paired: List<PairedPc>,
+    targetId: String,
+    onSelect: (PairedPc, String?) -> Unit,
+    onPair: (FoundPc) -> Unit,
+    onScan: () -> Unit,
+    onEnterCode: () -> Unit,
+    onForget: (PairedPc) -> Unit,
+    onManualHost: (String) -> Unit,
+) {
     var manual by remember { mutableStateOf("") }
     // After a few seconds with nothing found, say what to check instead of spinning forever.
     var searchingLong by remember { mutableStateOf(false) }
@@ -529,7 +643,24 @@ private fun WifiPanel(found: List<FoundPc>, selectedHost: String, onSelect: (hos
             searchingLong = true
         }
     }
+    val unpaired = found.filter { f -> paired.none { it.id == f.pcId } }
+    val target = paired.firstOrNull { it.id == targetId }
+
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        for (pc in paired) {
+            val here = found.firstOrNull { it.pcId == pc.id }
+            PcRow(
+                name = pc.name,
+                subtitle = here?.host ?: "Не в мережі зараз",
+                selected = pc.id == targetId,
+                onClick = { onSelect(pc, here?.host) },
+            )
+        }
+        for (f in unpaired) {
+            PcRow(name = f.name, subtitle = "${f.host} · не спарено", selected = false, onClick = { onPair(f) }) {
+                TextButton(onClick = { onPair(f) }) { Text("Спарити", color = Palette.Accent) }
+            }
+        }
         if (found.isEmpty()) {
             Panel {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -552,39 +683,50 @@ private fun WifiPanel(found: List<FoundPc>, selectedHost: String, onSelect: (hos
                 }
             }
         }
-        for (pc in found) {
-            PcRow(pc.name, pc.host, selected = pc.host == selectedHost) { onSelect(pc.host, pc.name) }
+        if (paired.isNotEmpty()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(onClick = onScan) { Text("Додати ПК (QR)", color = Palette.Accent) }
+                TextButton(onClick = onEnterCode) { Text("Ввести код", color = Palette.Accent) }
+                if (target != null) {
+                    TextButton(onClick = { onForget(target) }) { Text("Забути ${target.name}", color = Palette.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                }
+            }
         }
-        if (selectedHost.isNotBlank() && found.none { it.host == selectedHost }) {
-            PcRow("Вибраний вручну", selectedHost, selected = true) {}
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(
-                value = manual,
-                onValueChange = { manual = it.trim() },
-                modifier = Modifier.weight(1f),
-                singleLine = true,
-                label = { Text("IP вручну") },
-                placeholder = { Text("192.168.1.20") },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                shape = RoundedCornerShape(14.dp),
-            )
-            Spacer(Modifier.width(10.dp))
-            FilledTonalButton(
-                onClick = {
-                    onSelect(manual, "")
-                    manual = ""
-                },
-                enabled = manual.isNotBlank(),
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.height(56.dp),
-            ) { Text("OK") }
+        if (target != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = manual,
+                    onValueChange = { manual = it.trim() },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    label = { Text("IP ${target.name} вручну") },
+                    placeholder = { Text("192.168.1.20") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                    shape = RoundedCornerShape(14.dp),
+                )
+                Spacer(Modifier.width(10.dp))
+                FilledTonalButton(
+                    onClick = {
+                        onManualHost(manual)
+                        manual = ""
+                    },
+                    enabled = manual.isNotBlank(),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.height(56.dp),
+                ) { Text("OK") }
+            }
         }
     }
 }
 
 @Composable
-private fun PcRow(name: String, host: String, selected: Boolean, onClick: () -> Unit) {
+private fun PcRow(
+    name: String,
+    subtitle: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    trailing: (@Composable () -> Unit)? = null,
+) {
     val shape = RoundedCornerShape(18.dp)
     Row(
         Modifier
@@ -593,17 +735,65 @@ private fun PcRow(name: String, host: String, selected: Boolean, onClick: () -> 
             .background(Palette.Surface)
             .border(1.dp, if (selected) Palette.Accent else Palette.Outline, shape)
             .clickable(onClick = onClick)
-            .padding(16.dp),
+            .padding(start = 16.dp, end = 8.dp, top = 14.dp, bottom = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Rounded.Computer, contentDescription = null, tint = if (selected) Palette.Accent else Palette.TextSecondary)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(name, color = Palette.TextPrimary, fontWeight = FontWeight.SemiBold)
-            Text(host, color = Palette.TextSecondary, fontSize = 13.sp)
+            Text(name, color = Palette.TextPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(subtitle, color = Palette.TextSecondary, fontSize = 13.sp)
         }
-        if (selected) Icon(Icons.Rounded.CheckCircle, contentDescription = "Вибрано", tint = Palette.Accent)
+        when {
+            trailing != null -> trailing()
+            selected -> Icon(
+                Icons.Rounded.CheckCircle,
+                contentDescription = "Вибрано",
+                tint = Palette.Accent,
+                modifier = Modifier.padding(end = 8.dp),
+            )
+        }
     }
+}
+
+/** Fallback when the camera can't be used: type the 16-letter code shown under the QR on the PC. */
+@Composable
+private fun CodeDialog(onDismiss: () -> Unit, onConfirm: (String) -> String?) {
+    var code by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Код спарювання") },
+        text = {
+            Column {
+                Text(
+                    "Введи код, що показано під QR-кодом у MicBridge на ПК.",
+                    color = Palette.TextSecondary,
+                    fontSize = 14.sp,
+                )
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = code,
+                    onValueChange = {
+                        code = it.uppercase()
+                        error = null
+                    },
+                    singleLine = true,
+                    placeholder = { Text("ABCD-EFGH-IJKL-MNOP") },
+                    isError = error != null,
+                    supportingText = { error?.let { e -> Text(e) } },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { error = onConfirm(code) }) { Text("Спарити") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Скасувати") }
+        },
+        containerColor = Palette.Surface,
+    )
 }
 
 @Composable

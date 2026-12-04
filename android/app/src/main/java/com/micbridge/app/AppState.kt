@@ -36,6 +36,9 @@ object AppState {
     /** Bumped when the target PC or mode changes, so the link reconnects. */
     val connectionVersion = MutableStateFlow(0)
 
+    /** Bumped when a PC is paired, forgotten or selected, so the screen re-reads the list. */
+    val pairingVersion = MutableStateFlow(0)
+
     fun updateLink(block: (LinkState) -> LinkState) = _link.update(block)
     fun resetLink() {
         _link.value = LinkState()
@@ -44,4 +47,5 @@ object AppState {
     fun toggleMute() = muted.update { !it }
     fun bumpAudioConfig() = audioConfigVersion.update { it + 1 }
     fun bumpConnection() = connectionVersion.update { it + 1 }
+    fun bumpPairing() = pairingVersion.update { it + 1 }
 }

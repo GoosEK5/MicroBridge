@@ -3,44 +3,78 @@ package com.micbridge.app.net
 import java.nio.ByteBuffer
 
 /**
- * Wire protocol shared with the Windows app (see windows/MicBridge/Net/Protocol.cs).
+ * Wire protocol shared with the Windows app (windows/MicBridge/Net/Protocol.cs).
  *
- * Every packet starts with [MAGIC, type]. Multi-byte header fields are big-endian,
- * PCM samples are signed 16-bit little-endian, 48 kHz mono, 10 ms per packet.
+ * Every packet starts with [MAGIC, type]. Header fields are big-endian, PCM is signed
+ * 16-bit little-endian, 48 kHz mono, 10 ms per packet.
  * UDP: one packet per datagram. TCP (USB via adb reverse): [u16 length][packet].
+ *
+ * Version 2 adds pairing: the phone and the PC share a key (from the QR code), prove it to each
+ * other with HMAC, and wrap every packet after that in SECURE (AES-128-GCM). See SecureLink.
  */
 object Protocol {
     const val MAGIC: Byte = -89 // 0xA7
-    const val VERSION: Byte = 1
+    const val VERSION: Byte = 2
     const val DEFAULT_PORT = 47820
     const val SAMPLE_RATE = 48000
     const val FRAME_SAMPLES = 480
     const val AUDIO_HEADER = 7
     const val FLAG_MUTED = 1
+    const val PC_FLAG_MUTED = 1
 
+    // inner packets (sent inside SECURE)
     const val T_DISCOVER: Byte = 1
     const val T_DISCOVER_REPLY: Byte = 2
-    const val T_HELLO: Byte = 3
     const val T_WELCOME: Byte = 4
     const val T_AUDIO: Byte = 5
     const val T_PING: Byte = 6
     const val T_PONG: Byte = 7
     const val T_BYE: Byte = 8
+    const val T_MUTE: Byte = 9
+
+    // pairing / session packets (cleartext)
+    const val T_HELLO2: Byte = 10
+    const val T_WELCOME2: Byte = 11
+    const val T_AUTH: Byte = 12
+    const val T_REJECT: Byte = 13
+    const val T_SECURE: Byte = 14
+    const val T_PAIR_REQUEST: Byte = 15
+
+    const val REJECT_NOT_PAIRED = 1
+    const val REJECT_NO_SESSION = 2
+    const val REJECT_PAIRING_REQUIRED = 3
+
+    const val NONCE_SIZE = 16
+    const val PROOF_SIZE = 16
+    const val PC_ID_SIZE = 8
 
     fun discover(): ByteArray = byteArrayOf(MAGIC, T_DISCOVER, VERSION)
 
-    fun hello(deviceName: String): ByteArray {
+    fun hello2(pcId: ByteArray, phoneNonce: ByteArray, deviceName: String): ByteArray {
         val name = utf8(deviceName, 64)
-        return ByteBuffer.allocate(8 + name.size)
-            .put(MAGIC).put(T_HELLO).put(VERSION)
-            .putInt(SAMPLE_RATE)
-            .put(1.toByte())
-            .put(name)
+        return ByteBuffer.allocate(3 + PC_ID_SIZE + NONCE_SIZE + name.size)
+            .put(MAGIC).put(T_HELLO2).put(VERSION)
+            .put(pcId).put(phoneNonce).put(name)
             .array()
     }
 
-    fun ping(sentAtNanos: Long): ByteArray =
-        ByteBuffer.allocate(10).put(MAGIC).put(T_PING).putLong(sentAtNanos).array()
+    fun auth(proof: ByteArray): ByteArray =
+        ByteBuffer.allocate(2 + PROOF_SIZE).put(MAGIC).put(T_AUTH).put(proof, 0, PROOF_SIZE).array()
+
+    fun pairRequest(deviceName: String): ByteArray {
+        val name = utf8(deviceName, 64)
+        return ByteBuffer.allocate(2 + name.size).put(MAGIC).put(T_PAIR_REQUEST).put(name).array()
+    }
+
+    /** PING carries the phone's clock for the round trip, plus its battery: 0–100 % (255 = unknown). */
+    fun ping(sentAtNanos: Long, battery: Int, charging: Boolean): ByteArray =
+        ByteBuffer.allocate(12)
+            .put(MAGIC).put(T_PING).putLong(sentAtNanos)
+            .put(battery.coerceIn(0, 255).toByte())
+            .put(if (charging) 1.toByte() else 0.toByte())
+            .array()
+
+    fun mute(muted: Boolean): ByteArray = byteArrayOf(MAGIC, T_MUTE, (if (muted) 1 else 0).toByte())
 
     fun bye(): ByteArray = byteArrayOf(MAGIC, T_BYE)
 
@@ -57,7 +91,11 @@ object Protocol {
     sealed interface Message
     data class Welcome(val pcName: String) : Message
     data class Pong(val sentAtNanos: Long, val pcFlags: Int) : Message
-    data class DiscoverReply(val port: Int, val name: String) : Message
+    data class Mute(val muted: Boolean) : Message
+    data class DiscoverReply(val port: Int, val name: String, val pcId: ByteArray?) : Message
+    class Welcome2(val pcNonce: ByteArray, val proof: ByteArray, val pcName: String) : Message
+    data class Reject(val reason: Int) : Message
+    data object Secure : Message
 
     fun parse(data: ByteArray, len: Int): Message? {
         if (len < 2 || data[0] != MAGIC) return null
@@ -66,12 +104,31 @@ object Protocol {
                 if (len >= 3) Welcome(String(data, 3, len - 3, Charsets.UTF_8)) else null
             T_PONG ->
                 if (len >= 11) Pong(ByteBuffer.wrap(data, 2, 8).long, data[10].toInt() and 0xFF) else null
-            T_DISCOVER_REPLY ->
-                if (len >= 5) {
-                    val port = ((data[3].toInt() and 0xFF) shl 8) or (data[4].toInt() and 0xFF)
-                    DiscoverReply(port, String(data, 5, len - 5, Charsets.UTF_8))
+            T_MUTE ->
+                if (len >= 3) Mute(data[2].toInt() != 0) else null
+            T_DISCOVER_REPLY -> parseDiscoverReply(data, len)
+            T_WELCOME2 ->
+                if (len >= 3 + NONCE_SIZE + PROOF_SIZE) {
+                    Welcome2(
+                        pcNonce = data.copyOfRange(3, 3 + NONCE_SIZE),
+                        proof = data.copyOfRange(3 + NONCE_SIZE, 3 + NONCE_SIZE + PROOF_SIZE),
+                        pcName = String(data, 3 + NONCE_SIZE + PROOF_SIZE, len - 3 - NONCE_SIZE - PROOF_SIZE, Charsets.UTF_8),
+                    )
                 } else null
+            T_REJECT -> if (len >= 3) Reject(data[2].toInt() and 0xFF) else null
+            T_SECURE -> Secure
             else -> null
+        }
+    }
+
+    private fun parseDiscoverReply(data: ByteArray, len: Int): DiscoverReply? {
+        if (len < 5) return null
+        val version = data[2].toInt()
+        val port = ((data[3].toInt() and 0xFF) shl 8) or (data[4].toInt() and 0xFF)
+        return if (version >= 2 && len >= 5 + PC_ID_SIZE) {
+            DiscoverReply(port, String(data, 13, len - 13, Charsets.UTF_8), data.copyOfRange(5, 5 + PC_ID_SIZE))
+        } else {
+            DiscoverReply(port, String(data, 5, len - 5, Charsets.UTF_8), null)
         }
     }
 

@@ -21,10 +21,13 @@
   <ItemGroup>
     <PackageReference Include="NAudio.Core" Version="2.2.1" />
     <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+    <PackageReference Include="QRCoder" Version="1.6.0" />
   </ItemGroup>
 
   <ItemGroup>
     <Resource Include="Assets\app.ico" />
+    <!-- RNNoise, built by the GitHub workflow from the official 0.2 sources (see build.yml) -->
+    <EmbeddedResource Include="native\rnnoise.dll" Condition="Exists('native\rnnoise.dll')" LogicalName="rnnoise.dll" />
   </ItemGroup>
 
 </Project>
