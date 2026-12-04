@@ -1,7 +1,11 @@
 package com.micbridge.app.ui
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -14,8 +18,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AcUnit
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Computer
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MicOff
 import androidx.compose.material.icons.rounded.Usb
@@ -42,6 +49,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -51,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.micbridge.app.AppSettings
 import com.micbridge.app.AppState
+import com.micbridge.app.AppTheme
 import com.micbridge.app.BuildConfig
 import com.micbridge.app.ConnectionMode
 import com.micbridge.app.LinkState
@@ -58,9 +67,17 @@ import com.micbridge.app.LinkStatus
 import com.micbridge.app.MicSource
 import com.micbridge.app.net.Discovery
 import com.micbridge.app.net.FoundPc
+import kotlin.math.PI
+import kotlin.math.sin
 
 @Composable
-fun MainScreen(settings: AppSettings, onStart: () -> Unit, onStop: () -> Unit) {
+fun MainScreen(
+    settings: AppSettings,
+    theme: AppTheme,
+    onThemeChange: (AppTheme) -> Unit,
+    onStart: () -> Unit,
+    onStop: () -> Unit,
+) {
     val link by AppState.link.collectAsState()
     val muted by AppState.muted.collectAsState()
     val level by AppState.level.collectAsState()
@@ -147,6 +164,18 @@ fun MainScreen(settings: AppSettings, onStart: () -> Unit, onStop: () -> Unit) {
                 AppState.bumpAudioConfig()
             }
         }
+        SectionTitle("Вигляд")
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp))
+                .background(Palette.Surface)
+                .padding(4.dp),
+        ) {
+            ModeTab("Темна", Icons.Rounded.DarkMode, theme == AppTheme.DARK, Modifier.weight(1f)) { onThemeChange(AppTheme.DARK) }
+            ModeTab("Світла", Icons.Rounded.LightMode, theme == AppTheme.LIGHT, Modifier.weight(1f)) { onThemeChange(AppTheme.LIGHT) }
+            ModeTab("Різдвяна", Icons.Rounded.AcUnit, theme == AppTheme.CHRISTMAS, Modifier.weight(1f)) { onThemeChange(AppTheme.CHRISTMAS) }
+        }
         Text(
             "Підсилення, шумовий поріг і фільтр гулу налаштовуються в програмі на ПК.",
             color = Palette.TextSecondary,
@@ -155,7 +184,7 @@ fun MainScreen(settings: AppSettings, onStart: () -> Unit, onStop: () -> Unit) {
         )
         Text(
             "MicBridge ${BuildConfig.VERSION_NAME}",
-            color = Palette.TextSecondary.copy(alpha = 0.6f),
+            color = Palette.TextMuted,
             fontSize = 12.sp,
             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
             textAlign = TextAlign.Center,
@@ -168,13 +197,13 @@ fun MainScreen(settings: AppSettings, onStart: () -> Unit, onStop: () -> Unit) {
 @Composable
 private fun Header(link: LinkState, muted: Boolean) {
     Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            "MicBridge",
-            color = Palette.TextPrimary,
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.weight(1f),
-        )
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            Text("MicBridge", color = Palette.Brand, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            if (Palette.Snow) {
+                Spacer(Modifier.width(8.dp))
+                Icon(Icons.Rounded.AcUnit, contentDescription = null, tint = Palette.Accent, modifier = Modifier.size(22.dp))
+            }
+        }
         StatusChip(link, muted)
     }
 }
@@ -212,42 +241,83 @@ private fun HeroCard(link: LinkState, muted: Boolean, level: Float, onToggle: ()
             "Підключаюся…" to (link.hint ?: "Шукаю MicBridge на комп'ютері")
     }
 
-    Column(
+    Box(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(28.dp))
-            .background(Palette.Surface)
-            .padding(vertical = 28.dp, horizontal = 20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .background(Palette.Surface),
     ) {
-        MicButton(
-            active = link.streaming,
-            connected = link.status == LinkStatus.CONNECTED,
-            muted = muted,
-            level = level,
-            onClick = onToggle,
-        )
-        Spacer(Modifier.height(18.dp))
-        Text(title, color = Palette.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(6.dp))
-        Text(subtitle, color = Palette.TextSecondary, fontSize = 14.sp, lineHeight = 20.sp, textAlign = TextAlign.Center)
-
-        if (link.streaming) {
+        if (Palette.Snow) Snowfall(Modifier.matchParentSize())
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(vertical = 28.dp, horizontal = 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            MicButton(
+                active = link.streaming,
+                connected = link.status == LinkStatus.CONNECTED,
+                muted = muted,
+                level = level,
+                onClick = onToggle,
+            )
             Spacer(Modifier.height(18.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                FilledTonalButton(
-                    onClick = onMute,
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = if (muted) Palette.Danger.copy(alpha = 0.18f) else Palette.SurfaceHigh,
-                        contentColor = if (muted) Palette.Danger else Palette.TextPrimary,
-                    ),
-                ) {
-                    Icon(if (muted) Icons.Rounded.MicOff else Icons.Rounded.Mic, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(if (muted) "Увімкнути звук" else "Вимкнути звук")
+            Text(title, color = Palette.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(6.dp))
+            Text(subtitle, color = Palette.TextSecondary, fontSize = 14.sp, lineHeight = 20.sp, textAlign = TextAlign.Center)
+
+            if (link.streaming) {
+                Spacer(Modifier.height(18.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    FilledTonalButton(
+                        onClick = onMute,
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = if (muted) Palette.Danger.copy(alpha = 0.18f) else Palette.SurfaceHigh,
+                            contentColor = if (muted) Palette.Danger else Palette.TextPrimary,
+                        ),
+                    ) {
+                        Icon(if (muted) Icons.Rounded.MicOff else Icons.Rounded.Mic, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(if (muted) "Увімкнути звук" else "Вимкнути звук")
+                    }
+                    link.pingMs?.let { InfoPill("Пінг $it мс") }
                 }
-                link.pingMs?.let { InfoPill("Пінг $it мс") }
             }
+        }
+    }
+}
+
+private class Flake(val x: Float, val y: Float, val radius: Float, val laps: Int, val phase: Float, val alpha: Float)
+
+/** Gentle falling snow for the Christmas theme. Every flake loops seamlessly. */
+@Composable
+private fun Snowfall(modifier: Modifier) {
+    val flakes = remember {
+        val r = java.util.Random(7)
+        List(42) {
+            Flake(
+                x = r.nextFloat(),
+                y = r.nextFloat(),
+                radius = 1.2f + r.nextFloat() * 2.2f,
+                laps = 1 + r.nextInt(2),
+                phase = r.nextFloat() * 2f * PI.toFloat(),
+                alpha = 0.35f + r.nextFloat() * 0.55f,
+            )
+        }
+    }
+    val transition = rememberInfiniteTransition(label = "snow")
+    val t by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(16000, easing = LinearEasing)),
+        label = "snowTime",
+    )
+    Canvas(modifier) {
+        val sway = 6.dp.toPx()
+        for (f in flakes) {
+            val y = ((f.y + t * f.laps) % 1f) * size.height
+            val x = f.x * size.width + sin(t * 4f * PI.toFloat() + f.phase) * sway
+            drawCircle(Color.White.copy(alpha = f.alpha), radius = f.radius.dp.toPx(), center = Offset(x, y))
         }
     }
 }

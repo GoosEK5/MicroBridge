@@ -47,6 +47,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _closeToTray = settings.CloseToTray;
         _startMinimized = settings.StartMinimized;
         _autostart = SystemIntegration.IsAutostartEnabled();
+        _theme = ThemeManager.Normalize(settings.Theme);
 
         _audio.Dsp.GainDb = (float)_gainDb;
         _audio.Dsp.HighPassEnabled = _highPass;
@@ -564,6 +565,40 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             _s.CloseToTray = value;
             ScheduleSave();
         }
+    }
+
+    // ================================================================== theme
+
+    private string _theme = ThemeManager.Dark;
+
+    public bool IsDarkTheme
+    {
+        get => _theme == ThemeManager.Dark;
+        set { if (value) SetTheme(ThemeManager.Dark); }
+    }
+
+    public bool IsLightTheme
+    {
+        get => _theme == ThemeManager.Light;
+        set { if (value) SetTheme(ThemeManager.Light); }
+    }
+
+    public bool IsChristmasTheme
+    {
+        get => _theme == ThemeManager.Christmas;
+        set { if (value) SetTheme(ThemeManager.Christmas); }
+    }
+
+    private void SetTheme(string theme)
+    {
+        if (_theme == theme) return;
+        _theme = theme;
+        ThemeManager.Apply(theme);
+        _s.Theme = theme;
+        ScheduleSave();
+        OnPropertyChanged(nameof(IsDarkTheme));
+        OnPropertyChanged(nameof(IsLightTheme));
+        OnPropertyChanged(nameof(IsChristmasTheme));
     }
 
     public AppSettings Settings => _s;

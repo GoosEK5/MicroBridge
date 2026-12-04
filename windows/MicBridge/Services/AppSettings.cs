@@ -18,6 +18,7 @@ public sealed class AppSettings
     public bool CloseToTray { get; set; } = true;
     public bool StartMinimized { get; set; }
     public bool TrayHintShown { get; set; }
+    public string Theme { get; set; } = "Dark";
 
     private static string FilePath =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MicBridge", "settings.json");

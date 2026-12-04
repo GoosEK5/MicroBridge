@@ -5,6 +5,12 @@ import android.media.MediaRecorder
 
 enum class ConnectionMode { WIFI, USB }
 
+enum class AppTheme(val title: String) {
+    DARK("Темна"),
+    LIGHT("Світла"),
+    CHRISTMAS("Різдвяна"),
+}
+
 enum class MicSource(val androidSource: Int, val title: String, val subtitle: String) {
     VOICE(
         MediaRecorder.AudioSource.VOICE_COMMUNICATION,
@@ -47,6 +53,10 @@ class AppSettings(context: Context) {
     var noiseSuppression: Boolean
         get() = prefs.getBoolean("ns", true)
         set(value) = prefs.edit().putBoolean("ns", value).apply()
+
+    var theme: AppTheme
+        get() = enumOr(prefs.getString("theme", null), AppTheme.DARK)
+        set(value) = prefs.edit().putString("theme", value.name).apply()
 
     var autoGain: Boolean
         get() = prefs.getBoolean("agc", false)

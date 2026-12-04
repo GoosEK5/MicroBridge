@@ -1,0 +1,21 @@
+<!-- Christmas theme. The Android app uses the same colours (ui/Theme.kt). -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="BgBrush" Color="#0B1A14" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#11261C" />
+    <SolidColorBrush x:Key="SurfaceHighBrush" Color="#183426" />
+    <SolidColorBrush x:Key="OutlineBrush" Color="#23463A" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#F2C14E" />
+    <SolidColorBrush x:Key="OnAccentBrush" Color="#1A1306" />
+    <SolidColorBrush x:Key="LiveBrush" Color="#5EE6A0" />
+    <SolidColorBrush x:Key="WarnBrush" Color="#7CC6FE" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#FF5A5F" />
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F6F2E7" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#A8BFB3" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#7E978B" />
+    <SolidColorBrush x:Key="BrandBrush" Color="#FF6B6B" />
+    <SolidColorBrush x:Key="DangerSoftBrush" Color="#2EFF5A5F" />
+    <SolidColorBrush x:Key="WarnSoftBrush" Color="#1F7CC6FE" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#26F2C14E" />
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#33FFFFFF" />
+</ResourceDictionary>

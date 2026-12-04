@@ -41,6 +41,7 @@ public partial class App : Application
         };
 
         AppSettings settings = AppSettings.Load();
+        ThemeManager.Apply(settings.Theme);
         var vm = new MainViewModel(settings);
         var window = new MainWindow(vm);
         MainWindow = window;
