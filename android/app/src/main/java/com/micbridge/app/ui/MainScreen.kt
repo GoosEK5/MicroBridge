@@ -69,6 +69,7 @@ import com.micbridge.app.LinkStatus
 import com.micbridge.app.MicSource
 import com.micbridge.app.net.Discovery
 import com.micbridge.app.net.FoundPc
+import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -519,6 +520,15 @@ private fun ModeTab(
 @Composable
 private fun WifiPanel(found: List<FoundPc>, selectedHost: String, onSelect: (host: String, name: String) -> Unit) {
     var manual by remember { mutableStateOf("") }
+    // After a few seconds with nothing found, say what to check instead of spinning forever.
+    var searchingLong by remember { mutableStateOf(false) }
+    LaunchedEffect(found.isEmpty()) {
+        searchingLong = false
+        if (found.isEmpty()) {
+            delay(6000)
+            searchingLong = true
+        }
+    }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (found.isEmpty()) {
             Panel {
@@ -526,6 +536,19 @@ private fun WifiPanel(found: List<FoundPc>, selectedHost: String, onSelect: (hos
                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = Palette.Accent)
                     Spacer(Modifier.width(12.dp))
                     Text("Шукаю комп'ютери з MicBridge у цій мережі…", color = Palette.TextSecondary, fontSize = 14.sp)
+                }
+                if (searchingLong) {
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        "Поки не бачу ПК. Перевір, що:\n" +
+                            "• MicBridge відкрито на комп'ютері;\n" +
+                            "• телефон і ПК в одній Wi‑Fi мережі;\n" +
+                            "• у програмі на ПК немає жовтого блоку «Ще кілька кліків».\n" +
+                            "Або введи IP комп'ютера вручну нижче.",
+                        color = Palette.TextSecondary,
+                        fontSize = 13.sp,
+                        lineHeight = 19.sp,
+                    )
                 }
             }
         }

@@ -261,7 +261,7 @@ class StreamEngine(private val context: Context) {
                     hint = if (t.isUsb) {
                         "USB-з'єднання є, чекаю відповіді від MicBridge на ПК"
                     } else {
-                        "Чекаю відповіді від ${t.description}. Перевір, що MicBridge запущено на ПК і обидва пристрої в одній мережі."
+                        "ПК ${t.description} не відповідає. Перевір, що MicBridge на ПК запущено і в ньому немає жовтого блоку «Ще кілька кліків»."
                     },
                 )
             }

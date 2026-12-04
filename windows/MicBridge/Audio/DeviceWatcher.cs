@@ -27,7 +27,8 @@ public sealed class DeviceWatcher : IMMNotificationClient, IDisposable
 
     public void OnDefaultDeviceChanged(DataFlow flow, Role role, string defaultDeviceId)
     {
-        if (flow == DataFlow.Render && role == Role.Multimedia) Changed?.Invoke();
+        // Default speakers (for "hear yourself") or default microphone (the "default mic" button).
+        if (role == Role.Multimedia || role == Role.Console) Changed?.Invoke();
     }
 
     public void OnPropertyValueChanged(string pwstrDeviceId, PropertyKey key)

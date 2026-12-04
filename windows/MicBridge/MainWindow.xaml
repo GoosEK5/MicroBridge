@@ -72,6 +72,42 @@
                     <TextBlock Style="{StaticResource Body}" Foreground="{DynamicResource DangerBrush}" Text="{Binding ServerError}" />
                 </Border>
 
+                <!-- ======================================================= first-run setup -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,14" BorderThickness="1" BorderBrush="{DynamicResource WarnBrush}"
+                        Visibility="{Binding SetupNeeded, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource H1}" FontSize="17" Text="Ще кілька кліків — і готово" />
+                        <TextBlock Style="{StaticResource Body}" Margin="0,4,0,0"
+                                   Text="Потрібно лише один раз. Windows попросить підтвердження адміністратора." />
+
+                        <Grid Margin="0,14,0,0" Visibility="{Binding CableMissing, Converter={StaticResource BoolToVis}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Title}" Text="Віртуальний мікрофон (VB-Cable)" />
+                                <TextBlock Style="{StaticResource Body}" Text="{Binding CableStatus}" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Style="{StaticResource AccentButton}" Margin="12,0,0,0" VerticalAlignment="Center"
+                                    Content="Встановити" Command="{Binding InstallCableCommand}" />
+                        </Grid>
+
+                        <Grid Margin="0,14,0,0" Visibility="{Binding FirewallBlocked, Converter={StaticResource BoolToVis}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Title}" Text="Дозвіл для телефона" />
+                                <TextBlock Style="{StaticResource Body}" Text="{Binding FirewallText}" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Style="{StaticResource AccentButton}" Margin="12,0,0,0" VerticalAlignment="Center"
+                                    Content="Дозволити" Command="{Binding FixFirewallCommand}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
                 <!-- ======================================================= status -->
                 <TextBlock Style="{StaticResource Section}" Margin="4,0,0,8" Text="СТАН" />
                 <Border Style="{StaticResource Card}" Padding="0">
@@ -185,21 +221,6 @@
                 <TextBlock Style="{StaticResource Section}" Text="ВІРТУАЛЬНИЙ МІКРОФОН" />
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
-                        <Border CornerRadius="12" Padding="14" Margin="0,0,0,16" Background="{DynamicResource WarnSoftBrush}"
-                                Visibility="{Binding CableMissing, Converter={StaticResource BoolToVis}}">
-                            <StackPanel>
-                                <TextBlock Style="{StaticResource Title}" Foreground="{DynamicResource WarnBrush}" Text="Потрібен VB-Cable" />
-                                <TextBlock Style="{StaticResource Body}" Margin="0,4,0,12"
-                                           Text="Це безкоштовний віртуальний аудіокабель. Без нього Discord, Zoom та інші програми не побачать телефон як мікрофон. Після встановлення перезавантаж ПК." />
-                                <WrapPanel>
-                                    <Button Style="{StaticResource AccentButton}" Margin="0,0,8,0" Content="Завантажити VB-Cable"
-                                            Command="{Binding DownloadCableCommand}" />
-                                    <Button Style="{StaticResource BaseButton}" Content="Я встановив — оновити"
-                                            Command="{Binding RefreshDevicesCommand}" />
-                                </WrapPanel>
-                            </StackPanel>
-                        </Border>
-
                         <TextBlock Style="{StaticResource Title}" Text="Куди подавати звук" />
                         <Grid Margin="0,8,0,0">
                             <Grid.ColumnDefinitions>
@@ -213,6 +234,13 @@
                             </Button>
                         </Grid>
                         <TextBlock Style="{StaticResource Body}" Margin="0,10,0,0" Text="{Binding OutputHint}" />
+                        <Button Style="{StaticResource AccentButton}" Margin="0,10,0,0" HorizontalAlignment="Left"
+                                Content="Зробити телефон мікрофоном Windows за замовчуванням"
+                                Command="{Binding MakeDefaultMicCommand}"
+                                Visibility="{Binding CanMakeDefaultMic, Converter={StaticResource BoolToVis}}" />
+                        <TextBlock Style="{StaticResource Body}" Margin="0,8,0,0" Foreground="{DynamicResource LiveBrush}"
+                                   Text="✓ Телефон — мікрофон Windows за замовчуванням: програми, де вибрано «За замовчуванням», почують його одразу."
+                                   Visibility="{Binding CableIsDefaultMic, Converter={StaticResource BoolToVis}}" />
                         <TextBlock Style="{StaticResource Body}" Margin="0,6,0,0" Foreground="{DynamicResource DangerBrush}"
                                    Text="{Binding OutputError}" Visibility="{Binding OutputError, Converter={StaticResource NullToVis}}" />
                         <Button Style="{StaticResource LinkButton}" Margin="0,8,0,0" Content="Відкрити пристрої запису Windows →"
@@ -229,12 +257,8 @@
                             <Run Text="Телефон сам знайде цей ПК, якщо вони в одній мережі. IP цього ПК: " />
                             <Run Text="{Binding LocalAddresses, Mode=OneWay}" Foreground="{DynamicResource TextPrimaryBrush}" />
                         </TextBlock>
-                        <TextBlock Style="{StaticResource Body}" Margin="0,8,0,0"
-                                   Text="Якщо телефон не бачить ПК, дозволь MicBridge у брандмауері Windows (знадобляться права адміністратора)." />
-                        <Button Style="{StaticResource BaseButton}" Margin="0,10,0,0" HorizontalAlignment="Left"
-                                Content="Дозволити в брандмауері" Command="{Binding FirewallCommand}" />
-                        <TextBlock Style="{StaticResource Body}" Margin="0,6,0,0" Text="{Binding FirewallStatus}"
-                                   Visibility="{Binding FirewallStatus, Converter={StaticResource NullToVis}}" />
+                        <Button Style="{StaticResource LinkButton}" Margin="0,6,0,0"
+                                Content="Телефон не бачить ПК? Дозволити в брандмауері →" Command="{Binding FixFirewallCommand}" />
 
                         <Border Style="{StaticResource Divider}" />
 
@@ -249,7 +273,7 @@
                         <WrapPanel Margin="0,10,0,0">
                             <Button Style="{StaticResource BaseButton}" Margin="0,0,8,8" Content="Підключити зараз"
                                     Command="{Binding ConnectUsbCommand}" />
-                            <Button Style="{StaticResource AccentButton}" Margin="0,0,8,8" Content="Завантажити ADB"
+                            <Button Style="{StaticResource AccentButton}" Margin="0,0,8,8" Content="Завантажити ADB автоматично"
                                     Command="{Binding DownloadAdbCommand}"
                                     Visibility="{Binding AdbFound, Converter={StaticResource InvBoolToVis}}" />
                             <Button Style="{StaticResource BaseButton}" Margin="0,0,8,8" Content="Вказати adb.exe…"

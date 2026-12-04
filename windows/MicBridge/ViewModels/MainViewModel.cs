@@ -68,13 +68,13 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
         ToggleMuteCommand = new RelayCommand(() => IsMuted = !IsMuted);
         RefreshDevicesCommand = new RelayCommand(() => RefreshDevices(force: true));
-        DownloadCableCommand = new RelayCommand(() => SystemIntegration.OpenUrl("https://vb-audio.com/Cable/"));
+        InstallCableCommand = new RelayCommand(async () => await InstallCable(), () => !_cableBusy);
+        MakeDefaultMicCommand = new RelayCommand(MakeDefaultMic);
         OpenSoundSettingsCommand = new RelayCommand(SystemIntegration.OpenRecordingDevices);
-        FirewallCommand = new RelayCommand(async () => await AddFirewallRule());
+        FixFirewallCommand = new RelayCommand(async () => await FixFirewall(), () => !_firewallBusy);
         ConnectUsbCommand = new RelayCommand(async () => await UsbTick(force: true));
         BrowseAdbCommand = new RelayCommand(BrowseAdb);
-        DownloadAdbCommand = new RelayCommand(() =>
-            SystemIntegration.OpenUrl("https://developer.android.com/tools/releases/platform-tools"));
+        DownloadAdbCommand = new RelayCommand(async () => await DownloadAdb(), () => !_adbBusy);
 
         _meterTimer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(33) };
         _meterTimer.Tick += (_, _) => OnMeterTick();
@@ -121,6 +121,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
         RefreshDevices(force: true);
         LocalAddresses = string.Join("   ", SystemIntegration.GetLocalIPv4());
+        _ = CheckFirewall();
         RefreshAdb();
         UpdateConnectionTexts();
         _meterTimer.Start();
@@ -295,7 +296,82 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     }
 
     private bool _cableMissing;
-    public bool CableMissing { get => _cableMissing; private set => Set(ref _cableMissing, value); }
+    public bool CableMissing
+    {
+        get => _cableMissing;
+        private set
+        {
+            if (Set(ref _cableMissing, value)) OnPropertyChanged(nameof(SetupNeeded));
+        }
+    }
+
+    /// <summary>The "Готовність" card shows while something the user must do once is missing.</summary>
+    public bool SetupNeeded => CableMissing || FirewallBlocked;
+
+    private bool _cableBusy;
+    private string _cableStatus = "Безкоштовний драйвер: через нього Discord, Zoom та інші програми бачать телефон як мікрофон.";
+    public string CableStatus { get => _cableStatus; private set => Set(ref _cableStatus, value); }
+
+    private async Task InstallCable()
+    {
+        if (_cableBusy) return;
+        _cableBusy = true;
+        CommandManager.InvalidateRequerySuggested();
+        try
+        {
+            CableStatus = "Завантажую VB-Cable з vb-audio.com…";
+            string setup = await Installers.DownloadVbCableAsync();
+            CableStatus = "Встановлюю… Підтверди запит Windows (і встановлення драйвера, якщо спитає).";
+            int? code = await Installers.RunElevatedAsync(setup, "-i -h", hidden: false);
+            if (code == null)
+            {
+                CableStatus = "Встановлення скасовано. Натисни «Встановити» ще раз, коли будеш готовий.";
+                return;
+            }
+            await Task.Delay(1500);
+            RefreshDevices(force: false);
+            CableStatus = CableMissing
+                ? "Майже готово: перезавантаж ПК, щоб Windows увімкнула VB-Cable."
+                : "VB-Cable встановлено.";
+        }
+        catch (Exception ex)
+        {
+            CableStatus = "Не вдалося встановити автоматично (" + ex.Message + "). Можна вручну з vb-audio.com/Cable.";
+        }
+        finally
+        {
+            _cableBusy = false;
+            CommandManager.InvalidateRequerySuggested();
+        }
+    }
+
+    private string? _cableCaptureId;
+    private bool _cableIsDefault;
+
+    /// <summary>VB-Cable is there but another microphone is the Windows default.</summary>
+    public bool CanMakeDefaultMic => _cableCaptureId != null && !_cableIsDefault;
+    public bool CableIsDefaultMic => _cableCaptureId != null && _cableIsDefault;
+
+    private void UpdateDefaultMicState()
+    {
+        try
+        {
+            (_cableCaptureId, _cableIsDefault) = DefaultMicrophone.GetState();
+        }
+        catch (Exception)
+        {
+            _cableCaptureId = null;
+        }
+        OnPropertyChanged(nameof(CanMakeDefaultMic));
+        OnPropertyChanged(nameof(CableIsDefaultMic));
+    }
+
+    private void MakeDefaultMic()
+    {
+        if (_cableCaptureId != null && !DefaultMicrophone.SetDefault(_cableCaptureId))
+            OutputError = "Не вдалося змінити мікрофон за замовчуванням. Зроби це в «Пристроях запису» Windows.";
+        UpdateDefaultMicState();
+    }
 
     private string _outputHint = "";
     public string OutputHint { get => _outputHint; private set => Set(ref _outputHint, value); }
@@ -331,6 +407,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
         CableMissing = !list.Any(d => d.IsVirtualCable);
         ApplyOutput(force);
+        UpdateDefaultMicState();
     }
 
     private void ApplyOutput(bool force = true)
@@ -488,7 +565,34 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         AdbFound = _adbPath != null;
         AdbStatus = AdbFound
             ? "ADB готовий. Підключи телефон кабелем."
-            : "ADB не знайдено. Завантаж Platform Tools і розпакуй папку platform-tools поруч з MicBridge.exe, або вкажи adb.exe вручну.";
+            : "ADB ще немає. Натисни «Завантажити ADB автоматично» — це кілька секунд. Потрібен лише для USB; через Wi‑Fi все працює й так.";
+    }
+
+    private bool _adbBusy;
+
+    private async Task DownloadAdb()
+    {
+        if (_adbBusy) return;
+        _adbBusy = true;
+        CommandManager.InvalidateRequerySuggested();
+        try
+        {
+            AdbStatus = "Завантажую ADB з сайту Google (близько 7 МБ)…";
+            string adb = await Installers.DownloadAdbAsync();
+            _s.AdbPath = adb;
+            _s.Save();
+            RefreshAdb();
+            await UsbTick(force: true);
+        }
+        catch (Exception ex)
+        {
+            AdbStatus = "Не вдалося завантажити ADB: " + ex.Message;
+        }
+        finally
+        {
+            _adbBusy = false;
+            CommandManager.InvalidateRequerySuggested();
+        }
     }
 
     private void BrowseAdb()
@@ -559,15 +663,51 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     // ================================================================== firewall
 
-    private string? _firewallStatus;
-    public string? FirewallStatus { get => _firewallStatus; private set => Set(ref _firewallStatus, value); }
-
-    private async Task AddFirewallRule()
+    private bool _firewallBusy;
+    private bool _firewallBlocked;
+    public bool FirewallBlocked
     {
-        bool ok = await SystemIntegration.AddFirewallRuleAsync();
-        FirewallStatus = ok
-            ? "Готово: брандмауер пропускає MicBridge."
-            : "Правило не додано (потрібні права адміністратора).";
+        get => _firewallBlocked;
+        private set
+        {
+            if (Set(ref _firewallBlocked, value)) OnPropertyChanged(nameof(SetupNeeded));
+        }
+    }
+
+    private string _firewallText = "Windows не пропускає з'єднання від телефона в цій мережі. Дозволь один раз.";
+    public string FirewallText { get => _firewallText; private set => Set(ref _firewallText, value); }
+
+    private async Task CheckFirewall()
+    {
+        FirewallState state = await Firewall.CheckAsync(SystemIntegration.ExePath);
+        // "Unknown" (no access to the firewall settings) is not worth nagging about.
+        FirewallBlocked = state == FirewallState.Blocked;
+    }
+
+    private async Task FixFirewall()
+    {
+        if (_firewallBusy) return;
+        _firewallBusy = true;
+        CommandManager.InvalidateRequerySuggested();
+        try
+        {
+            bool ok = await Firewall.AllowAsync(SystemIntegration.ExePath, Protocol.Port);
+            if (ok)
+            {
+                FirewallBlocked = false;
+                await CheckFirewall();
+            }
+            else
+            {
+                FirewallText = "Дозвіл не надано. Натисни «Дозволити» й підтверди запит Windows.";
+                FirewallBlocked = true;
+            }
+        }
+        finally
+        {
+            _firewallBusy = false;
+            CommandManager.InvalidateRequerySuggested();
+        }
     }
 
     // ================================================================== app
@@ -656,9 +796,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public ICommand ToggleMuteCommand { get; }
     public ICommand RefreshDevicesCommand { get; }
-    public ICommand DownloadCableCommand { get; }
+    public ICommand InstallCableCommand { get; }
+    public ICommand MakeDefaultMicCommand { get; }
     public ICommand OpenSoundSettingsCommand { get; }
-    public ICommand FirewallCommand { get; }
+    public ICommand FixFirewallCommand { get; }
     public ICommand ConnectUsbCommand { get; }
     public ICommand BrowseAdbCommand { get; }
     public ICommand DownloadAdbCommand { get; }

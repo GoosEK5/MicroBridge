@@ -25,6 +25,7 @@ public static class Adb
         string baseDir = AppContext.BaseDirectory;
         candidates.Add(Path.Combine(baseDir, "adb.exe"));
         candidates.Add(Path.Combine(baseDir, "platform-tools", "adb.exe"));
+        candidates.Add(Path.Combine(Installers.AdbRoot, "platform-tools", "adb.exe"));
         string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         candidates.Add(Path.Combine(local, "Android", "Sdk", "platform-tools", "adb.exe"));
         string? path = Environment.GetEnvironmentVariable("PATH");
