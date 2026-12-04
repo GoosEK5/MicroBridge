@@ -12,7 +12,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import com.micbridge.app.AppTheme
 
-/** One set of colours per theme; the Windows app uses the same values (Themes/*.xaml). */
+/** One set of colours per theme; the Windows app uses the same values (Themes folder). */
 @Immutable
 data class AppPalette(
     val bg: Color,
