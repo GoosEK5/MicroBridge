@@ -1,27 +1,104 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Windows;
+using System.Windows.Media;
 
 namespace MicBridge.Services;
 
-/// <summary>Swaps the colour dictionary (Themes/Dark.xaml, Light.xaml, Christmas.xaml) at runtime.</summary>
+/// <summary>One theme: its id (shared with the phone), file in Themes/, name and colours for the picker.</summary>
+public sealed record ThemeInfo(string Id, string File, string Name, string Tag, string Bg, string Text, string Accent, string Live, bool Square)
+{
+    /// <summary>Background of the little preview in the theme picker.</summary>
+    public Brush PreviewBrush => Id switch
+    {
+        "glass" => Gradient(true, "#C2185B", "#3949AB", "#00897B"),
+        "navy" => Gradient(false, "#2A475E", "#1B2838"),
+        "aero" => Gradient(false, "#B2CDE8", "#FFFFFF"),
+        "amber" => new RadialGradientBrush((Color)ColorConverter.ConvertFromString("#2B1B05"), Colors.Black)
+        {
+            Center = new Point(0, 0),
+            GradientOrigin = new Point(0, 0),
+            RadiusX = 1.2,
+            RadiusY = 1.2,
+        },
+        "pixel" => Gradient(false, "#5E9BE6", "#5DA130", "#6B4A2E"),
+        _ => Solid(Bg),
+    };
+
+    public Brush TextBrush => Solid(Text);
+    public Brush AccentBrush => Solid(Accent);
+    public Brush LiveBrush => Solid(Live);
+    public CornerRadius DotRadius => new(Square ? 0 : 11);
+
+    private static SolidColorBrush Solid(string hex)
+    {
+        var b = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
+        b.Freeze();
+        return b;
+    }
+
+    private static LinearGradientBrush Gradient(bool diagonal, params string[] colors)
+    {
+        var b = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0),
+            EndPoint = diagonal ? new Point(1, 1) : new Point(0, 1),
+        };
+        for (int i = 0; i < colors.Length; i++)
+            b.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString(colors[i]), colors.Length == 1 ? 0 : (double)i / (colors.Length - 1)));
+        b.Freeze();
+        return b;
+    }
+}
+
+/// <summary>Swaps the theme dictionary (Themes/&lt;File&gt;.xaml) at runtime.</summary>
 public static class ThemeManager
 {
-    public const string Dark = "Dark";
-    public const string Light = "Light";
-    public const string Christmas = "Christmas";
+    public const string Default = "dark";
 
-    public static string Normalize(string? name) =>
-        name is Light or Christmas ? name : Dark;
-
-    public static void Apply(string? name)
+    /// <summary>All themes in the order the picker shows them. Ids match the phone (AppTheme.id).</summary>
+    public static readonly IReadOnlyList<ThemeInfo> All = new[]
     {
-        string theme = Normalize(name);
+        new ThemeInfo("dark", "Dark", "Темна", "класика", "#0E1014", "#F2F4F8", "#8B7CFF", "#3DDC97", false),
+        new ThemeInfo("light", "Light", "Світла", "класика", "#F0F2F6", "#151821", "#5B4BD6", "#087A50", false),
+        new ThemeInfo("xmas", "Christmas", "Різдвяна", "святкова", "#0B1A14", "#F6F2E7", "#F2C14E", "#5EE6A0", false),
+        new ThemeInfo("summer", "Summer", "Літо", "сонце й море", "#FFF7EA", "#2B2118", "#0A7C86", "#1F8A4C", false),
+        new ThemeInfo("indigo", "Indigo", "Індиго", "нічний чат", "#2B2D33", "#F2F3F5", "#5160E6", "#2BAA60", false),
+        new ThemeInfo("glass", "Glass", "Прозора", "скло й рух", "#120B26", "#FFFFFF", "#0A84FF", "#30D158", false),
+        new ThemeInfo("aero", "Aero", "Сімка", "блакитне скло", "#F3F6FA", "#1E1E1E", "#2B79C2", "#06B025", false),
+        new ThemeInfo("amber", "Amber", "Бурштин", "ретро-меню", "#000000", "#F4D7A4", "#FFA000", "#FFA000", true),
+        new ThemeInfo("olive", "Olive", "Олива", "класичний лаунчер", "#4C5844", "#D8DED3", "#C4B550", "#A6C46A", true),
+        new ThemeInfo("navy", "Navy", "Сапфір", "сучасний лаунчер", "#1B2838", "#C7D5E0", "#66C0F4", "#5BA32B", true),
+        new ThemeInfo("pixel", "Pixel", "Піксель", "блоковий лаунчер", "#262626", "#FFFFFF", "#3C8527", "#52A535", true),
+    };
+
+    /// <summary>
+    /// A known theme id. Settings from 1.x stored "Dark", "Light" or "Christmas"; those map to the new ids.
+    /// </summary>
+    public static string Normalize(string? id)
+    {
+        if (string.IsNullOrWhiteSpace(id)) return Default;
+        string lower = id.Trim().ToLowerInvariant();
+        if (lower == "christmas") lower = "xmas";
+        return All.Any(t => t.Id == lower) ? lower : Default;
+    }
+
+    public static ThemeInfo Get(string? id)
+    {
+        string n = Normalize(id);
+        return All.First(t => t.Id == n);
+    }
+
+    public static void Apply(string? id)
+    {
+        ThemeInfo theme = Get(id);
         var dictionary = new ResourceDictionary
         {
-            Source = new Uri($"pack://application:,,,/Themes/{theme}.xaml", UriKind.Absolute),
+            Source = new Uri($"pack://application:,,,/Themes/{theme.File}.xaml", UriKind.Absolute),
         };
-        // App.xaml keeps the colour theme as the first merged dictionary.
+        // App.xaml keeps the theme as the first merged dictionary.
         Collection<ResourceDictionary> merged = Application.Current.Resources.MergedDictionaries;
         if (merged.Count > 0) merged[0] = dictionary;
         else merged.Add(dictionary);

@@ -54,6 +54,30 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _startMinimized = settings.StartMinimized;
         _autostart = SystemIntegration.IsAutostartEnabled();
         _theme = ThemeManager.Normalize(settings.Theme);
+        ThemeOptions = ThemeManager.All.Select(t => new ThemeOption(t) { IsSelected = t.Id == _theme }).ToList();
+        NavItems = new[]
+        {
+            new NavItem("home", "Головна", "стан телефона й звуку", Icon("M3,11 L12,3 L21,11 M5,9.5 L5,21 L19,21 L19,9.5")),
+            new NavItem("phones", "Телефони", "сполучити й керувати", Icon("M7,2 H17 A2,2 0 0 1 19,4 V20 A2,2 0 0 1 17,22 H7 A2,2 0 0 1 5,20 V4 A2,2 0 0 1 7,2 Z M11,18 H13")),
+            new NavItem("sound", "Звук", "обробка голосу", Icon("M4,21 V14 M4,10 V3 M12,21 V12 M12,8 V3 M20,21 V16 M20,12 V3 M1,14 H7 M9,8 H15 M17,16 H23")),
+            new NavItem("conn", "Під'єднання", "Wi‑Fi і кабель", Icon("M10,13 A5,5 0 0 0 17.5,13.5 L20.5,10.5 A5,5 0 0 0 13.5,3.5 L11.8,5.2 M14,11 A5,5 0 0 0 6.5,10.5 L3.5,13.5 A5,5 0 0 0 10.5,20.5 L12.2,18.8")),
+            new NavItem("look", "Вигляд", "теми й мова", Icon("M12,22 A10,10 0 1 1 22,12 C22,14.8 19.8,16 17.5,16 H15 A2,2 0 0 0 13.5,19.3 A2,2 0 0 1 12,22 Z M7.5,10.5 L7.51,10.5 M12,7.5 L12.01,7.5 M16.5,10.5 L16.51,10.5")),
+            new NavItem("app", "Програма", "запуск і оновлення", Icon("M3,5 H21 V19 H3 Z M3,9 H21")),
+            new NavItem("help", "Допомога", "відповіді на питання", Icon("M12,2 A10,10 0 1 1 11.99,2 Z M9.1,9 A3,3 0 0 1 14.9,10 C14.9,12 11.9,13 11.9,13 M12,17 L12.01,17")),
+        };
+        GoCommand = new ParamCommand(id =>
+        {
+            if (NavItems.Any(n => n.Id == id)) Page = id;
+        });
+        PickThemeCommand = new ParamCommand(PickTheme);
+        SyncBothCommand = new RelayCommand(() => AnswerSync(both: true));
+        SyncLocalCommand = new RelayCommand(() => AnswerSync(both: false));
+        SyncCancelCommand = new RelayCommand(() => SetPendingTheme(null));
+        SkipWelcomeCommand = new RelayCommand(() =>
+        {
+            _welcomeSkipped = true;
+            RaiseSummary();
+        });
 
         _audio.Dsp.GainDb = (float)_gainDb;
         _audio.Dsp.HighPassEnabled = _highPass;
@@ -70,6 +94,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _server.Disconnected += () => _ui.InvokeAsync(OnDisconnected);
         _server.AudioReceived += OnAudio;
         _server.BatteryReceived += (level, charging) => _ui.InvokeAsync(() => UpdateBattery(level, charging));
+        _server.PrefReceived += (key, value) => _ui.InvokeAsync(() => OnPrefFromPhone(key, value));
         _server.MuteReceived += muted => _ui.InvokeAsync(() =>
         {
             _applyingRemoteMute = true;
@@ -83,6 +108,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             PairingBanner = oldKey
                 ? $"«{phone}» має старий ключ. Відскануй цей QR-код телефоном ще раз."
                 : $"«{phone}» хоче підключитися — відскануй цей QR-код телефоном.";
+            if (!ShowWelcome) Page = "phones"; // the first-run page already shows the QR code
             Attention?.Invoke();
         });
 
@@ -218,7 +244,14 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public string ConnectionBadge { get => _connectionBadge; private set => Set(ref _connectionBadge, value); }
 
     private bool _phoneMuted;
-    public bool PhoneMuted { get => _phoneMuted; private set => Set(ref _phoneMuted, value); }
+    public bool PhoneMuted
+    {
+        get => _phoneMuted;
+        private set
+        {
+            if (Set(ref _phoneMuted, value)) OnPropertyChanged(nameof(StatusPill));
+        }
+    }
 
     private string _statsText = "";
     public string StatsText { get => _statsText; private set => Set(ref _statsText, value); }
@@ -277,6 +310,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         PhoneMuted = false;
         PhoneBattery = null;
         PhoneBatteryLow = false;
+        _batteryLevel = -1;
+        HudBattery = "--";
         _audio.ClearBuffers();
         UpdateConnectionTexts();
     }
@@ -298,9 +333,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             StatusSubtitle = "Відкрий MicBridge на телефоні й натисни на мікрофон";
             ConnectionBadge = "";
             StatsText = "";
+            HudBuffer = "--";
+            HudLoss = "--";
         }
         OnPropertyChanged(nameof(TrayText));
         TrayStateChanged?.Invoke();
+        RaiseSummary();
     }
 
     // ================================================================== meter
@@ -342,6 +380,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 _prevLost = lost;
                 double lossPct = dRec + dLost > 0 ? 100.0 * dLost / (dRec + dLost) : 0;
                 int bufTarget = _audio.Buffer.TargetMs;
+                HudBuffer = Math.Max(bufTarget, _audio.Buffer.BufferedMs).ToString();
+                HudLoss = lossPct.ToString("0");
                 StatsText = bufTarget > _bufferMs + 7
                     ? $"Буфер {bufTarget} мс — збільшено автоматично, бо мережа нестабільна  ·  втрати {lossPct:0.#}%"
                     : $"Буфер {_audio.Buffer.BufferedMs} мс  ·  втрати {lossPct:0.#}%";
@@ -445,9 +485,14 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         if (!IsConnected || level > 100)
         {
             PhoneBattery = null;
+            _batteryLevel = -1;
+            HudBattery = "--";
             return;
         }
         PhoneBattery = $"Батарея телефона: {level} %" + (charging ? " · заряджається" : "");
+        _batteryLevel = level;
+        HudBattery = level.ToString();
+        RaiseSummary();
         bool low = level <= 15 && !charging;
         PhoneBatteryLow = low;
         if (low && !_lowBatteryWarned)
@@ -494,6 +539,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             OnPropertyChanged(nameof(MuteButtonText));
             OnPropertyChanged(nameof(TrayText));
             TrayStateChanged?.Invoke();
+            RaiseSummary();
         }
     }
 
@@ -513,7 +559,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         get => _selectedDevice;
         set
         {
-            if (Set(ref _selectedDevice, value) && !_suppressDeviceChange) ApplyOutput();
+            if (!Set(ref _selectedDevice, value)) return;
+            OnPropertyChanged(nameof(OutputDeviceName));
+            if (!_suppressDeviceChange) ApplyOutput();
         }
     }
 
@@ -1035,37 +1083,233 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     // ================================================================== theme
 
-    private string _theme = ThemeManager.Dark;
+    private string _theme = ThemeManager.Default;
+    private string? _pendingTheme;
+    private bool _syncRemember;
 
-    public bool IsDarkTheme
+    public IReadOnlyList<ThemeOption> ThemeOptions { get; }
+    public ICommand PickThemeCommand { get; }
+    public ICommand SyncBothCommand { get; }
+    public ICommand SyncLocalCommand { get; }
+    public ICommand SyncCancelCommand { get; }
+
+    public string ThemeName => ThemeManager.Get(_theme).Name;
+
+    /// <summary>The retro theme clicks when you move around the menu.</summary>
+    public bool IsRetroTheme => _theme == "amber";
+
+    public string MenuSoundText => MenuSound.FromGame
+        ? "Звуки меню беруться з твоєї гри Half-Life (Steam) — у програмі їх немає."
+        : "Звуки меню — власні. Якщо на ПК є Half-Life зі Steam, MicBridge візьме звуки меню з гри.";
+
+    /// <summary>Theme changed while a phone is connected: 0 ask, 1 change on both, 2 only here.</summary>
+    public int ThemeSyncIndex
     {
-        get => _theme == ThemeManager.Dark;
-        set { if (value) SetTheme(ThemeManager.Dark); }
+        get => _s.ThemeSync switch { "Both" => 1, "Local" => 2, _ => 0 };
+        set
+        {
+            _s.ThemeSync = value switch { 1 => "Both", 2 => "Local", _ => "Ask" };
+            ScheduleSave();
+            OnPropertyChanged();
+        }
     }
 
-    public bool IsLightTheme
+    public bool SyncDialogVisible => _pendingTheme != null;
+
+    public string SyncDialogText => _pendingTheme == null ? "" :
+        $"«{(string.IsNullOrWhiteSpace(_phoneName) ? "Телефон" : _phoneName)}» зараз під'єднаний. " +
+        $"Тему «{ThemeManager.Get(_pendingTheme).Name}» можна поставити лише тут або одразу на обох.";
+
+    public bool SyncRemember { get => _syncRemember; set => Set(ref _syncRemember, value); }
+
+    private void PickTheme(string id)
     {
-        get => _theme == ThemeManager.Light;
-        set { if (value) SetTheme(ThemeManager.Light); }
+        if (!ThemeManager.All.Any(t => t.Id == id)) return;
+        if (id == "amber") MenuSound.Select();
+        if (id == _theme) return;
+        bool phoneCanFollow = IsConnected && _connSecure;
+        if (!phoneCanFollow || _s.ThemeSync == "Local") ApplyTheme(id, sendToPhone: false);
+        else if (_s.ThemeSync == "Both") ApplyTheme(id, sendToPhone: true);
+        else
+        {
+            SyncRemember = false;
+            SetPendingTheme(id);
+        }
     }
 
-    public bool IsChristmasTheme
+    private void AnswerSync(bool both)
     {
-        get => _theme == ThemeManager.Christmas;
-        set { if (value) SetTheme(ThemeManager.Christmas); }
+        string? id = _pendingTheme;
+        SetPendingTheme(null);
+        if (id == null) return;
+        if (SyncRemember)
+        {
+            _s.ThemeSync = both ? "Both" : "Local";
+            OnPropertyChanged(nameof(ThemeSyncIndex));
+        }
+        ApplyTheme(id, sendToPhone: both);
     }
 
-    private void SetTheme(string theme)
+    private void SetPendingTheme(string? id)
     {
-        if (_theme == theme) return;
-        _theme = theme;
-        ThemeManager.Apply(theme);
-        _s.Theme = theme;
+        _pendingTheme = id;
+        OnPropertyChanged(nameof(SyncDialogVisible));
+        OnPropertyChanged(nameof(SyncDialogText));
+    }
+
+    private void ApplyTheme(string id, bool sendToPhone)
+    {
+        _theme = id;
+        ThemeManager.Apply(id);
+        _s.Theme = id;
         ScheduleSave();
-        OnPropertyChanged(nameof(IsDarkTheme));
-        OnPropertyChanged(nameof(IsLightTheme));
-        OnPropertyChanged(nameof(IsChristmasTheme));
+        foreach (ThemeOption o in ThemeOptions) o.IsSelected = o.Id == id;
+        OnPropertyChanged(nameof(ThemeName));
+        OnPropertyChanged(nameof(IsRetroTheme));
+        OnPropertyChanged(nameof(MenuSoundText));
+        if (sendToPhone && !_server.SendPref("theme", id))
+            Notify?.Invoke("Тему змінено лише на ПК: телефон зараз не на зв'язку.");
     }
+
+    /// <summary>The phone changed something with "на обох": do the same here, without asking again.</summary>
+    private void OnPrefFromPhone(string key, string value)
+    {
+        if (key != "theme" || !ThemeManager.All.Any(t => t.Id == value) || value == _theme) return;
+        SetPendingTheme(null);
+        ApplyTheme(value, sendToPhone: false);
+    }
+
+    // ================================================================== navigation and summary
+
+    private static Geometry Icon(string data)
+    {
+        Geometry g = Geometry.Parse(data);
+        g.Freeze();
+        return g;
+    }
+
+    public IReadOnlyList<NavItem> NavItems { get; }
+    public ICommand GoCommand { get; }
+    public ICommand SkipWelcomeCommand { get; }
+
+    private string _page = "home";
+    public string Page
+    {
+        get => _page;
+        set
+        {
+            if (!Set(ref _page, value)) return;
+            if (IsRetroTheme) MenuSound.Select();
+            OnPropertyChanged(nameof(PageTitle));
+            OnPropertyChanged(nameof(SelectedNav));
+        }
+    }
+
+    /// <summary>For the menu list; picking an item opens its page.</summary>
+    public NavItem? SelectedNav
+    {
+        get => NavItems.FirstOrDefault(n => n.Id == _page);
+        set
+        {
+            if (value != null) Page = value.Id;
+        }
+    }
+
+    public string PageTitle => NavItems.FirstOrDefault(n => n.Id == _page)?.Label ?? "Головна";
+
+    private bool _welcomeSkipped;
+
+    /// <summary>First run: no phone has ever been paired, so the home page explains how.</summary>
+    public bool ShowWelcome => !_s.PairedOnce && !IsConnected && !_welcomeSkipped;
+    public bool ShowDashboard => !ShowWelcome;
+
+    private int _batteryLevel = -1;
+
+    public string PhonePanelName => IsConnected ? StatusTitle : "Телефон не під'єднано";
+
+    public string PhonePanelSub
+    {
+        get
+        {
+            if (IsMuted) return "Звук вимкнено";
+            if (!IsConnected) return ShowWelcome ? "Відскануй QR-код" : "Чекаю на телефон";
+            string how = IsUsbConnection ? "USB" : "Wi‑Fi";
+            return _batteryLevel >= 0 ? $"{how} · {_batteryLevel} %" : how;
+        }
+    }
+
+    public string StatusPill => IsMuted ? "Звук вимкнено"
+        : !IsConnected ? "Чекаю"
+        : PhoneMuted ? "Вимкнено на телефоні"
+        : "Тебе чути";
+
+    private string _hudBattery = "--";
+    public string HudBattery { get => _hudBattery; private set => Set(ref _hudBattery, value); }
+
+    private string _hudBuffer = "--";
+    public string HudBuffer { get => _hudBuffer; private set => Set(ref _hudBuffer, value); }
+
+    private string _hudLoss = "--";
+    public string HudLoss { get => _hudLoss; private set => Set(ref _hudLoss, value); }
+
+    public string OutputDeviceName => SelectedDevice?.Name ?? "Пристрій не вибрано";
+
+    private void RaiseSummary()
+    {
+        OnPropertyChanged(nameof(ShowWelcome));
+        OnPropertyChanged(nameof(ShowDashboard));
+        OnPropertyChanged(nameof(PhonePanelName));
+        OnPropertyChanged(nameof(PhonePanelSub));
+        OnPropertyChanged(nameof(StatusPill));
+    }
+
+    /// <summary>Short answers, the same as on the phone. Pictures come later.</summary>
+    public IReadOnlyList<FaqItem> Faq { get; } = new[]
+    {
+        new FaqItem("Як під'єднати телефон уперше", new[]
+        {
+            "Відкрий MicBridge на ПК — на головній буде QR-код.",
+            "На телефоні натисни «Сканувати QR-код» і наведи камеру.",
+            "Готово: далі телефон знаходить ПК сам.",
+        }),
+        new FaqItem("Мене не чути в Discord, Zoom чи Telegram", new[]
+        {
+            "У програмі, де тебе не чути, відкрий налаштування голосу.",
+            "Вибери мікрофон «CABLE Output (VB-Audio Virtual Cable)».",
+            "Або натисни в MicBridge → Звук «Зробити телефон мікрофоном Windows за замовчуванням».",
+        }),
+        new FaqItem("Голос тихий або звучить як у робота", new[]
+        {
+            "У MicBridge → Звук натисни «Скинути налаштування звуку».",
+            "У Discord вимкни його власне шумозаглушення — MicBridge уже прибирає шум.",
+            "Говори в навушниках, щоб телефон не чув динаміків.",
+        }),
+        new FaqItem("Як під'єднати по USB-кабелю", new[]
+        {
+            "На телефоні: Налаштування → Про телефон → 7 разів торкнись «Номер збірки», потім у «Для розробників» увімкни «Налагодження по USB».",
+            "У MicBridge → Під'єднання натисни «Завантажити ADB» (лише перший раз).",
+            "Під'єднай кабель, на телефоні постав «Завжди дозволяти» й натисни «Дозволити».",
+            "На телефоні в «Комп'ютерах» вибери «USB-кабель» і натисни мікрофон.",
+        }),
+        new FaqItem("Велика затримка", new[]
+        {
+            "По кабелю затримка найменша.",
+            "У Wi‑Fi стань ближче до роутера або під'єднай ПК до роутера кабелем.",
+            "У MicBridge → Звук можна зменшити буфер (якщо звук не переривається).",
+        }),
+        new FaqItem("Телефон не бачить комп'ютер у Wi‑Fi", new[]
+        {
+            "Телефон і ПК мають бути в одній мережі (не гостьовій).",
+            "У MicBridge → Під'єднання натисни «Дозволити в брандмауері».",
+            "Або введи на телефоні адресу ПК вручну — вона є на сторінці «Під'єднання».",
+        }),
+        new FaqItem("Як змінити тему одразу на обох", new[]
+        {
+            "Під'єднай телефон і вибери тему на ПК або на телефоні.",
+            "MicBridge запитає «На обох?» — натисни «На обох».",
+            "Галочка «Запам'ятати вибір» прибирає це питання; змінити вибір можна в «Вигляді».",
+        }),
+    };
 
     public AppSettings Settings => _s;
 

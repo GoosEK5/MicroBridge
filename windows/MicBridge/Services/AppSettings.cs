@@ -18,12 +18,17 @@ public sealed class AppSettings
     public bool CloseToTray { get; set; } = true;
     public bool StartMinimized { get; set; }
     public bool TrayHintShown { get; set; }
-    public string Theme { get; set; } = "Dark";
+    /// <summary>Theme id, shared with the phone (dark, light, xmas, summer, indigo, glass, aero, amber, olive, navy, pixel).</summary>
+    public string Theme { get; set; } = "dark";
+    /// <summary>Theme changed while a phone is connected: "Ask", "Both" or "Local".</summary>
+    public string ThemeSync { get; set; } = "Ask";
     public double? WindowLeft { get; set; }
     public double? WindowTop { get; set; }
     public double? WindowWidth { get; set; }
     public double? WindowHeight { get; set; }
     public bool WindowMaximized { get; set; }
+    /// <summary>2 from version 2.0 (side menu); older windows are widened once.</summary>
+    public int LayoutVersion { get; set; }
     public string? PairingCode { get; set; }
     public bool RequirePairing { get; set; } = true;
     public bool PairedOnce { get; set; }

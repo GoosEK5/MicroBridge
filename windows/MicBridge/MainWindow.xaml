@@ -1,13 +1,14 @@
 <Window x:Class="MicBridge.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
         xmlns:local="clr-namespace:MicBridge"
         Title="MicBridge"
-        Width="480" Height="860" MinWidth="440" MinHeight="560"
+        Width="1100" Height="720" MinWidth="560" MinHeight="520"
         WindowStartupLocation="CenterScreen"
-        Background="{DynamicResource BgBrush}"
+        Background="{DynamicResource WindowBgBrush}"
         Foreground="{DynamicResource TextPrimaryBrush}"
-        FontFamily="Segoe UI" FontSize="13"
+        FontFamily="{DynamicResource AppFont}" FontSize="13"
         Icon="Assets/app.ico"
         UseLayoutRounding="True" SnapsToDevicePixels="True">
 
@@ -21,30 +22,188 @@
         <local:BoolToVisibilityConverter x:Key="InvBoolToVis" Invert="True" />
         <local:NullToVisibilityConverter x:Key="NullToVis" />
         <local:FractionToMarginConverter x:Key="FractionToMargin" />
+        <local:EqualsToVisibilityConverter x:Key="PageVis" />
+
+        <!-- Set by MainWindow.xaml.cs from the window width -->
+        <sys:Int32 x:Key="Cols2">2</sys:Int32>
+        <sys:Int32 x:Key="Cols3">3</sys:Int32>
+        <sys:Int32 x:Key="ThemeCols">6</sys:Int32>
+        <Visibility x:Key="NavLabelVisibility">Visible</Visibility>
+
+        <!-- ======================================================= side menu -->
+        <Style x:Key="NavList" TargetType="ListBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBox">
+                        <ItemsPresenter />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="NavItem" TargetType="ListBoxItem">
+            <EventSetter Event="MouseEnter" Handler="NavItem_MouseEnter" />
+            <Setter Property="Foreground" Value="{DynamicResource NavTextBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Margin" Value="0,0,0,2" />
+            <Setter Property="ToolTip" Value="{Binding Label}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Grid>
+                            <Border x:Name="Bd" Background="Transparent" CornerRadius="{DynamicResource NavRadius}"
+                                    BorderBrush="Transparent" BorderThickness="{DynamicResource NavActiveBorderThickness}"
+                                    MinHeight="{DynamicResource NavHeight}" Padding="12,0">
+                                <ContentPresenter VerticalAlignment="Center" />
+                            </Border>
+                            <Border x:Name="Indicator" Width="3" HorizontalAlignment="Left"
+                                    Background="{DynamicResource NavIndicatorBrush}" Visibility="Collapsed" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource NavHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource NavActiveBrush}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource NavActiveBorderBrush}" />
+                                <Setter TargetName="Indicator" Property="Visibility" Value="Visible" />
+                                <Setter Property="Foreground" Value="{DynamicResource NavActiveTextBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate x:Key="NavItemTemplate">
+            <StackPanel Orientation="Horizontal">
+                <Path Data="{Binding Icon}" Width="20" Height="20" Stretch="Uniform" Margin="0,0,12,0"
+                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
+                      StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                      VerticalAlignment="Center" Visibility="{DynamicResource NavIconVisibility}" />
+                <local:CapsText x:Name="Label" Caption="{Binding Label}" Upper="{DynamicResource NavUpper}"
+                                FontSize="{DynamicResource NavSize}" FontWeight="{DynamicResource NavWeight}"
+                                MinWidth="{DynamicResource NavLabelMinWidth}" VerticalAlignment="Center"
+                                Visibility="{DynamicResource NavLabelVisibility}" />
+                <TextBlock Text="{Binding Hint}" Foreground="{DynamicResource NavHintBrush}" FontSize="12" Margin="14,0,0,0"
+                           VerticalAlignment="Center" Visibility="{DynamicResource NavHintVisibility}" />
+            </StackPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                    <Setter TargetName="Label" Property="Effect" Value="{DynamicResource NavActiveEffect}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!-- ======================================================= classic tabs -->
+        <Style x:Key="TabItem" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Margin" Value="0,0,2,0" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" Background="{DynamicResource SurfaceBrush}" Height="23" Padding="14,0"
+                                BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1,1,1,0">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SurfaceHighBrush}" />
+                                <Setter TargetName="Bd" Property="Height" Value="26" />
+                                <Setter Property="Foreground" Value="{DynamicResource NavActiveTextBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- small square button with an icon (mute in the side panel) -->
+        <Style x:Key="IconToggle" TargetType="ToggleButton" BasedOn="{StaticResource MuteToggle}">
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Width" Value="42" />
+            <Setter Property="Height" Value="42" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource ButtonRadius}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource MuteOnBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource MuteOnTextBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.86" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- status dot: live when connected, warning when muted, grey when waiting -->
+        <Style x:Key="StatusDot" TargetType="Ellipse">
+            <Setter Property="Fill" Value="{DynamicResource TextMutedBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                    <Setter Property="Fill" Value="{DynamicResource LiveBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                    <Setter Property="Fill" Value="{DynamicResource WarnBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- a ✓ or ! in a circle for the readiness list -->
+        <Style x:Key="CheckCircle" TargetType="Border">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
     </Window.Resources>
 
-    <Border BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1">
+    <Border x:Name="WindowFrame" BorderBrush="{DynamicResource WindowBorderBrush}" BorderThickness="1">
     <Grid x:Name="RootGrid">
         <Grid.RowDefinitions>
             <RowDefinition Height="40" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <!-- ======================================================= title bar -->
-        <Grid Grid.Row="0">
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
-                <Border Width="22" Height="22" CornerRadius="7" Background="{DynamicResource AccentBrush}">
+        <Grid Grid.Row="0" Background="{DynamicResource TitleBarBrush}">
+            <Border Background="{DynamicResource TitleGlossBrush}" IsHitTestVisible="False" />
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                <Border Width="22" Height="22" CornerRadius="{DynamicResource SmallRadius}" Background="{DynamicResource AccentBrush}">
                     <Path Data="{StaticResource MicGeometry}" Fill="{DynamicResource OnAccentBrush}" Stretch="Uniform" Margin="5" />
                 </Border>
                 <TextBlock Text="MicBridge" Margin="10,0,0,0" FontWeight="SemiBold" VerticalAlignment="Center"
-                           Foreground="{DynamicResource BrandBrush}" />
-                <Path Data="{StaticResource SnowflakeGeometry}" Width="13" Height="13" Margin="7,0,0,0" Stretch="Uniform"
-                      Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                      VerticalAlignment="Center" Visibility="{Binding IsChristmasTheme, Converter={StaticResource BoolToVis}}" />
+                           Foreground="{DynamicResource TitleTextBrush}" />
             </StackPanel>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+            <!-- usual caption buttons -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top"
+                        Visibility="{DynamicResource NotAeroVisibility}">
                 <Button Style="{StaticResource TitleBarButton}" Click="Minimize_Click" ToolTip="Згорнути">
                     <Path Data="M0,0 L10,0" StrokeThickness="1"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                </Button>
+                <Button Style="{StaticResource TitleBarButton}" Click="Maximize_Click" ToolTip="Розгорнути">
+                    <Path Data="M0,0 L10,0 L10,10 L0,10 Z" StrokeThickness="1"
                           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
                 </Button>
                 <Button Style="{StaticResource CloseButton}" Click="Close_Click" ToolTip="Закрити">
@@ -52,481 +211,969 @@
                           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
                 </Button>
             </StackPanel>
+            <!-- Windows 7 glossy caption buttons -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,6,0"
+                        Visibility="{DynamicResource AeroVisibility}">
+                <Button Style="{StaticResource AeroCaption}" Click="Minimize_Click" ToolTip="Згорнути">
+                    <Button.Tag>
+                        <CornerRadius>0,0,0,4</CornerRadius>
+                    </Button.Tag>
+                    <Path Data="M0,6 L8,6" Stroke="#1E395B" StrokeThickness="2" />
+                </Button>
+                <Button Style="{StaticResource AeroCaption}" Click="Maximize_Click" ToolTip="Розгорнути">
+                    <Button.Tag>
+                        <CornerRadius>0</CornerRadius>
+                    </Button.Tag>
+                    <Path Data="M0,0 L8,0 L8,7 L0,7 Z" Stroke="#1E395B" StrokeThickness="1.5" />
+                </Button>
+                <Button Style="{StaticResource AeroCaption}" Width="46" BorderBrush="#8A2B16" Click="Close_Click" ToolTip="Закрити">
+                    <Button.Tag>
+                        <CornerRadius>0,0,4,0</CornerRadius>
+                    </Button.Tag>
+                    <Button.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#E8A493" Offset="0" />
+                            <GradientStop Color="#D7735E" Offset="0.46" />
+                            <GradientStop Color="#C7462C" Offset="0.5" />
+                            <GradientStop Color="#D25E3D" Offset="1" />
+                        </LinearGradientBrush>
+                    </Button.Background>
+                    <Path Data="M0,0 L8,8 M8,0 L0,8" Stroke="White" StrokeThickness="2" />
+                </Button>
+            </StackPanel>
         </Grid>
 
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <Grid x:Name="ContentGrid" Margin="20,6,20,24" MaxWidth="620">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="0" />
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-            <StackPanel x:Name="LeftPanel">
+        <!-- ======================================================= retro: hazard stripe -->
+        <Rectangle Grid.Row="1" Height="6" Opacity="0.85" Visibility="{DynamicResource HudVisibility}">
+            <Rectangle.Fill>
+                <LinearGradientBrush MappingMode="Absolute" StartPoint="0,0" EndPoint="10,-10" SpreadMethod="Repeat">
+                    <GradientStop Color="#FFA000" Offset="0" />
+                    <GradientStop Color="#FFA000" Offset="0.5" />
+                    <GradientStop Color="#000000" Offset="0.5" />
+                    <GradientStop Color="#000000" Offset="1" />
+                </LinearGradientBrush>
+            </Rectangle.Fill>
+        </Rectangle>
 
-                <!-- server error (port busy etc.) -->
-                <Border CornerRadius="12" Padding="14" Margin="0,0,0,14" Background="{DynamicResource DangerSoftBrush}"
-                        Visibility="{Binding ServerError, Converter={StaticResource NullToVis}}">
-                    <TextBlock Style="{StaticResource Body}" Foreground="{DynamicResource DangerBrush}" Text="{Binding ServerError}" />
-                </Border>
+        <!-- ======================================================= classic: menu bar and tabs -->
+        <StackPanel Grid.Row="2" Background="{DynamicResource SideBrush}" Visibility="{DynamicResource TabNavVisibility}">
+            <StackPanel Orientation="Horizontal" Margin="4,2,0,0">
+                <Button Style="{StaticResource MenuBarButton}" Content="MicBridge" Command="{Binding GoCommand}" CommandParameter="home" />
+                <Button Style="{StaticResource MenuBarButton}" Content="Вигляд" Command="{Binding GoCommand}" CommandParameter="look" />
+                <Button Style="{StaticResource MenuBarButton}" Content="Довідка" Command="{Binding GoCommand}" CommandParameter="help" />
+            </StackPanel>
+            <Border BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="0,0,0,1" Padding="10,6,10,0">
+                <ListBox Style="{StaticResource NavList}" ItemsSource="{Binding NavItems}" SelectedItem="{Binding SelectedNav, Mode=TwoWay}"
+                         ItemContainerStyle="{StaticResource TabItem}">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Label}" FontSize="12" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+        </StackPanel>
 
-                <!-- ======================================================= update -->
-                <Border Style="{StaticResource Card}" Margin="0,0,0,14" BorderThickness="1" BorderBrush="{DynamicResource AccentBrush}"
-                        Visibility="{Binding UpdateVisible, Converter={StaticResource BoolToVis}}">
-                    <StackPanel>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Border Width="36" Height="36" CornerRadius="10" VerticalAlignment="Top"
-                                    Background="{DynamicResource AccentSoftBrush}">
-                                <Grid>
-                                    <Path Data="{StaticResource UpdateGeometry}" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2"
-                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                                          Width="18" Height="18" Stretch="Uniform"
-                                          Visibility="{Binding IsChristmasTheme, Converter={StaticResource InvBoolToVis}}" />
-                                    <!-- the Christmas theme gets a snowflake instead -->
-                                    <Path Data="{StaticResource SnowflakeGeometry}" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.8"
-                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                          Width="18" Height="18" Stretch="Uniform"
-                                          Visibility="{Binding IsChristmasTheme, Converter={StaticResource BoolToVis}}" />
-                                </Grid>
-                            </Border>
-                            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                                <TextBlock Style="{StaticResource Title}" TextWrapping="Wrap" Text="{Binding UpdateTitle}" />
-                                <TextBlock Style="{StaticResource Body}" Margin="0,2,0,0" Text="{Binding UpdateSubtitle}"
-                                           Visibility="{Binding UpdateSubtitle, Converter={StaticResource NullToVis}}" />
-                            </StackPanel>
-                        </Grid>
-                        <Border Margin="0,12,0,0" Padding="12,10" CornerRadius="10" Background="{DynamicResource SurfaceHighBrush}"
-                                Visibility="{Binding UpdateNotesText, Converter={StaticResource NullToVis}}">
-                            <TextBlock Style="{StaticResource Body}" MaxHeight="170" TextTrimming="CharacterEllipsis"
-                                       Text="{Binding UpdateNotesText}" />
-                        </Border>
-                        <ProgressBar Style="{StaticResource ThinProgress}" Margin="0,14,0,0" Value="{Binding UpdateProgress, Mode=OneWay}"
-                                     Visibility="{Binding UpdateShowsProgress, Converter={StaticResource BoolToVis}}" />
-                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0"
-                                    Visibility="{Binding UpdateShowsButtons, Converter={StaticResource BoolToVis}}">
-                            <Button Style="{StaticResource AccentButton}" Margin="0,0,14,0" Content="{Binding UpdateActionText}"
-                                    Command="{Binding UpdateActionCommand}"
-                                    Visibility="{Binding UpdateActionText, Converter={StaticResource NullToVis}}" />
-                            <Button Style="{StaticResource LinkButton}" VerticalAlignment="Center" Content="{Binding UpdateDismissText}"
-                                    Foreground="{DynamicResource TextSecondaryBrush}" Command="{Binding UpdateLaterCommand}" />
-                        </StackPanel>
-                    </StackPanel>
-                </Border>
+        <!-- ======================================================= Windows 7: address bar -->
+        <Border Grid.Row="3" Height="34" BorderBrush="#A0AFC3" BorderThickness="0,0,0,1" Visibility="{DynamicResource AeroVisibility}">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#F5F9FD" Offset="0" />
+                    <GradientStop Color="#E9F0F8" Offset="0.5" />
+                    <GradientStop Color="#DCE6F2" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border Margin="10,0" Height="24" MaxWidth="520" HorizontalAlignment="Left" Background="White" BorderBrush="#ABADB3" BorderThickness="1">
+                <StackPanel Orientation="Horizontal" Margin="8,0" VerticalAlignment="Center">
+                    <Path Data="{StaticResource MicGeometry}" Fill="#2B79C2" Width="12" Height="12" Stretch="Uniform" />
+                    <TextBlock Text="MicBridge" Margin="6,0" FontSize="12" Foreground="#1E1E1E" />
+                    <Path Data="M0,0 L4,4 L0,8" Stroke="#4A5866" StrokeThickness="1.5" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding PageTitle}" Margin="6,0,0,0" FontSize="12" Foreground="#1E1E1E" />
+                </StackPanel>
+            </Border>
+        </Border>
 
-                <!-- ======================================================= first-run setup -->
-                <Border Style="{StaticResource Card}" Margin="0,0,0,14" BorderThickness="1" BorderBrush="{DynamicResource WarnBrush}"
-                        Visibility="{Binding SetupNeeded, Converter={StaticResource BoolToVis}}">
-                    <StackPanel>
-                        <TextBlock Style="{StaticResource H1}" FontSize="17" Text="Ще кілька кліків — і готово" />
-                        <TextBlock Style="{StaticResource Body}" Margin="0,4,0,0"
-                                   Text="Потрібно лише один раз. Windows попросить підтвердження адміністратора." />
+        <!-- ======================================================= main area -->
+        <Grid Grid.Row="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
 
-                        <Grid Margin="0,14,0,0" Visibility="{Binding CableMissing, Converter={StaticResource BoolToVis}}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel>
-                                <TextBlock Style="{StaticResource Title}" Text="Віртуальний мікрофон (VB-Cable)" />
-                                <TextBlock Style="{StaticResource Body}" Text="{Binding CableStatus}" />
-                            </StackPanel>
-                            <Button Grid.Column="1" Style="{StaticResource AccentButton}" Margin="12,0,0,0" VerticalAlignment="Center"
-                                    Content="Встановити" Command="{Binding InstallCableCommand}" />
-                        </Grid>
+            <!-- moving colours behind the glass theme -->
+            <local:MovingColours Grid.ColumnSpan="2" Visibility="{DynamicResource GlassVisibility}" />
 
-                        <Grid Margin="0,14,0,0" Visibility="{Binding FirewallBlocked, Converter={StaticResource BoolToVis}}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel>
-                                <TextBlock Style="{StaticResource Title}" Text="Дозвіл для телефона" />
-                                <TextBlock Style="{StaticResource Body}" Text="{Binding FirewallText}" />
-                            </StackPanel>
-                            <Button Grid.Column="1" Style="{StaticResource AccentButton}" Margin="12,0,0,0" VerticalAlignment="Center"
-                                    Content="Дозволити" Command="{Binding FixFirewallCommand}" />
-                        </Grid>
-                    </StackPanel>
-                </Border>
+            <!-- summer: sun in the corner, sea along the bottom -->
+            <Canvas Grid.Column="1" Width="110" Height="110" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,18,0"
+                    IsHitTestVisible="False" Visibility="{DynamicResource SummerVisibility}">
+                <Ellipse Canvas.Left="32" Canvas.Top="32" Width="46" Height="46" Fill="#FFC93C" />
+                <Path Stroke="#FFB21E" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                      Data="M55,7 V20 M55,90 V103 M7,55 H20 M90,55 H103 M21,21 L30,30 M80,80 L89,89 M21,89 L30,80 M80,30 L89,21" />
+            </Canvas>
+            <Path Grid.ColumnSpan="2" Height="26" VerticalAlignment="Bottom" Stretch="Fill" Fill="#7CCFD6" IsHitTestVisible="False"
+                  Visibility="{DynamicResource SummerVisibility}"
+                  Data="M0,14 C60,2 120,2 180,14 S300,26 360,14 S480,2 540,14 S660,26 720,14 S840,2 900,14 S1020,26 1100,12 V26 H0 Z" />
+            <Path Grid.ColumnSpan="2" Height="16" VerticalAlignment="Bottom" Stretch="Fill" Fill="#0A7C86" IsHitTestVisible="False"
+                  Visibility="{DynamicResource SummerVisibility}"
+                  Data="M0,9 C60,0 120,0 180,9 S300,18 360,9 S480,0 540,9 S660,18 720,9 S840,0 900,9 S1020,18 1100,7 V16 H0 Z" />
 
-                <!-- ======================================================= status -->
-                <TextBlock Style="{StaticResource Section}" Margin="4,0,0,8" Text="СТАН" />
-                <Border Style="{StaticResource Card}" Padding="0">
-                    <Grid>
-                    <local:SnowCanvas Visibility="{Binding IsChristmasTheme, Converter={StaticResource BoolToVis}}" />
-                    <StackPanel Margin="20">
+            <!-- side menu -->
+            <Border x:Name="SideBar" Grid.Column="0" Width="{DynamicResource SideWidth}" Visibility="{DynamicResource SideNavVisibility}"
+                    Background="{DynamicResource SideBrush}" BorderBrush="{DynamicResource SideBorderBrush}" BorderThickness="0,0,1,0">
+                <DockPanel Margin="10,12,10,12">
+                    <!-- phone panel, like the user panel of a chat app -->
+                    <Border DockPanel.Dock="Bottom" Background="{DynamicResource PanelBrush}" CornerRadius="{DynamicResource SmallRadius}" Padding="10">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <Ellipse Width="10" Height="10" VerticalAlignment="Top" Margin="0,9,12,0">
-                                <Ellipse.Style>
-                                    <Style TargetType="Ellipse">
-                                        <Setter Property="Fill" Value="{DynamicResource WarnBrush}" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsConnected}" Value="True">
-                                                <Setter Property="Fill" Value="{DynamicResource LiveBrush}" />
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding IsMuted}" Value="True">
-                                                <Setter Property="Fill" Value="{DynamicResource DangerBrush}" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Ellipse.Style>
-                            </Ellipse>
-                            <StackPanel Grid.Column="1">
-                                <TextBlock Style="{StaticResource H1}" Text="{Binding StatusTitle}" />
-                                <TextBlock Style="{StaticResource Body}" Margin="0,4,0,0" Text="{Binding StatusSubtitle}" />
-                                <TextBlock Margin="0,4,0,0" FontSize="13" Text="{Binding PhoneBattery}"
-                                           Visibility="{Binding PhoneBattery, Converter={StaticResource NullToVis}}">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding PhoneBatteryLow}" Value="True">
-                                                    <Setter Property="Foreground" Value="{DynamicResource WarnBrush}" />
-                                                    <Setter Property="FontWeight" Value="SemiBold" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
+                            <Grid Visibility="{DynamicResource NavLabelVisibility}" Width="34" Height="34" Margin="0,0,10,0">
+                                <Border Style="{StaticResource IconTile}" Width="34" Height="34">
+                                    <Path Style="{StaticResource TileIcon}" Width="18" Height="18" Data="{StaticResource IconPhone}" />
+                                </Border>
+                                <Ellipse Style="{StaticResource StatusDot}" Width="11" Height="11" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                         Margin="0,0,-3,-3" Stroke="{DynamicResource SideBrush}" StrokeThickness="2" />
+                            </Grid>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Visibility="{DynamicResource NavLabelVisibility}">
+                                <TextBlock Text="{Binding PhonePanelName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding PhonePanelSub}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                                           TextTrimming="CharacterEllipsis" />
                             </StackPanel>
-                            <Border Grid.Column="2" VerticalAlignment="Top" CornerRadius="9" Padding="10,4" Margin="12,2,0,0"
-                                    Background="{DynamicResource AccentSoftBrush}"
-                                    Visibility="{Binding IsConnected, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Text="{Binding ConnectionBadge}" Foreground="{DynamicResource AccentBrush}"
-                                           FontWeight="SemiBold" FontSize="12" />
-                            </Border>
+                            <ToggleButton Grid.Column="2" Style="{StaticResource IconToggle}" IsChecked="{Binding IsMuted}"
+                                          ToolTip="{Binding MuteButtonText}">
+                                <Path Data="{StaticResource MicGeometry}" Width="16" Height="16" Stretch="Uniform"
+                                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" />
+                            </ToggleButton>
                         </Grid>
+                    </Border>
+                    <!-- retro: the game-menu logo -->
+                    <TextBlock DockPanel.Dock="Top" Text="MICBRIDGE" Margin="10,8,0,22" FontFamily="Bahnschrift, Arial Black" FontSize="26"
+                               FontWeight="Bold" Foreground="#FFA000" Visibility="{DynamicResource HudVisibility}">
+                        <TextBlock.Effect>
+                            <DropShadowEffect Color="#FFA000" BlurRadius="16" ShadowDepth="0" Opacity="0.7" />
+                        </TextBlock.Effect>
+                    </TextBlock>
+                    <ListBox x:Name="NavList" Style="{StaticResource NavList}" ItemsSource="{Binding NavItems}"
+                             SelectedItem="{Binding SelectedNav, Mode=TwoWay}"
+                             ItemContainerStyle="{StaticResource NavItem}" ItemTemplate="{StaticResource NavItemTemplate}" />
+                </DockPanel>
+            </Border>
 
-                        <!-- level meter; the white mark is the noise gate threshold -->
-                        <Grid x:Name="Meter" Height="12" Margin="0,22,0,0">
-                            <Border CornerRadius="6">
-                                <Border.Background>
-                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                        <GradientStop Color="#3DDC97" Offset="0" />
-                                        <GradientStop Color="#3DDC97" Offset="0.7" />
-                                        <GradientStop Color="#FFB547" Offset="0.88" />
-                                        <GradientStop Color="#FF5C6C" Offset="1" />
-                                    </LinearGradientBrush>
-                                </Border.Background>
-                            </Border>
-                            <Border Background="{DynamicResource SurfaceHighBrush}" CornerRadius="0,6,6,0" RenderTransformOrigin="1,0.5">
-                                <Border.RenderTransform>
-                                    <ScaleTransform ScaleX="{Binding LevelRemainder}" />
-                                </Border.RenderTransform>
-                            </Border>
-                            <Border Width="2" HorizontalAlignment="Left" Background="{DynamicResource TextPrimaryBrush}" Opacity="0.8"
-                                    Visibility="{Binding GateEnabled, Converter={StaticResource BoolToVis}}">
-                                <Border.Margin>
-                                    <MultiBinding Converter="{StaticResource FractionToMargin}">
-                                        <Binding Path="GateMarker" />
-                                        <Binding Path="ActualWidth" ElementName="Meter" />
-                                    </MultiBinding>
-                                </Border.Margin>
-                            </Border>
-                        </Grid>
-                        <Grid Margin="0,8,0,0">
-                            <TextBlock Style="{StaticResource Body}" FontSize="12" Text="{Binding StatsText}" />
-                            <TextBlock HorizontalAlignment="Right" FontSize="12"
-                                       Visibility="{Binding GateEnabled, Converter={StaticResource BoolToVis}}">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="Text" Value="Поріг: тиша" />
-                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding GateOpen}" Value="True">
-                                                <Setter Property="Text" Value="Поріг: голос проходить" />
-                                                <Setter Property="Foreground" Value="{DynamicResource LiveBrush}" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-                        </Grid>
+            <!-- pages -->
+            <ScrollViewer x:Name="PageScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel x:Name="PageHost" Margin="32,26,32,40" MaxWidth="1120">
 
-                        <Border Margin="0,12,0,0" CornerRadius="10" Padding="12,8" Background="{DynamicResource WarnSoftBrush}"
-                                Visibility="{Binding PhoneMuted, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="Звук вимкнено на телефоні" Foreground="{DynamicResource WarnBrush}" FontWeight="SemiBold" />
-                        </Border>
+                    <!-- server error (port busy etc.) -->
+                    <Border CornerRadius="{DynamicResource SmallRadius}" Padding="14" Margin="0,0,0,16" Background="{DynamicResource DangerSoftBrush}"
+                            Visibility="{Binding ServerError, Converter={StaticResource NullToVis}}">
+                        <TextBlock Style="{StaticResource Body}" Foreground="{DynamicResource DangerBrush}" Text="{Binding ServerError}" />
+                    </Border>
 
-                        <!-- plain-words hint when the voice is too quiet or chopped -->
-                        <Border Margin="0,12,0,0" CornerRadius="10" Padding="12,8" Background="{DynamicResource WarnSoftBrush}"
-                                Visibility="{Binding AudioHint, Converter={StaticResource NullToVis}}">
-                            <TextBlock Style="{StaticResource Body}" Foreground="{DynamicResource WarnBrush}" Text="{Binding AudioHint}" />
-                        </Border>
-
-                        <ToggleButton Style="{StaticResource MuteToggle}" Margin="0,16,0,0" IsChecked="{Binding IsMuted}">
+                    <!-- update -->
+                    <ContentControl Style="{StaticResource Card}" Margin="0,0,0,18"
+                                    Visibility="{Binding UpdateVisible, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <Path Data="{StaticResource MicGeometry}" Width="16" Height="16" Stretch="Uniform"
-                                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" />
-                                <TextBlock Grid.Column="1" Margin="10,0,0,0" FontWeight="SemiBold" VerticalAlignment="Center"
-                                           Text="{Binding MuteButtonText}" />
-                                <TextBlock Grid.Column="2" Text="{Binding HotkeyHint}" FontSize="12" VerticalAlignment="Center"
-                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Border Style="{StaticResource IconTile}" Width="36" Height="36" VerticalAlignment="Top">
+                                    <Path Style="{StaticResource TileIcon}" Width="18" Height="18" Data="{StaticResource UpdateGeometry}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource Title}" Text="{Binding UpdateTitle}" />
+                                    <TextBlock Style="{StaticResource Body}" Margin="0,2,0,0" Text="{Binding UpdateSubtitle}"
+                                               Visibility="{Binding UpdateSubtitle, Converter={StaticResource NullToVis}}" />
+                                </StackPanel>
                             </Grid>
-                        </ToggleButton>
-                    </StackPanel>
-                    </Grid>
-                </Border>
-
-                <!-- ======================================================= output -->
-                <TextBlock Style="{StaticResource Section}" Text="ВІРТУАЛЬНИЙ МІКРОФОН" />
-                <Border Style="{StaticResource Card}">
-                    <StackPanel>
-                        <TextBlock Style="{StaticResource Title}" Text="Куди подавати звук" />
-                        <Grid Margin="0,8,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <ComboBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" DisplayMemberPath="Name" />
-                            <Button Grid.Column="1" Style="{StaticResource BaseButton}" Margin="8,0,0,0" Width="42" Height="42" Padding="0"
-                                    ToolTip="Оновити список пристроїв" Command="{Binding RefreshDevicesCommand}">
-                                <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72C;" FontSize="14" />
-                            </Button>
-                        </Grid>
-                        <TextBlock Style="{StaticResource Body}" Margin="0,10,0,0" Text="{Binding OutputHint}" />
-                        <Button Style="{StaticResource AccentButton}" Margin="0,10,0,0" HorizontalAlignment="Left"
-                                Content="Зробити телефон мікрофоном Windows за замовчуванням"
-                                Command="{Binding MakeDefaultMicCommand}"
-                                Visibility="{Binding CanMakeDefaultMic, Converter={StaticResource BoolToVis}}" />
-                        <TextBlock Style="{StaticResource Body}" Margin="0,8,0,0" Foreground="{DynamicResource LiveBrush}"
-                                   Text="✓ Телефон — мікрофон Windows за замовчуванням: програми, де вибрано «За замовчуванням», почують його одразу."
-                                   Visibility="{Binding CableIsDefaultMic, Converter={StaticResource BoolToVis}}" />
-                        <TextBlock Style="{StaticResource Body}" Margin="0,6,0,0" Foreground="{DynamicResource DangerBrush}"
-                                   Text="{Binding OutputError}" Visibility="{Binding OutputError, Converter={StaticResource NullToVis}}" />
-                        <Button Style="{StaticResource LinkButton}" Margin="0,8,0,0" Content="Відкрити пристрої запису Windows →"
-                                Command="{Binding OpenSoundSettingsCommand}" />
-                    </StackPanel>
-                </Border>
-
-                <!-- ======================================================= connection -->
-                <TextBlock Style="{StaticResource Section}" Text="ПІДКЛЮЧЕННЯ" />
-                <Border Style="{StaticResource Card}">
-                    <StackPanel>
-                        <TextBlock Style="{StaticResource Title}" Text="Wi‑Fi" />
-                        <TextBlock Style="{StaticResource Body}" Margin="0,4,0,0">
-                            <Run Text="Телефон сам знайде цей ПК, якщо вони в одній мережі. IP цього ПК: " />
-                            <Run Text="{Binding LocalAddresses, Mode=OneWay}" Foreground="{DynamicResource TextPrimaryBrush}" />
-                        </TextBlock>
-                        <Button Style="{StaticResource LinkButton}" Margin="0,6,0,0"
-                                Content="Телефон не бачить ПК? Дозволити в брандмауері →" Command="{Binding FixFirewallCommand}" />
-
-                        <Border Style="{StaticResource Divider}" />
-
-                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AutoUsb}">
-                            <StackPanel>
-                                <TextBlock Style="{StaticResource Title}" Text="Автопідключення USB" />
-                                <TextBlock Style="{StaticResource Body}"
-                                           Text="Найменша затримка. Потрібні кабель і «Налагодження по USB» на телефоні." />
-                            </StackPanel>
-                        </CheckBox>
-                        <TextBlock Style="{StaticResource Body}" Margin="0,10,0,0" Text="{Binding AdbStatus}" />
-                        <WrapPanel Margin="0,10,0,0">
-                            <Button Style="{StaticResource BaseButton}" Margin="0,0,8,8" Content="Підключити зараз"
-                                    Command="{Binding ConnectUsbCommand}" />
-                            <Button Style="{StaticResource AccentButton}" Margin="0,0,8,8" Content="Завантажити ADB автоматично"
-                                    Command="{Binding DownloadAdbCommand}"
-                                    Visibility="{Binding AdbFound, Converter={StaticResource InvBoolToVis}}" />
-                            <Button Style="{StaticResource BaseButton}" Margin="0,0,8,8" Content="Вказати adb.exe…"
-                                    Command="{Binding BrowseAdbCommand}" />
-                        </WrapPanel>
-                    </StackPanel>
-                </Border>
-
-                <!-- ======================================================= pairing -->
-                <TextBlock Style="{StaticResource Section}" Text="СПОЛУЧЕННЯ" />
-                <Border Style="{StaticResource Card}">
-                    <StackPanel>
-                        <Border CornerRadius="10" Padding="12,8" Margin="0,0,0,12" Background="{DynamicResource AccentSoftBrush}"
-                                Visibility="{Binding PairingBanner, Converter={StaticResource NullToVis}}">
-                            <TextBlock Text="{Binding PairingBanner}" TextWrapping="Wrap" FontWeight="SemiBold"
-                                       Foreground="{DynamicResource TextPrimaryBrush}" />
-                        </Border>
-                        <TextBlock Style="{StaticResource Body}"
-                                   Text="Відскануй QR-код у застосунку на телефоні — один раз. Після цього підключатимуться лише твої телефони, а звук шифрується." />
-                        <StackPanel Margin="0,14,0,0" HorizontalAlignment="Center"
-                                    Visibility="{Binding ShowPairing, Converter={StaticResource BoolToVis}}">
-                            <Border Background="White" CornerRadius="12" Padding="10" HorizontalAlignment="Center">
-                                <Image Source="{Binding QrImage}" Width="210" Height="210"
-                                       RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                            <Border Margin="0,12,0,0" Padding="12,10" CornerRadius="{DynamicResource SmallRadius}" Background="{DynamicResource SurfaceHighBrush}"
+                                    Visibility="{Binding UpdateNotesText, Converter={StaticResource NullToVis}}">
+                                <TextBlock Style="{StaticResource Body}" MaxHeight="170" TextTrimming="CharacterEllipsis"
+                                           Text="{Binding UpdateNotesText}" />
                             </Border>
-                            <TextBlock Margin="0,10,0,0" HorizontalAlignment="Center" FontFamily="Consolas" FontSize="17"
-                                       FontWeight="SemiBold" Text="{Binding PairingCodeDisplay}" />
-                            <TextBlock Style="{StaticResource Body}" HorizontalAlignment="Center" FontSize="12"
-                                       Text="Не працює камера? Введи цей код на телефоні." />
+                            <ProgressBar Style="{StaticResource ThinProgress}" Margin="0,14,0,0" Value="{Binding UpdateProgress, Mode=OneWay}"
+                                         Visibility="{Binding UpdateShowsProgress, Converter={StaticResource BoolToVis}}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,14,0,0"
+                                        Visibility="{Binding UpdateShowsButtons, Converter={StaticResource BoolToVis}}">
+                                <Button Style="{StaticResource AccentButton}" Margin="0,0,14,0" Content="{Binding UpdateActionText}"
+                                        Command="{Binding UpdateActionCommand}"
+                                        Visibility="{Binding UpdateActionText, Converter={StaticResource NullToVis}}" />
+                                <Button Style="{StaticResource LinkButton}" VerticalAlignment="Center" Content="{Binding UpdateDismissText}"
+                                        Foreground="{DynamicResource TextSecondaryBrush}" Command="{Binding UpdateLaterCommand}" />
+                            </StackPanel>
                         </StackPanel>
-                        <WrapPanel Margin="0,12,0,0">
-                            <Button Style="{StaticResource AccentButton}" Margin="0,0,8,8" Content="{Binding PairingButtonText}"
-                                    Command="{Binding TogglePairingCommand}" />
-                            <Button Style="{StaticResource BaseButton}" Margin="0,0,8,8" Content="Скинути ключ"
-                                    Command="{Binding ResetPairingCommand}" />
-                        </WrapPanel>
-                        <Border Style="{StaticResource Divider}" />
-                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding RequirePairing}">
-                            <StackPanel>
-                                <TextBlock Style="{StaticResource Title}" Text="Пускати лише сполучені телефони" />
-                                <TextBlock Style="{StaticResource Body}"
-                                           Text="Вимкни, лише якщо треба підключити стару версію застосунку чи tools/fake_phone.py." />
-                            </StackPanel>
-                        </CheckBox>
-                    </StackPanel>
-                </Border>
-            </StackPanel>
+                    </ContentControl>
 
-            <StackPanel x:Name="RightPanel" Grid.Row="1">
-                <!-- ======================================================= processing -->
-                <TextBlock x:Name="ProcessingTitle" Style="{StaticResource Section}" Text="ОБРОБКА ЗВУКУ" />
-                <Border Style="{StaticResource Card}">
-                    <StackPanel>
-                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding NoiseSuppression}"
-                                  IsEnabled="{Binding NoiseSuppressionAvailable}">
-                            <StackPanel>
-                                <TextBlock Style="{StaticResource Title}" Text="Розумне шумозаглушення" />
-                                <TextBlock Style="{StaticResource Body}"
-                                           Text="Нейромережа RNNoise прибирає клавіатуру, вентилятор і шум вулиці. Додає близько 10 мс затримки." />
-                            </StackPanel>
-                        </CheckBox>
-                        <TextBlock Style="{StaticResource Body}" Margin="0,6,0,0" Foreground="{DynamicResource WarnBrush}"
-                                   Text="{Binding NoiseSuppressionNote}"
-                                   Visibility="{Binding NoiseSuppressionNote, Converter={StaticResource NullToVis}}" />
+                    <!-- ================================================= HOME -->
+                    <StackPanel Visibility="{Binding Page, Converter={StaticResource PageVis}, ConverterParameter=home}">
 
-                        <Border Style="{StaticResource Divider}" />
-
-                        <Grid>
-                            <TextBlock Style="{StaticResource Title}" Text="Підсилення" />
-                            <TextBlock HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
-                                       Text="{Binding GainText}" />
-                        </Grid>
-                        <Slider Margin="0,6,0,0" Minimum="-12" Maximum="24" SmallChange="1" LargeChange="3"
-                                Value="{Binding GainDb}" />
-
-                        <Border Style="{StaticResource Divider}" />
-
-                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding HighPass}">
-                            <StackPanel>
-                                <TextBlock Style="{StaticResource Title}" Text="Прибрати гул" />
-                                <TextBlock Style="{StaticResource Body}"
-                                           Text="Зрізає найнижчі частоти: стукіт по столу, гул вентилятора, вітер." />
-                            </StackPanel>
-                        </CheckBox>
-
-                        <Border Style="{StaticResource Divider}" />
-
-                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding GateEnabled}">
-                            <StackPanel>
-                                <TextBlock Style="{StaticResource Title}" Text="Шумовий поріг" />
-                                <TextBlock Style="{StaticResource Body}"
-                                           Text="Повна тиша, коли ти мовчиш. Біла риска на індикаторі показує поріг." />
-                            </StackPanel>
-                        </CheckBox>
-                        <StackPanel Margin="0,12,0,0" Visibility="{Binding GateEnabled, Converter={StaticResource BoolToVis}}">
-                            <Grid>
-                                <TextBlock Style="{StaticResource Body}" Text="Поріг" />
-                                <TextBlock HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
-                                           Text="{Binding GateThresholdText}" />
-                            </Grid>
-                            <Slider Margin="0,4,0,0" Minimum="-70" Maximum="-30" SmallChange="1" LargeChange="5"
-                                    Value="{Binding GateThresholdDb}" />
-                        </StackPanel>
-
-                        <Border Style="{StaticResource Divider}" />
-
-                        <Grid>
-                            <TextBlock Style="{StaticResource Title}" Text="Буфер (затримка)" />
-                            <TextBlock HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
-                                       Text="{Binding BufferText}" />
-                        </Grid>
-                        <Slider Margin="0,6,0,0" Minimum="20" Maximum="200" SmallChange="5" LargeChange="20"
-                                Value="{Binding BufferMs}" />
-                        <TextBlock Style="{StaticResource Body}" Margin="0,4,0,0"
-                                   Text="Найменша затримка. Якщо Wi‑Fi підводить, буфер сам тимчасово збільшиться, щоб голос не переривався." />
-
-                        <Border Style="{StaticResource Divider}" />
-
-                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Monitor}">
-                            <StackPanel>
-                                <TextBlock Style="{StaticResource Title}" Text="Слухати себе" />
-                                <TextBlock Style="{StaticResource Body}"
-                                           Text="Дублює звук у навушники чи колонки, щоб перевірити якість." />
-                            </StackPanel>
-                        </CheckBox>
-                        <TextBlock Style="{StaticResource Body}" Margin="0,6,0,0" Foreground="{DynamicResource WarnBrush}"
-                                   Text="{Binding MonitorNote}" Visibility="{Binding MonitorNote, Converter={StaticResource NullToVis}}" />
-
-                        <Border Style="{StaticResource Divider}" />
-                        <Button Style="{StaticResource LinkButton}" Content="Скинути налаштування звуку"
-                                Command="{Binding ResetAudioCommand}"
-                                ToolTip="Підсилення, поріг, буфер і шумозаглушення — як після встановлення" />
-                    </StackPanel>
-                </Border>
-
-                <!-- ======================================================= app -->
-                <TextBlock Style="{StaticResource Section}" Text="ПРОГРАМА" />
-                <Border Style="{StaticResource Card}">
-                    <StackPanel>
-                        <TextBlock Style="{StaticResource Title}" Text="Тема" />
-                        <Border Margin="0,8,0,0" Padding="4" CornerRadius="12" Background="{DynamicResource SurfaceHighBrush}">
-                            <UniformGrid Columns="3">
-                                <RadioButton Style="{StaticResource SegmentRadio}" GroupName="Theme" Content="Темна"
-                                             IsChecked="{Binding IsDarkTheme}" />
-                                <RadioButton Style="{StaticResource SegmentRadio}" GroupName="Theme" Content="Світла"
-                                             IsChecked="{Binding IsLightTheme}" />
-                                <RadioButton Style="{StaticResource SegmentRadio}" GroupName="Theme" Content="Різдвяна"
-                                             IsChecked="{Binding IsChristmasTheme}" />
+                        <!-- first run: pair a phone -->
+                        <StackPanel Visibility="{Binding ShowWelcome, Converter={StaticResource BoolToVis}}">
+                            <local:CapsText Style="{StaticResource H1}" Caption="Під'єднаймо телефон" Upper="{DynamicResource HeadUpper}" />
+                            <TextBlock Style="{StaticResource Body}" FontSize="15" Margin="0,6,0,20" Text="Хвилина роботи, і лише один раз." />
+                            <UniformGrid Columns="{DynamicResource Cols2}" Margin="0,0,-18,0">
+                                <ContentControl Style="{StaticResource Card}" Margin="0,0,18,18" Padding="22">
+                                    <StackPanel>
+                                        <local:CapsText Style="{StaticResource Section}" Caption="1 · Відскануй телефоном" Upper="{DynamicResource SectionUpper}" />
+                                        <Border Background="White" CornerRadius="10" Padding="10" HorizontalAlignment="Center" Margin="0,4,0,0">
+                                            <Image Source="{Binding QrImage}" Width="200" Height="200" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                                        </Border>
+                                        <TextBlock Margin="0,12,0,0" HorizontalAlignment="Center" FontFamily="Consolas" FontSize="18"
+                                                   FontWeight="SemiBold" Text="{Binding PairingCodeDisplay}" />
+                                        <TextBlock Style="{StaticResource Body}" Margin="0,8,0,0" TextAlignment="Center"
+                                                   Text="У MicBridge на телефоні натисни «Сканувати QR-код». Немає камери під рукою — введи код вище." />
+                                    </StackPanel>
+                                </ContentControl>
+                                <ContentControl Style="{StaticResource Card}" Margin="0,0,18,18" Padding="22">
+                                    <StackPanel>
+                                        <local:CapsText Style="{StaticResource Section}" Caption="2 · Комп'ютер готовий?" Upper="{DynamicResource SectionUpper}" />
+                                        <!-- virtual microphone -->
+                                        <Grid MinHeight="60">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid>
+                                                <Border Style="{StaticResource CheckCircle}" Background="{DynamicResource LiveSoftBrush}"
+                                                        Visibility="{Binding CableMissing, Converter={StaticResource InvBoolToVis}}">
+                                                    <Path Data="{StaticResource IconCheck}" Stroke="{DynamicResource LiveBrush}" StrokeThickness="2.4" Width="16" Height="16" Stretch="Uniform" />
+                                                </Border>
+                                                <Border Style="{StaticResource CheckCircle}" Background="{DynamicResource WarnSoftBrush}"
+                                                        Visibility="{Binding CableMissing, Converter={StaticResource BoolToVis}}">
+                                                    <Path Data="{StaticResource IconAlert}" Stroke="{DynamicResource WarnBrush}" StrokeThickness="2.2" Width="16" Height="16" Stretch="Uniform" />
+                                                </Border>
+                                            </Grid>
+                                            <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                                                <TextBlock Style="{StaticResource Title}" Text="Віртуальний мікрофон (VB-Cable)" />
+                                                <TextBlock Style="{StaticResource Body}" FontSize="12" Text="{Binding CableStatus}" />
+                                            </StackPanel>
+                                            <Button Grid.Column="2" Style="{StaticResource AccentButton}" VerticalAlignment="Center" Content="Встановити"
+                                                    Command="{Binding InstallCableCommand}"
+                                                    Visibility="{Binding CableMissing, Converter={StaticResource BoolToVis}}" />
+                                        </Grid>
+                                        <!-- firewall -->
+                                        <Grid MinHeight="60">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid>
+                                                <Border Style="{StaticResource CheckCircle}" Background="{DynamicResource LiveSoftBrush}"
+                                                        Visibility="{Binding FirewallBlocked, Converter={StaticResource InvBoolToVis}}">
+                                                    <Path Data="{StaticResource IconCheck}" Stroke="{DynamicResource LiveBrush}" StrokeThickness="2.4" Width="16" Height="16" Stretch="Uniform" />
+                                                </Border>
+                                                <Border Style="{StaticResource CheckCircle}" Background="{DynamicResource WarnSoftBrush}"
+                                                        Visibility="{Binding FirewallBlocked, Converter={StaticResource BoolToVis}}">
+                                                    <Path Data="{StaticResource IconAlert}" Stroke="{DynamicResource WarnBrush}" StrokeThickness="2.2" Width="16" Height="16" Stretch="Uniform" />
+                                                </Border>
+                                            </Grid>
+                                            <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                                                <TextBlock Style="{StaticResource Title}" Text="Дозвіл для телефона в брандмауері" />
+                                                <TextBlock Style="{StaticResource Body}" FontSize="12" Text="{Binding FirewallText}" />
+                                            </StackPanel>
+                                            <Button Grid.Column="2" Style="{StaticResource AccentButton}" VerticalAlignment="Center" Content="Дозволити"
+                                                    Command="{Binding FixFirewallCommand}"
+                                                    Visibility="{Binding FirewallBlocked, Converter={StaticResource BoolToVis}}" />
+                                        </Grid>
+                                        <!-- the phone app -->
+                                        <Grid MinHeight="60">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Style="{StaticResource CheckCircle}" Background="{DynamicResource AccentSoftBrush}">
+                                                <Path Data="{StaticResource IconPhone}" Stroke="{DynamicResource LinkBrush}" StrokeThickness="2" Width="16" Height="16" Stretch="Uniform" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Style="{StaticResource Title}" Text="MicBridge на телефоні" />
+                                                <TextBlock Style="{StaticResource Body}" FontSize="12"
+                                                           Text="Завантаж APK зі сторінки github.com/GoosEK5/MicroBridge (розділ Releases)." />
+                                            </StackPanel>
+                                        </Grid>
+                                        <TextBlock Style="{StaticResource Body}" FontSize="12" Margin="0,8,0,0" Foreground="{DynamicResource TextMutedBrush}"
+                                                   Text="Windows попросить підтвердження адміністратора — це нормально." />
+                                    </StackPanel>
+                                </ContentControl>
                             </UniformGrid>
-                        </Border>
-                        <Border Style="{StaticResource Divider}" />
-                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Autostart}">
-                            <TextBlock Style="{StaticResource Title}" Text="Запускати разом з Windows" />
-                        </CheckBox>
-                        <Border Style="{StaticResource Divider}" />
-                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartMinimized}">
-                            <TextBlock Style="{StaticResource Title}" Text="Запускати згорнутою в трей" />
-                        </CheckBox>
-                        <Border Style="{StaticResource Divider}" />
-                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding CloseToTray}">
-                            <StackPanel>
-                                <TextBlock Style="{StaticResource Title}" Text="Хрестик згортає в трей" />
-                                <TextBlock Style="{StaticResource Body}" Text="Повністю вийти можна через іконку біля годинника." />
-                            </StackPanel>
-                        </CheckBox>
-                        <Border Style="{StaticResource Divider}" />
-                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AutoUpdate}">
-                            <StackPanel>
-                                <TextBlock Style="{StaticResource Title}" Text="Оновлюватися автоматично" />
-                                <TextBlock Style="{StaticResource Body}" Text="Нова версія завантажується сама й ставиться за один клік або коли виходиш з програми." />
-                            </StackPanel>
-                        </CheckBox>
-                    </StackPanel>
-                </Border>
+                            <Button Style="{StaticResource LinkButton}" Content="Пропустити й показати головну ›" Command="{Binding SkipWelcomeCommand}" />
+                        </StackPanel>
 
-                <StackPanel Margin="0,20,0,0" HorizontalAlignment="Center">
-                    <TextBlock Style="{StaticResource Body}" HorizontalAlignment="Center" FontSize="12"
-                               Foreground="{DynamicResource TextMutedBrush}" Text="{Binding VersionText}" />
-                    <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Center" FontSize="12.5"
-                            Content="Перевірити оновлення" Command="{Binding CheckUpdatesCommand}" />
-                    <TextBlock Style="{StaticResource Body}" HorizontalAlignment="Center" FontSize="12"
+                        <!-- normal home -->
+                        <StackPanel Visibility="{Binding ShowDashboard, Converter={StaticResource BoolToVis}}">
+
+                            <!-- blocky launcher: a picture with the big button on it -->
+                            <Grid Height="260" Margin="0,0,0,18" ClipToBounds="True" Visibility="{DynamicResource BannerVisibility}">
+                                <Image Source="Assets/banner_blocks.png" Stretch="UniformToFill" VerticalAlignment="Bottom"
+                                       RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                                <Rectangle>
+                                    <Rectangle.Fill>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#00000000" Offset="0.4" />
+                                            <GradientStop Color="#C7000000" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Rectangle.Fill>
+                                </Rectangle>
+                                <Border BorderBrush="#1A1A1B" BorderThickness="1" />
+                                <Grid VerticalAlignment="Bottom" Margin="26,0,26,22">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Bottom">
+                                        <StackPanel.Effect>
+                                            <DropShadowEffect Color="Black" BlurRadius="8" ShadowDepth="2" Opacity="0.7" />
+                                        </StackPanel.Effect>
+                                        <TextBlock Text="{Binding PhonePanelSub}" Foreground="White" FontSize="12" FontWeight="Bold" />
+                                        <TextBlock Text="{Binding StatusTitle}" Foreground="White" FontSize="30" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Style="{StaticResource AccentButton}" MinWidth="260" MinHeight="64" FontSize="19"
+                                            VerticalAlignment="Bottom" Margin="16,0,0,0"
+                                            Content="{Binding MuteButtonText}" Command="{Binding ToggleMuteCommand}" />
+                                </Grid>
+                            </Grid>
+
+                            <StackPanel Visibility="{DynamicResource NotBannerVisibility}">
+                                <local:CapsText Style="{StaticResource H1}" Caption="Головна" Upper="{DynamicResource HeadUpper}" Margin="0,0,0,18" />
+                                <ContentControl Style="{StaticResource Card}" Margin="0,0,0,18">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Style="{StaticResource IconTile}" Width="48" Height="48">
+                                            <Path Style="{StaticResource TileIcon}" Width="24" Height="24" Data="{StaticResource IconPhone}" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="14,0" VerticalAlignment="Center">
+                                            <TextBlock Style="{StaticResource H2}" Text="{Binding StatusTitle}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Style="{StaticResource Body}" Margin="0,2,0,0" Text="{Binding StatusSubtitle}" />
+                                            <TextBlock Margin="0,2,0,0" FontSize="{DynamicResource BodySize}" Text="{Binding PhoneBattery}"
+                                                       Visibility="{Binding PhoneBattery, Converter={StaticResource NullToVis}}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding PhoneBatteryLow}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource WarnBrush}" />
+                                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <Border Grid.Column="2" VerticalAlignment="Center" CornerRadius="12" Padding="12,6">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="{DynamicResource SurfaceHighBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource LiveSoftBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource WarnSoftBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="{Binding StatusPill}" FontWeight="SemiBold" FontSize="13">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource LiveBrush}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource WarnBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
+                                    </Grid>
+                                </ContentControl>
+                            </StackPanel>
+
+                            <!-- one-time setup still missing -->
+                            <ContentControl Style="{StaticResource Card}" Margin="0,0,0,18"
+                                            Visibility="{Binding SetupNeeded, Converter={StaticResource BoolToVis}}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Title}" Foreground="{DynamicResource WarnBrush}" Text="Ще кілька кліків — і готово" />
+                                    <Grid Margin="0,10,0,0" Visibility="{Binding CableMissing, Converter={StaticResource BoolToVis}}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource Body}" VerticalAlignment="Center" Text="{Binding CableStatus}" />
+                                        <Button Grid.Column="1" Style="{StaticResource AccentButton}" Margin="12,0,0,0" Content="Встановити VB-Cable"
+                                                Command="{Binding InstallCableCommand}" />
+                                    </Grid>
+                                    <Grid Margin="0,10,0,0" Visibility="{Binding FirewallBlocked, Converter={StaticResource BoolToVis}}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource Body}" VerticalAlignment="Center" Text="{Binding FirewallText}" />
+                                        <Button Grid.Column="1" Style="{StaticResource AccentButton}" Margin="12,0,0,0" Content="Дозволити"
+                                                Command="{Binding FixFirewallCommand}" />
+                                    </Grid>
+                                </StackPanel>
+                            </ContentControl>
+
+                            <!-- voice level; the mark is the noise gate threshold -->
+                            <ContentControl Style="{StaticResource Card}" Margin="0,0,0,18">
+                                <StackPanel>
+                                    <local:CapsText Style="{StaticResource Section}" Caption="Рівень голосу" Upper="{DynamicResource SectionUpper}" />
+                                    <Grid x:Name="Meter" Height="14">
+                                        <Border Background="{DynamicResource LiveBrush}" CornerRadius="{DynamicResource ToggleRadius}" />
+                                        <Border Background="{DynamicResource MeterTrackBrush}" CornerRadius="{DynamicResource ToggleRadius}" RenderTransformOrigin="1,0.5">
+                                            <Border.RenderTransform>
+                                                <ScaleTransform ScaleX="{Binding LevelRemainder}" />
+                                            </Border.RenderTransform>
+                                        </Border>
+                                        <Border Width="2" HorizontalAlignment="Left" Background="{DynamicResource TextPrimaryBrush}" Opacity="0.8"
+                                                Visibility="{Binding GateEnabled, Converter={StaticResource BoolToVis}}">
+                                            <Border.Margin>
+                                                <MultiBinding Converter="{StaticResource FractionToMargin}">
+                                                    <Binding Path="GateMarker" />
+                                                    <Binding Path="ActualWidth" ElementName="Meter" />
+                                                </MultiBinding>
+                                            </Border.Margin>
+                                        </Border>
+                                    </Grid>
+                                    <Grid Margin="0,10,0,0">
+                                        <TextBlock Style="{StaticResource Body}" FontSize="12" Text="{Binding StatsText}" Margin="0,0,150,0" />
+                                        <TextBlock HorizontalAlignment="Right" FontSize="12"
+                                                   Visibility="{Binding GateEnabled, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="Поріг: тиша" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding GateOpen}" Value="True">
+                                                            <Setter Property="Text" Value="Поріг: голос проходить" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource LiveBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                    <Border Margin="0,12,0,0" CornerRadius="{DynamicResource SmallRadius}" Padding="12,8" Background="{DynamicResource WarnSoftBrush}"
+                                            Visibility="{Binding PhoneMuted, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Text="Звук вимкнено на телефоні" Foreground="{DynamicResource WarnBrush}" FontWeight="SemiBold" />
+                                    </Border>
+                                    <!-- plain-words hint when the voice is too quiet or chopped -->
+                                    <Border Margin="0,12,0,0" CornerRadius="{DynamicResource SmallRadius}" Padding="12,8" Background="{DynamicResource WarnSoftBrush}"
+                                            Visibility="{Binding AudioHint, Converter={StaticResource NullToVis}}">
+                                        <TextBlock Style="{StaticResource Body}" Foreground="{DynamicResource WarnBrush}" Text="{Binding AudioHint}" />
+                                    </Border>
+                                </StackPanel>
+                            </ContentControl>
+
+                            <!-- retro: big readouts -->
+                            <UniformGrid Columns="3" Margin="6,0,0,18" HorizontalAlignment="Left" Visibility="{DynamicResource HudVisibility}">
+                                <StackPanel Margin="0,0,40,0">
+                                    <TextBlock Text="ЗАРЯД" Foreground="#FFA000" FontSize="12" FontWeight="Bold" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource HudDigits}" Text="{Binding HudBattery}" />
+                                        <TextBlock Text="%" Foreground="#FFA000" FontSize="13" FontWeight="Bold" VerticalAlignment="Bottom" Margin="6,0,0,8" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <StackPanel Margin="0,0,40,0">
+                                    <TextBlock Text="БУФЕР" Foreground="#FFA000" FontSize="12" FontWeight="Bold" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource HudDigits}" Text="{Binding HudBuffer}" />
+                                        <TextBlock Text="МС" Foreground="#FFA000" FontSize="13" FontWeight="Bold" VerticalAlignment="Bottom" Margin="6,0,0,8" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="ВТРАТИ" Foreground="#FFA000" FontSize="12" FontWeight="Bold" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource HudDigits}" Text="{Binding HudLoss}" />
+                                        <TextBlock Text="%" Foreground="#FFA000" FontSize="13" FontWeight="Bold" VerticalAlignment="Bottom" Margin="6,0,0,8" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </UniformGrid>
+
+                            <!-- big mute button -->
+                            <ToggleButton Style="{StaticResource MuteToggle}" Margin="0,0,0,18" IsChecked="{Binding IsMuted}"
+                                          Visibility="{DynamicResource NotBannerVisibility}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource MicGeometry}" Width="18" Height="18" Stretch="Uniform" VerticalAlignment="Center"
+                                          Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" />
+                                    <TextBlock Margin="12,0" VerticalAlignment="Center" Text="{Binding MuteButtonText}" />
+                                    <TextBlock Text="{Binding HotkeyHint}" FontSize="12" FontWeight="Normal" Opacity="0.75" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ToggleButton>
+
+                            <!-- quick tiles -->
+                            <UniformGrid Columns="{DynamicResource Cols3}" Margin="0,0,-12,0">
+                                <ContentControl Style="{StaticResource Card}" Margin="0,0,12,12" Padding="16">
+                                    <StackPanel>
+                                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding NoiseSuppression}"
+                                                  IsEnabled="{Binding NoiseSuppressionAvailable}">
+                                            <Border Style="{StaticResource IconTile}" Width="34" Height="34" HorizontalAlignment="Left">
+                                                <Path Style="{StaticResource TileIcon}" Width="18" Height="18" Data="{StaticResource IconWave}" />
+                                            </Border>
+                                        </CheckBox>
+                                        <TextBlock Style="{StaticResource Title}" Margin="0,10,0,0" Text="Розумне шумозаглушення" />
+                                        <TextBlock Style="{StaticResource Body}" FontSize="12" Text="Прибирає клавіатуру й вентилятор" />
+                                    </StackPanel>
+                                </ContentControl>
+                                <ContentControl Style="{StaticResource Card}" Margin="0,0,12,12" Padding="16">
+                                    <StackPanel>
+                                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Monitor}">
+                                            <Border Style="{StaticResource IconTile}" Width="34" Height="34" HorizontalAlignment="Left">
+                                                <Path Style="{StaticResource TileIcon}" Width="18" Height="18" Data="{StaticResource IconHeadphones}" />
+                                            </Border>
+                                        </CheckBox>
+                                        <TextBlock Style="{StaticResource Title}" Margin="0,10,0,0" Text="Слухати себе" />
+                                        <TextBlock Style="{StaticResource Body}" FontSize="12" Text="У навушниках, щоб перевірити якість" />
+                                    </StackPanel>
+                                </ContentControl>
+                                <ContentControl Style="{StaticResource Card}" Margin="0,0,12,12" Padding="16">
+                                    <StackPanel>
+                                        <Border Style="{StaticResource IconTile}" Width="34" Height="34" HorizontalAlignment="Left">
+                                            <Path Style="{StaticResource TileIcon}" Width="18" Height="18" Data="{StaticResource IconSliders}" />
+                                        </Border>
+                                        <TextBlock Style="{StaticResource Title}" Margin="0,10,0,0" Text="Куди йде звук" />
+                                        <TextBlock Style="{StaticResource Body}" FontSize="12" Text="{Binding OutputDeviceName}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                        <Button Style="{StaticResource LinkButton}" Content="Змінити ›" Command="{Binding GoCommand}" CommandParameter="sound" />
+                                    </StackPanel>
+                                </ContentControl>
+                            </UniformGrid>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- ================================================= PHONES -->
+                    <StackPanel Visibility="{Binding Page, Converter={StaticResource PageVis}, ConverterParameter=phones}">
+                        <local:CapsText Style="{StaticResource H1}" Caption="Телефони" Upper="{DynamicResource HeadUpper}" Margin="0,0,0,18" />
+                        <UniformGrid Columns="{DynamicResource Cols2}" Margin="0,0,-18,0">
+                            <ContentControl Style="{StaticResource Card}" Margin="0,0,18,18" VerticalAlignment="Top">
+                                <StackPanel>
+                                    <local:CapsText Style="{StaticResource Section}" Caption="Сполучити новий телефон" Upper="{DynamicResource SectionUpper}" />
+                                    <Border CornerRadius="{DynamicResource SmallRadius}" Padding="12,8" Margin="0,0,0,12" Background="{DynamicResource AccentSoftBrush}"
+                                            Visibility="{Binding PairingBanner, Converter={StaticResource NullToVis}}">
+                                        <TextBlock Text="{Binding PairingBanner}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                                    </Border>
+                                    <Border Background="White" CornerRadius="10" Padding="10" HorizontalAlignment="Center">
+                                        <Image Source="{Binding QrImage}" Width="180" Height="180" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                                    </Border>
+                                    <TextBlock Margin="0,12,0,0" HorizontalAlignment="Center" FontFamily="Consolas" FontSize="17"
+                                               FontWeight="SemiBold" Text="{Binding PairingCodeDisplay}" />
+                                    <TextBlock Style="{StaticResource Body}" Margin="0,6,0,0" TextAlignment="Center"
+                                               Text="На телефоні: «Комп'ютери» → «Додати комп'ютер». Не працює камера — введи цей код." />
+                                </StackPanel>
+                            </ContentControl>
+                            <ContentControl Style="{StaticResource Card}" Margin="0,0,18,18" VerticalAlignment="Top">
+                                <StackPanel>
+                                    <local:CapsText Style="{StaticResource Section}" Caption="Під'єднаний телефон" Upper="{DynamicResource SectionUpper}" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Style="{StaticResource IconTile}">
+                                            <Path Style="{StaticResource TileIcon}" Data="{StaticResource IconPhone}" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock Style="{StaticResource Title}" Text="{Binding PhonePanelName}" />
+                                            <TextBlock Style="{StaticResource Body}" FontSize="12" Text="{Binding StatusSubtitle}" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding RequirePairing}">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Title}" Text="Пускати лише сполучені телефони" />
+                                            <TextBlock Style="{StaticResource Body}" FontSize="12"
+                                                       Text="Чужий телефон у тій самій мережі не під'єднається, а звук шифрується." />
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <Button Style="{StaticResource LinkButton}" Foreground="{DynamicResource DangerBrush}" Content="Скинути ключ сполучення"
+                                            Command="{Binding ResetPairingCommand}" />
+                                    <TextBlock Style="{StaticResource Body}" FontSize="12" Text="Новий ключ: усі телефони доведеться сполучити заново." />
+                                </StackPanel>
+                            </ContentControl>
+                        </UniformGrid>
+                    </StackPanel>
+
+                    <!-- ================================================= SOUND -->
+                    <StackPanel Visibility="{Binding Page, Converter={StaticResource PageVis}, ConverterParameter=sound}">
+                        <local:CapsText Style="{StaticResource H1}" Caption="Звук" Upper="{DynamicResource HeadUpper}" Margin="0,0,0,18" />
+                        <UniformGrid Columns="{DynamicResource Cols2}" Margin="0,0,-18,0">
+                            <StackPanel Margin="0,0,18,0">
+                                <ContentControl Style="{StaticResource Card}" Margin="0,0,0,18">
+                                    <StackPanel>
+                                        <local:CapsText Style="{StaticResource Section}" Caption="Куди подавати звук" Upper="{DynamicResource SectionUpper}" />
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <ComboBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" DisplayMemberPath="Name" />
+                                            <Button Grid.Column="1" Style="{StaticResource BaseButton}" Margin="8,0,0,0" Width="42" Height="42" Padding="0"
+                                                    ToolTip="Оновити список пристроїв" Command="{Binding RefreshDevicesCommand}">
+                                                <Path Data="{StaticResource IconRefresh}" Width="16" Height="16" Stretch="Uniform" StrokeThickness="2"
+                                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                            </Button>
+                                        </Grid>
+                                        <TextBlock Style="{StaticResource Body}" Margin="0,10,0,0" Text="{Binding OutputHint}" />
+                                        <Button Style="{StaticResource AccentButton}" Margin="0,10,0,0" HorizontalAlignment="Left"
+                                                Content="Зробити телефон мікрофоном Windows за замовчуванням"
+                                                Command="{Binding MakeDefaultMicCommand}"
+                                                Visibility="{Binding CanMakeDefaultMic, Converter={StaticResource BoolToVis}}" />
+                                        <TextBlock Style="{StaticResource Body}" Margin="0,8,0,0" Foreground="{DynamicResource LiveBrush}"
+                                                   Text="✓ Телефон — мікрофон Windows за замовчуванням: програми, де вибрано «За замовчуванням», почують його одразу."
+                                                   Visibility="{Binding CableIsDefaultMic, Converter={StaticResource BoolToVis}}" />
+                                        <TextBlock Style="{StaticResource Body}" Margin="0,6,0,0" Foreground="{DynamicResource DangerBrush}"
+                                                   Text="{Binding OutputError}" Visibility="{Binding OutputError, Converter={StaticResource NullToVis}}" />
+                                        <Button Style="{StaticResource LinkButton}" Margin="0,6,0,0" Content="Відкрити пристрої запису Windows ›"
+                                                Command="{Binding OpenSoundSettingsCommand}" />
+                                    </StackPanel>
+                                </ContentControl>
+                                <ContentControl Style="{StaticResource Card}" Margin="0,0,0,18">
+                                    <StackPanel>
+                                        <local:CapsText Style="{StaticResource Section}" Caption="Обробка голосу" Upper="{DynamicResource SectionUpper}" />
+                                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding NoiseSuppression}"
+                                                  IsEnabled="{Binding NoiseSuppressionAvailable}">
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource Title}" Text="Розумне шумозаглушення" />
+                                                <TextBlock Style="{StaticResource Body}" FontSize="12"
+                                                           Text="Нейромережа RNNoise прибирає клавіатуру, вентилятор і шум вулиці. Близько 10 мс затримки." />
+                                            </StackPanel>
+                                        </CheckBox>
+                                        <TextBlock Style="{StaticResource Body}" Margin="0,6,0,0" Foreground="{DynamicResource WarnBrush}"
+                                                   Text="{Binding NoiseSuppressionNote}"
+                                                   Visibility="{Binding NoiseSuppressionNote, Converter={StaticResource NullToVis}}" />
+                                        <Border Style="{StaticResource Divider}" />
+                                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding HighPass}">
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource Title}" Text="Прибрати гул" />
+                                                <TextBlock Style="{StaticResource Body}" FontSize="12"
+                                                           Text="Зрізає найнижчі частоти: стукіт по столу, гул вентилятора, вітер." />
+                                            </StackPanel>
+                                        </CheckBox>
+                                        <Border Style="{StaticResource Divider}" />
+                                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding GateEnabled}">
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource Title}" Text="Шумовий поріг" />
+                                                <TextBlock Style="{StaticResource Body}" FontSize="12"
+                                                           Text="Повна тиша, коли ти мовчиш. Риска на індикаторі на головній показує поріг." />
+                                            </StackPanel>
+                                        </CheckBox>
+                                        <StackPanel Margin="0,12,0,0" Visibility="{Binding GateEnabled, Converter={StaticResource BoolToVis}}">
+                                            <Grid>
+                                                <TextBlock Style="{StaticResource Body}" Text="Поріг" />
+                                                <TextBlock HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{DynamicResource LinkBrush}"
+                                                           Text="{Binding GateThresholdText}" />
+                                            </Grid>
+                                            <Slider Margin="0,4,0,0" Minimum="-70" Maximum="-30" SmallChange="1" LargeChange="5"
+                                                    Value="{Binding GateThresholdDb}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </ContentControl>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,18,0">
+                                <ContentControl Style="{StaticResource Card}" Margin="0,0,0,18">
+                                    <StackPanel>
+                                        <local:CapsText Style="{StaticResource Section}" Caption="Гучність і затримка" Upper="{DynamicResource SectionUpper}" />
+                                        <Grid>
+                                            <TextBlock Style="{StaticResource Title}" Text="Підсилення" />
+                                            <TextBlock HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{DynamicResource LinkBrush}" Text="{Binding GainText}" />
+                                        </Grid>
+                                        <Slider Margin="0,6,0,0" Minimum="-12" Maximum="24" SmallChange="1" LargeChange="3" Value="{Binding GainDb}" />
+                                        <TextBlock Style="{StaticResource Body}" FontSize="12" Text="Якщо тебе ледве чути — додай кілька дБ." />
+                                        <Border Style="{StaticResource Divider}" />
+                                        <Grid>
+                                            <TextBlock Style="{StaticResource Title}" Text="Буфер (затримка)" />
+                                            <TextBlock HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{DynamicResource LinkBrush}" Text="{Binding BufferText}" />
+                                        </Grid>
+                                        <Slider Margin="0,6,0,0" Minimum="20" Maximum="200" SmallChange="5" LargeChange="20" Value="{Binding BufferMs}" />
+                                        <TextBlock Style="{StaticResource Body}" FontSize="12"
+                                                   Text="Найменша затримка. Якщо Wi‑Fi підводить, буфер сам тимчасово збільшиться, щоб голос не переривався." />
+                                    </StackPanel>
+                                </ContentControl>
+                                <ContentControl Style="{StaticResource Card}" Margin="0,0,0,18">
+                                    <StackPanel>
+                                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Monitor}">
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource Title}" Text="Слухати себе" />
+                                                <TextBlock Style="{StaticResource Body}" FontSize="12" Text="Дублює звук у навушники чи колонки, щоб перевірити якість." />
+                                            </StackPanel>
+                                        </CheckBox>
+                                        <TextBlock Style="{StaticResource Body}" Margin="0,6,0,0" Foreground="{DynamicResource WarnBrush}"
+                                                   Text="{Binding MonitorNote}" Visibility="{Binding MonitorNote, Converter={StaticResource NullToVis}}" />
+                                        <Border Style="{StaticResource Divider}" />
+                                        <Button Style="{StaticResource BaseButton}" HorizontalAlignment="Stretch" Command="{Binding ResetAudioCommand}"
+                                                ToolTip="Підсилення, поріг, буфер і шумозаглушення — як після встановлення">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Path Data="{StaticResource IconReset}" Width="16" Height="16" Stretch="Uniform" StrokeThickness="2"
+                                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                                <TextBlock Margin="8,0,0,0" Text="Скинути налаштування звуку" />
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                </ContentControl>
+                            </StackPanel>
+                        </UniformGrid>
+                    </StackPanel>
+
+                    <!-- ================================================= CONNECTION -->
+                    <StackPanel Visibility="{Binding Page, Converter={StaticResource PageVis}, ConverterParameter=conn}">
+                        <local:CapsText Style="{StaticResource H1}" Caption="Під'єднання" Upper="{DynamicResource HeadUpper}" Margin="0,0,0,18" />
+                        <UniformGrid Columns="{DynamicResource Cols2}" Margin="0,0,-18,0">
+                            <ContentControl Style="{StaticResource Card}" Margin="0,0,18,18" VerticalAlignment="Top">
+                                <StackPanel>
+                                    <local:CapsText Style="{StaticResource Section}" Caption="Wi‑Fi" Upper="{DynamicResource SectionUpper}" />
+                                    <StackPanel Orientation="Horizontal" Visibility="{Binding FirewallBlocked, Converter={StaticResource InvBoolToVis}}">
+                                        <Path Data="{StaticResource IconCheck}" Stroke="{DynamicResource LiveBrush}" StrokeThickness="2.4" Width="18" Height="18" Stretch="Uniform" />
+                                        <TextBlock Margin="10,0,0,0" FontWeight="SemiBold" Foreground="{DynamicResource LiveBrush}" Text="Телефон знаходить цей ПК сам" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Visibility="{Binding FirewallBlocked, Converter={StaticResource BoolToVis}}">
+                                        <Path Data="{StaticResource IconAlert}" Stroke="{DynamicResource WarnBrush}" StrokeThickness="2.2" Width="18" Height="18" Stretch="Uniform" />
+                                        <TextBlock Margin="10,0,0,0" FontWeight="SemiBold" Foreground="{DynamicResource WarnBrush}" Text="Брандмауер може не пускати телефон" />
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource Body}" Margin="0,10,0,0">
+                                        <Run Text="Телефон і ПК мають бути в одній мережі (не гостьовій). Адреса цього ПК: " />
+                                        <Run Text="{Binding LocalAddresses, Mode=OneWay}" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                    </TextBlock>
+                                    <TextBlock Style="{StaticResource Body}" FontSize="12" Margin="0,4,0,0" Text="{Binding FirewallText}" />
+                                    <Button Style="{StaticResource BaseButton}" Margin="0,12,0,0" HorizontalAlignment="Left"
+                                            Content="Дозволити в брандмауері" Command="{Binding FixFirewallCommand}" />
+                                </StackPanel>
+                            </ContentControl>
+                            <ContentControl Style="{StaticResource Card}" Margin="0,0,18,18" VerticalAlignment="Top">
+                                <StackPanel>
+                                    <local:CapsText Style="{StaticResource Section}" Caption="USB-кабель" Upper="{DynamicResource SectionUpper}" />
+                                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AutoUsb}">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Title}" Text="Під'єднувати по кабелю самостійно" />
+                                            <TextBlock Style="{StaticResource Body}" FontSize="12"
+                                                       Text="Найменша затримка. Потрібні кабель і «Налагодження по USB» на телефоні." />
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <TextBlock Style="{StaticResource Body}" Margin="0,12,0,0" Text="{Binding AdbStatus}" />
+                                    <WrapPanel Margin="0,12,0,0">
+                                        <Button Style="{StaticResource AccentButton}" Margin="0,0,8,8" Content="Завантажити ADB"
+                                                Command="{Binding DownloadAdbCommand}"
+                                                Visibility="{Binding AdbFound, Converter={StaticResource InvBoolToVis}}" />
+                                        <Button Style="{StaticResource BaseButton}" Margin="0,0,8,8" Content="Під'єднати зараз"
+                                                Command="{Binding ConnectUsbCommand}" />
+                                        <Button Style="{StaticResource BaseButton}" Margin="0,0,8,8" Content="Вказати adb.exe…"
+                                                Command="{Binding BrowseAdbCommand}" />
+                                    </WrapPanel>
+                                    <Button Style="{StaticResource LinkButton}" Content="Покроково — у «Допомозі» ›" Command="{Binding GoCommand}" CommandParameter="help" />
+                                </StackPanel>
+                            </ContentControl>
+                        </UniformGrid>
+                    </StackPanel>
+
+                    <!-- ================================================= LOOK -->
+                    <StackPanel Visibility="{Binding Page, Converter={StaticResource PageVis}, ConverterParameter=look}">
+                        <local:CapsText Style="{StaticResource H1}" Caption="Вигляд" Upper="{DynamicResource HeadUpper}" Margin="0,0,0,18" />
+                        <local:CapsText Style="{StaticResource Section}" Caption="Тема" Upper="{DynamicResource SectionUpper}" />
+                        <ItemsControl ItemsSource="{Binding ThemeOptions}" Margin="0,0,-12,0" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="{DynamicResource ThemeCols}" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Margin="0,0,12,12" Cursor="Hand" Focusable="False" ToolTip="{Binding Name}"
+                                            Command="{Binding DataContext.PickThemeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding Id}">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="Ring" Background="{DynamicResource SurfaceBrush}" CornerRadius="{DynamicResource CardRadius}"
+                                                        BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="2" Padding="8">
+                                                    <ContentPresenter />
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource LinkBrush}" />
+                                                    </DataTrigger>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Ring" Property="Opacity" Value="0.88" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                        <StackPanel>
+                                            <Grid Height="64" Background="{Binding Info.PreviewBrush}">
+                                                <Border Width="44" Height="6" Background="{Binding Info.TextBrush}" Opacity="0.85"
+                                                        HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,10,0,0" />
+                                                <Grid VerticalAlignment="Bottom" Margin="10,0,10,10">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Width="22" Height="22" CornerRadius="{Binding Info.DotRadius}" Background="{Binding Info.AccentBrush}" />
+                                                    <Border Grid.Column="1" Height="6" Margin="6,0,0,0" Background="{Binding Info.LiveBrush}" />
+                                                </Grid>
+                                            </Grid>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="2,8,0,0" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                            <TextBlock Text="{Binding Tag}" FontSize="11" Margin="2,0,0,0" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{StaticResource Body}" FontSize="12" Margin="0,0,0,8" Text="{Binding MenuSoundText}"
+                                   Visibility="{Binding IsRetroTheme, Converter={StaticResource BoolToVis}}" />
+
+                        <UniformGrid Columns="{DynamicResource Cols2}" Margin="0,12,-18,0">
+                            <StackPanel Margin="0,0,18,18">
+                                <local:CapsText Style="{StaticResource Section}" Caption="Коли телефон під'єднано" Upper="{DynamicResource SectionUpper}" />
+                                <ComboBox SelectedIndex="{Binding ThemeSyncIndex}">
+                                    <ComboBoxItem Content="Питати, чи змінити тему й на телефоні" />
+                                    <ComboBoxItem Content="Змінювати тему на обох" />
+                                    <ComboBoxItem Content="Змінювати лише на цьому ПК" />
+                                </ComboBox>
+                                <TextBlock Style="{StaticResource Body}" FontSize="12" Margin="0,6,0,0"
+                                           Text="Так само буде з мовою, коли з'являться інші мови." />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,18,18">
+                                <local:CapsText Style="{StaticResource Section}" Caption="Мова" Upper="{DynamicResource SectionUpper}" />
+                                <ComboBox SelectedIndex="0">
+                                    <ComboBoxItem Content="Українська" />
+                                    <ComboBoxItem Content="English (згодом)" IsEnabled="False" />
+                                    <ComboBoxItem Content="Español (згодом)" IsEnabled="False" />
+                                    <ComboBoxItem Content="中文 (згодом)" IsEnabled="False" />
+                                </ComboBox>
+                            </StackPanel>
+                        </UniformGrid>
+                    </StackPanel>
+
+                    <!-- ================================================= APP -->
+                    <StackPanel Visibility="{Binding Page, Converter={StaticResource PageVis}, ConverterParameter=app}">
+                        <local:CapsText Style="{StaticResource H1}" Caption="Програма" Upper="{DynamicResource HeadUpper}" Margin="0,0,0,18" />
+                        <UniformGrid Columns="{DynamicResource Cols2}" Margin="0,0,-18,0">
+                            <ContentControl Style="{StaticResource Card}" Margin="0,0,18,18" VerticalAlignment="Top">
+                                <StackPanel>
+                                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Autostart}">
+                                        <TextBlock Style="{StaticResource Title}" Text="Запускати разом з Windows" />
+                                    </CheckBox>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartMinimized}">
+                                        <TextBlock Style="{StaticResource Title}" Text="Запускати згорнутою в трей" />
+                                    </CheckBox>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding CloseToTray}">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Title}" Text="Хрестик згортає в трей" />
+                                            <TextBlock Style="{StaticResource Body}" FontSize="12" Text="Повністю вийти можна через іконку біля годинника." />
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <Border Style="{StaticResource Divider}" />
+                                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AutoUpdate}">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Title}" Text="Оновлюватися автоматично" />
+                                            <TextBlock Style="{StaticResource Body}" FontSize="12"
+                                                       Text="Нова версія завантажується сама й ставиться за один клік або коли виходиш з програми." />
+                                        </StackPanel>
+                                    </CheckBox>
+                                </StackPanel>
+                            </ContentControl>
+                            <ContentControl Style="{StaticResource Card}" Margin="0,0,18,18" VerticalAlignment="Top">
+                                <StackPanel>
+                                    <local:CapsText Style="{StaticResource Section}" Caption="Про програму" Upper="{DynamicResource SectionUpper}" />
+                                    <TextBlock Style="{StaticResource H2}" Text="{Binding VersionText}" />
+                                    <Button Style="{StaticResource BaseButton}" Margin="0,14,0,0" HorizontalAlignment="Left"
+                                            Content="Перевірити оновлення" Command="{Binding CheckUpdatesCommand}" />
+                                    <TextBlock Style="{StaticResource Body}" FontSize="12" Margin="0,14,0,0" Foreground="{DynamicResource TextMutedBrush}"
+                                               Text="Створено з допомогою Claude (Anthropic). Ідея й вимоги — GoosEK5." />
+                                    <TextBlock Style="{StaticResource Body}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"
+                                               Text="Теми «Бурштин», «Олива», «Сапфір» і «Піксель» лише натхненні старими іграми й лаунчерами; усі малюнки й звуки в MicBridge — власні." />
+                                </StackPanel>
+                            </ContentControl>
+                        </UniformGrid>
+                    </StackPanel>
+
+                    <!-- ================================================= HELP -->
+                    <StackPanel Visibility="{Binding Page, Converter={StaticResource PageVis}, ConverterParameter=help}">
+                        <local:CapsText Style="{StaticResource H1}" Caption="Допомога" Upper="{DynamicResource HeadUpper}" />
+                        <TextBlock Style="{StaticResource Body}" FontSize="14" Margin="0,6,0,18" Text="Короткі відповіді. Натисни питання, щоб розгорнути." />
+                        <ItemsControl ItemsSource="{Binding Faq}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Expander Style="{StaticResource FaqExpander}" Header="{Binding Question}" Margin="0,0,0,10">
+                                        <TextBlock Style="{StaticResource Body}" FontSize="14" LineHeight="22" Text="{Binding StepsText}" />
+                                    </Expander>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <TextBlock Style="{StaticResource Body}" FontSize="11.5" Margin="0,24,0,0" HorizontalAlignment="Center"
                                Foreground="{DynamicResource TextMutedBrush}" Text="Створено з допомогою Claude (Anthropic)" />
                 </StackPanel>
-            </StackPanel>
+            </ScrollViewer>
+
+            <!-- Christmas snow over everything -->
+            <local:SnowCanvas Grid.ColumnSpan="2" Visibility="{DynamicResource SnowVisibility}" />
+        </Grid>
+
+        <!-- ======================================================= classic: status bar -->
+        <Border Grid.Row="5" Background="{DynamicResource SideBrush}" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="0,1,0,0"
+                Padding="10,4,6,4" Visibility="{DynamicResource ClassicVisibility}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Ellipse Style="{StaticResource StatusDot}" Width="8" Height="8" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Margin="10,0" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                    <Run Text="{Binding PhonePanelName, Mode=OneWay}" />
+                    <Run Text=" · " />
+                    <Run Text="{Binding PhonePanelSub, Mode=OneWay}" />
+                </TextBlock>
+                <Button Grid.Column="2" Style="{StaticResource BaseButton}" MinHeight="24" Padding="12,2" FontSize="12"
+                        Content="{Binding MuteButtonText}" Command="{Binding ToggleMuteCommand}" />
             </Grid>
-        </ScrollViewer>
+        </Border>
+
+        <!-- ======================================================= "both devices?" question -->
+        <Grid Grid.Row="1" Grid.RowSpan="5" Background="{DynamicResource OverlayBrush}"
+              Visibility="{Binding SyncDialogVisible, Converter={StaticResource BoolToVis}}">
+            <Border Width="440" MaxWidth="9999" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20" Padding="24"
+                    Background="{DynamicResource DialogBrush}" CornerRadius="{DynamicResource CardRadius}"
+                    BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H2}" FontSize="20" Text="Змінити тему й на телефоні?" />
+                    <TextBlock Style="{StaticResource Body}" FontSize="14" Margin="0,10,0,0" Text="{Binding SyncDialogText}" />
+                    <Grid Margin="0,18,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button Style="{StaticResource AccentButton}" MinHeight="46" Content="На обох" Command="{Binding SyncBothCommand}" />
+                        <Button Grid.Column="2" Style="{StaticResource BaseButton}" MinHeight="46" Content="Лише на ПК" Command="{Binding SyncLocalCommand}" />
+                    </Grid>
+                    <CheckBox Style="{StaticResource PlainCheck}" Margin="0,14,0,0" IsChecked="{Binding SyncRemember}"
+                              Content="Запам'ятати вибір (так само буде з мовою)" />
+                    <Button Style="{StaticResource LinkButton}" Margin="0,10,0,0" Foreground="{DynamicResource TextSecondaryBrush}"
+                            Content="Скасувати" Command="{Binding SyncCancelCommand}" />
+                </StackPanel>
+            </Border>
+        </Grid>
     </Grid>
     </Border>
 </Window>

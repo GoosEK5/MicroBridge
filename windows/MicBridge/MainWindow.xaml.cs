@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using MicBridge.Services;
 using MicBridge.ViewModels;
 
@@ -9,8 +10,8 @@ namespace MicBridge;
 
 public partial class MainWindow : Window
 {
-    /// <summary>From this width the settings move into a second column.</summary>
-    private const double TwoColumnWidth = 980;
+    /// <summary>Below this window width the side menu shows only icons.</summary>
+    private const double CompactNavWidth = 860;
 
     private readonly MainViewModel _vm;
     private readonly TrayIcon _tray = new();
@@ -18,7 +19,7 @@ public partial class MainWindow : Window
     private bool _exiting;
     private bool _restartAfterExit;
     private bool _cleaned;
-    private bool? _twoColumns;
+    private string? _layoutKey;
 
     public MainWindow(MainViewModel vm)
     {
@@ -43,8 +44,17 @@ public partial class MainWindow : Window
         if (!_hotkey.Register(this)) _vm.HotkeyHint = "Ctrl+Alt+M зайнята";
 
         ApplySavedBounds();
-        UpdateLayoutMode();
         SizeChanged += (_, _) => UpdateLayoutMode();
+        Loaded += (_, _) => UpdateLayoutMode();
+        _vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainViewModel.Page)) PageScroll.ScrollToTop();
+            if (e.PropertyName == nameof(MainViewModel.ThemeName))
+            {
+                _layoutKey = null; // the retro theme has a wider menu
+                UpdateLayoutMode();
+            }
+        };
 
         // A maximized WindowChrome window hangs slightly off-screen; pad it back in.
         StateChanged += (_, _) =>
@@ -80,6 +90,18 @@ public partial class MainWindow : Window
         double vTop = SystemParameters.VirtualScreenTop;
         double vRight = vLeft + SystemParameters.VirtualScreenWidth;
         double vBottom = vTop + SystemParameters.VirtualScreenHeight;
+
+        // 2.0 has a side menu: a window kept from 1.x (480 px wide) gets wider once.
+        if (s.LayoutVersion < 2)
+        {
+            if (s.WindowWidth is double oldWidth && oldWidth < 900)
+            {
+                s.WindowWidth = Math.Min(1100, work.Width - 24);
+                if (s.WindowLeft is double oldLeft) s.WindowLeft = Math.Max(work.Left + 12, Math.Min(oldLeft, work.Right - s.WindowWidth.Value - 12));
+            }
+            if (s.WindowHeight is double oldHeight && oldHeight > 760) s.WindowHeight = 760;
+            s.LayoutVersion = 2;
+        }
 
         bool restored = false;
         if (s.WindowLeft is double left && s.WindowTop is double top &&
@@ -118,19 +140,48 @@ public partial class MainWindow : Window
         s.WindowMaximized = WindowState == WindowState.Maximized;
     }
 
-    /// <summary>One column in a normal window; two side by side when it is wide or maximized.</summary>
+    /// <summary>
+    /// Fits the layout to the window: the side menu shrinks to icons on a narrow window, and cards
+    /// stand side by side only when there is room. The values are window resources the XAML reads.
+    /// </summary>
     private void UpdateLayoutMode()
     {
-        bool two = ActualWidth >= TwoColumnWidth;
-        if (_twoColumns == two) return;
-        _twoColumns = two;
+        double width = ActualWidth > 0 ? ActualWidth : Width;
+        bool compact = width < CompactNavWidth;
+        // read the theme's own values (the window may hold the compact ones right now)
+        ResourceDictionary app = Application.Current.Resources;
+        bool sideMenu = app["SideNavVisibility"] is not Visibility v || v == Visibility.Visible;
+        double menuWidth = !sideMenu ? 0 : compact ? 68 : app["SideWidth"] is double w ? w : 232;
+        double content = Math.Min(1120, width - menuWidth - 66);
+        int cols2 = content >= 700 ? 2 : 1;
+        int cols3 = content >= 640 ? 3 : 1;
+        int themeCols = content >= 900 ? 6 : content >= 600 ? 4 : content >= 420 ? 3 : 2;
 
-        ContentGrid.ColumnDefinitions[1].Width = two ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
-        Grid.SetColumn(RightPanel, two ? 1 : 0);
-        Grid.SetRow(RightPanel, two ? 0 : 1);
-        RightPanel.Margin = two ? new Thickness(24, 0, 0, 0) : new Thickness(0);
-        ProcessingTitle.Margin = two ? new Thickness(4, 0, 0, 8) : new Thickness(4, 22, 0, 8);
-        ContentGrid.MaxWidth = two ? 1180 : 620;
+        string key = $"{compact}/{cols2}/{cols3}/{themeCols}";
+        if (key == _layoutKey) return;
+        _layoutKey = key;
+
+        if (compact)
+        {
+            Resources["SideWidth"] = 68.0;
+            Resources["NavLabelVisibility"] = Visibility.Collapsed;
+            Resources["NavHintVisibility"] = Visibility.Collapsed;
+        }
+        else
+        {
+            // let the theme decide again
+            Resources.Remove("SideWidth");
+            Resources.Remove("NavHintVisibility");
+            Resources["NavLabelVisibility"] = Visibility.Visible;
+        }
+        Resources["Cols2"] = cols2;
+        Resources["Cols3"] = cols3;
+        Resources["ThemeCols"] = themeCols;
+    }
+
+    private void NavItem_MouseEnter(object sender, MouseEventArgs e)
+    {
+        if (_vm.IsRetroTheme) MenuSound.Move();
     }
 
     // ------------------------------------------------------------------ closing
@@ -180,6 +231,9 @@ public partial class MainWindow : Window
     }
 
     private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    private void Maximize_Click(object sender, RoutedEventArgs e) =>
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
 }

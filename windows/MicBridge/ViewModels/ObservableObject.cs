@@ -42,3 +42,20 @@ public sealed class RelayCommand : ICommand
     public bool CanExecute(object? parameter) => _canExecute?.Invoke() ?? true;
     public void Execute(object? parameter) => _execute();
 }
+
+/// <summary>A command that gets the CommandParameter (a page id, a theme id…).</summary>
+public sealed class ParamCommand : ICommand
+{
+    private readonly Action<string> _execute;
+
+    public ParamCommand(Action<string> execute) => _execute = execute;
+
+    public event EventHandler? CanExecuteChanged
+    {
+        add { }
+        remove { }
+    }
+
+    public bool CanExecute(object? parameter) => true;
+    public void Execute(object? parameter) => _execute(parameter?.ToString() ?? "");
+}
