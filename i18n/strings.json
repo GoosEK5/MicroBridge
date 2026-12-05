@@ -2368,5 +2368,15 @@
     "en": "the server replied {0}",
     "es": "el servidor respondió {0}",
     "zh": "服务器返回了 {0}"
+  },
+  "© 2026 GoosEK5 · вільна програма за GNU GPL 3.0, без жодних гарантій": {
+    "en": "© 2026 GoosEK5 · free software under GNU GPL 3.0, no warranty",
+    "es": "© 2026 GoosEK5 · software libre bajo GNU GPL 3.0, sin garantía",
+    "zh": "© 2026 GoosEK5 · 自由软件，采用 GNU GPL 3.0，不提供任何担保"
+  },
+  "Текст ліцензії": {
+    "en": "Read the licence",
+    "es": "Ver la licencia",
+    "zh": "查看许可证"
   }
 }

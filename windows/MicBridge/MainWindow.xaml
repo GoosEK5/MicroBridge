@@ -1149,6 +1149,10 @@
                                     <TextBlock Style="{StaticResource Body}" FontSize="12" Margin="0,14,0,0" Foreground="{DynamicResource TextMutedBrush}">
                                         <Run Text="Створено з допомогою Claude (Anthropic)." /><Run Text=" " /><Run Text="{local:Loc 'Ідея й вимоги — GoosEK5.'}" />
                                     </TextBlock>
+                                    <!-- GPL-3.0: copyright, free software, no warranty, and where to read the licence -->
+                                    <TextBlock Style="{StaticResource Body}" FontSize="12" Margin="0,4,0,0" Foreground="{DynamicResource TextMutedBrush}">
+                                        <Run Text="{local:Loc '© 2026 GoosEK5 · вільна програма за GNU GPL 3.0\, без жодних гарантій'}" /><Run Text=" · " /><Hyperlink Command="{Binding OpenLicenceCommand}" Foreground="{DynamicResource AccentBrush}"><Run Text="{local:Loc 'Текст ліцензії'}" /></Hyperlink>
+                                    </TextBlock>
                                     <TextBlock Style="{StaticResource Body}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"
                                                Text="{local:Loc 'Теми «Бурштин»\, «Олива»\, «Сапфір» і «Кубічна» лише натхненні старими іграми й лаунчерами; усі малюнки в MicBridge — власні.'}" />
                                 </StackPanel>

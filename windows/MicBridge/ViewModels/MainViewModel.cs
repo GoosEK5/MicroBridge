@@ -154,6 +154,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         DownloadAdbCommand = new RelayCommand(async () => await DownloadAdb(), () => !_adbBusy);
         ResetAudioCommand = new RelayCommand(ResetAudio);
         CheckUpdatesCommand = new RelayCommand(async () => await CheckUpdates(manual: true));
+        OpenLicenceCommand = new RelayCommand(() => SystemIntegration.OpenUrl("https://github.com/GoosEK5/MicroBridge/blob/main/LICENSE"));
         UpdateActionCommand = new RelayCommand(async () => await UpdateAction());
         UpdateLaterCommand = new RelayCommand(UpdateLater);
         _autoUpdate = settings.AutoUpdate;
@@ -1879,6 +1880,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public event Action? RestartRequested;
 
     public ICommand CheckUpdatesCommand { get; }
+    public ICommand OpenLicenceCommand { get; }
     public ICommand UpdateActionCommand { get; }
     public ICommand UpdateLaterCommand { get; }
 

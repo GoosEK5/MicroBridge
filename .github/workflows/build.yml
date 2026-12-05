@@ -9,6 +9,11 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write # only for the review pictures below (work branches, never main)
+    env:
+      # The private release key (README, «Підпис»); main refuses to build a release without it.
+      HAS_RELEASE_KEY: ${{ secrets.MICBRIDGE_KEYSTORE != '' }}
+    outputs:
+      signed: ${{ env.HAS_RELEASE_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -22,13 +27,27 @@ jobs:
 
       - name: Build APK
         working-directory: android
+        env:
+          MICBRIDGE_UNSIGNED: ${{ (env.HAS_RELEASE_KEY == 'true' || github.ref == 'refs/heads/main') && '1' || '' }}
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon --stacktrace
+      - name: Sign with the private key (rotated from the old shared key)
+        if: env.HAS_RELEASE_KEY == 'true' || github.ref == 'refs/heads/main'
+        env:
+          MICBRIDGE_KEYSTORE: ${{ secrets.MICBRIDGE_KEYSTORE }}
+          MICBRIDGE_KEYSTORE_PASSWORD: ${{ secrets.MICBRIDGE_KEYSTORE_PASSWORD }}
+        run: bash tools/sign_release.sh android/app/build/outputs/apk/release
       - uses: actions/upload-artifact@v4
         with:
           name: MicBridge-android
           path: android/app/build/outputs/apk/release/*.apk
+      - uses: actions/upload-artifact@v4
+        if: env.HAS_RELEASE_KEY == 'true'
+        with:
+          name: MicBridge-android-unsigned
+          path: android/app/build/outputs/apk/unsigned/MicBridge-unsigned.apk
+          retention-days: 3
       # On work branches: draw every screen in every theme and publish the pictures for review.
       - name: Unit and screenshot tests
         if: github.ref != 'refs/heads/main'
@@ -45,6 +64,44 @@ jobs:
           git add -A
           git commit -q -m "screenshots for ${{ github.sha }}"
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/selftest-pictures-android
+
+  # On an Android emulator: the previous release installs, the new build installs over it,
+  # and an APK signed only with the old public key is refused. Every release waits for it.
+  upgrade:
+    runs-on: ubuntu-latest
+    needs: android
+    if: needs.android.outputs.signed == 'true' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/signing')
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/download-artifact@v4
+        with:
+          name: MicBridge-android
+          path: new
+      - uses: actions/download-artifact@v4
+        with:
+          name: MicBridge-android-unsigned
+          path: unsigned
+      - name: Download the previous release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download --repo "${{ github.repository }}" --pattern MicBridge.apk --dir old
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash tools/upgrade_test.sh old/MicBridge.apk new/MicBridge.apk unsigned/MicBridge-unsigned.apk
 
   # RNNoise 0.2 (Xiph.Org, BSD licence) for the PC's smart noise suppression,
   # built from the official release sources for 64-bit Windows.
@@ -126,6 +183,7 @@ jobs:
       - name: Add licence notices
         shell: pwsh
         run: |
+          Copy-Item LICENSE out/LICENSE.txt
           Copy-Item THIRD-PARTY-NOTICES.md out/
           Copy-Item windows/MicBridge/native/RNNOISE-LICENSE.txt out/
       - uses: actions/upload-artifact@v4
@@ -133,6 +191,7 @@ jobs:
           name: MicBridge-windows
           path: |
             out/MicBridge.exe
+            out/LICENSE.txt
             out/THIRD-PARTY-NOTICES.md
             out/RNNOISE-LICENSE.txt
 
@@ -140,7 +199,7 @@ jobs:
   # both apps look there for updates (the repository must be public for that).
   release:
     runs-on: ubuntu-latest
-    needs: [android, windows]
+    needs: [android, windows, upgrade]
     if: github.ref == 'refs/heads/main'
     permissions:
       contents: write
@@ -167,7 +226,7 @@ jobs:
           awk -v v="## $VERSION" '$0 == v || index($0, v " ") == 1 { on = 1; next } on && /^## / { exit } on { print }' CHANGELOG.md > notes.md
           cp dist/android/*.apk dist/MicBridge.apk
           gh release create "v$VERSION" \
-            dist/MicBridge.apk dist/windows/MicBridge.exe \
+            dist/MicBridge.apk dist/windows/MicBridge.exe dist/windows/LICENSE.txt \
             dist/windows/THIRD-PARTY-NOTICES.md dist/windows/RNNOISE-LICENSE.txt \
             --title "MicBridge «$CODENAME» $VERSION" \
             --notes-file notes.md

@@ -33,8 +33,9 @@ android {
         buildConfigField("String", "CODENAME", "\"$codenameLiteral\"")
     }
 
-    // One shared key for local and CI builds, so a new APK installs over the old one.
-    // Replace it with your own key before publishing anywhere.
+    // The shared key (public, in the repository) signs local and work-branch builds.
+    // Releases are built unsigned (MICBRIDGE_UNSIGNED=1) and signed by tools/sign_release.sh
+    // with the private key, rotated from this one — see README, «Підпис».
     signingConfigs {
         create("shared") {
             storeFile = file("micbridge-dev.jks")
@@ -52,7 +53,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("shared")
+            signingConfig = if (System.getenv("MICBRIDGE_UNSIGNED") == "1") null else signingConfigs.getByName("shared")
         }
     }
 

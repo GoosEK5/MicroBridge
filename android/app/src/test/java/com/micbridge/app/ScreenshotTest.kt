@@ -14,6 +14,10 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasScrollAction
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -49,6 +53,7 @@ class ScreenshotTest {
         val live: Boolean,
         val ask: Boolean = false,
         val call: Boolean = false,
+        val end: Boolean = false, // scrolled to the bottom (version, attribution, licence)
     )
 
     private val shots = listOf(
@@ -56,6 +61,7 @@ class ScreenshotTest {
         Shot("1-mic", Tab.MIC, Sub.NONE, paired = true, live = true),
         Shot("2-computers", Tab.COMPUTERS, Sub.NONE, paired = true, live = true),
         Shot("3-settings", Tab.SETTINGS, Sub.NONE, paired = true, live = false),
+        Shot("3b-settings-end", Tab.SETTINGS, Sub.NONE, paired = true, live = false, end = true),
         Shot("4-themes", Tab.SETTINGS, Sub.THEMES, paired = true, live = false),
         Shot("5-help", Tab.SETTINGS, Sub.HELP, paired = true, live = false),
         Shot("6-ask", Tab.MIC, Sub.NONE, paired = true, live = true, ask = true),
@@ -208,6 +214,11 @@ class ScreenshotTest {
                     shot = s
                     version++
                     compose.mainClock.advanceTimeBy(1200)
+                    if (s.end) {
+                        val footer = hasText("GoosEK5", substring = true)
+                        compose.onNode(hasScrollAction() and hasAnyDescendant(footer)).performScrollToNode(footer)
+                        compose.mainClock.advanceTimeBy(600)
+                    }
                     compose.onRoot().captureRoboImage("build/shots/$prefix$tag-${t.id}-${s.name}.png")
                     if (language != "uk") collectLeftovers("$language ${s.name}")
                 }

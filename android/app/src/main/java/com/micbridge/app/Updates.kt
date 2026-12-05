@@ -25,7 +25,7 @@ sealed interface UpdateState {
  * Updates come from this project's GitHub releases (published by the build for every new
  * version in version.properties). The APK is downloaded over HTTPS, its SHA-256 is checked
  * against the one GitHub reports, and Android's own installer does the rest — it also refuses
- * any APK not signed with the same key as the installed app.
+ * any APK not signed with the app's key (the private key, rotated from the old shared one).
  */
 object Updates {
     private const val LATEST = "https://api.github.com/repos/GoosEK5/MicroBridge/releases/latest"

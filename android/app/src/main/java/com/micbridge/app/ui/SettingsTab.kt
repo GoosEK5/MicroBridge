@@ -167,10 +167,24 @@ fun SettingsTab(
         Text(
             "MicBridge ${Updates.current}\n$ATTRIBUTION",
             color = p.textMuted, fontSize = 12.sp, lineHeight = 18.sp, textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        // GPL-3.0: who holds the copyright, that it's free and without warranty; a tap opens the licence
+        Text(
+            tr("© 2026 GoosEK5 · вільна програма за GNU GPL 3.0, без жодних гарантій"),
+            color = p.textMuted, fontSize = 12.sp, lineHeight = 18.sp, textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+                .clickable(onClickLabel = tr("Текст ліцензії")) {
+                    runCatching {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(LICENCE_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }
+                }
+                .padding(bottom = 8.dp),
         )
     }
 }
+
+private const val LICENCE_URL = "https://github.com/GoosEK5/MicroBridge/blob/main/LICENSE"
 
 @Composable
 private fun Group(title: String, content: @Composable () -> Unit) {

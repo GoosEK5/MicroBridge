@@ -126,14 +126,21 @@ The phone records 48 kHz mono, cuts it into 10 ms pieces and sends them to the P
 
 Protocol (port 47820): every packet starts with `0xA7` and a type. Pairing: the QR code holds an 80-bit key; the phone and the PC exchange random numbers and prove they know the key with HMAC-SHA256. After that every packet goes inside `SECURE` under AES-128-GCM with a separate key per connection: audio `[A7][05][seq][flags][PCM s16le]`; with loss recovery `[A7][11][seq][flags][length][previous frame μ-law 24 kHz][PCM s16le]`; since 3.0 over Wi‑Fi — Opus `[A7][12][seq][flags][length][previous Opus frame][this Opus frame]`, about 177 kbit/s instead of 1 Mbit/s (USB stays uncompressed); flags: 1 — muted, 2 — call on the phone; plus ping with battery level, pong and mute. The PC says what it understands in its pong, so 3.0 and 2.x apps still work together. Details in `SecureLink.kt` and `Security.cs`.
 
+## Signing
+
+- Since 3.0.2 the APK is signed with MicBridge's private key. It lives only in the repository secrets (`MICBRIDGE_KEYSTORE`, `MICBRIDGE_KEYSTORE_PASSWORD`) and in the author's backup.
+- Up to 3.0.1 the APK was signed with the shared key `android/app/micbridge-dev.jks`, which is public in the repository. The switch uses key rotation (APK Signature Scheme v3): an installed MicBridge updates as usual, no reinstall. After that update, an APK signed only with the old key no longer installs over MicBridge.
+- The shared key stays for builds on your own PC and on work branches. Such an APK installs fresh, but not over MicBridge from Releases.
+- Before every release, CI installs the previous release on an Android emulator, updates it with the new build and checks that an APK with the old key is refused.
+
 ## Limits and plans
 
-- The APK is signed with a shared key from the repository (`android/app/micbridge-dev.jks`) so new builds install over old ones. Since the key is public, install MicBridge only from this repository's Releases page (the built-in updater does exactly that). For wide distribution it's worth moving to your own key in GitHub Secrets.
 - Ideas for later: iPhone, Bluetooth, an own virtual mic without VB-Cable.
 - The translations were made from Ukrainian; if something sounds off, open an issue. All texts are in `i18n/strings.json` (shared by phone and PC); `python3 tools/i18n.py check` makes sure nothing is missing.
 
 ## Authors and licences
 
+- MicBridge is free software under the [GNU GPL 3.0](LICENSE). You may use, change and share it, but changed versions must stay open under GPL-3.0 too. It comes with no warranty. Copyright © 2026 GoosEK5.
 - Idea, requirements and testing — GoosEK5.
 - Code, interface and docs — made with help from Claude (Anthropic).
 - Third-party components (Concentus/Opus, NAudio, QRCoder, RNNoise, ZXing, the Ubuntu font) — see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
