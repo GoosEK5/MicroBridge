@@ -176,7 +176,6 @@ fun MainScreen(
     }
 
     // the language: changed here, or on both devices (the same question and choice as for the theme)
-    val context = LocalContext.current
     var languageChoice by remember { mutableStateOf(Lang.chosen(context)) }
     var pendingLanguage by remember { mutableStateOf<String?>(null) }
 
