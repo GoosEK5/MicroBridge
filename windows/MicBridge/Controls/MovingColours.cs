@@ -27,6 +27,7 @@ public sealed class MovingColours : FrameworkElement
     public MovingColours()
     {
         IsHitTestVisible = false;
+        ClipToBounds = true; // the blobs are bigger than the area
         _timer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(50) };
         _timer.Tick += (_, _) => InvalidateVisual();
         IsVisibleChanged += (_, _) =>

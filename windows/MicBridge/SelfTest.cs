@@ -45,6 +45,7 @@ internal static class SelfTest
         {
             ThemeManager.Apply(ThemeManager.Default);
             var vm = new MainViewModel(new AppSettings());
+            vm.PrepareForTest();
             var window = new MainWindow(vm)
             {
                 WindowStartupLocation = WindowStartupLocation.Manual,
@@ -116,7 +117,16 @@ internal static class SelfTest
         using (DrawingContext dc = visual.RenderOpen())
         {
             dc.DrawRectangle(window.Background, null, new Rect(0, 0, w, h));
-            dc.DrawRectangle(new VisualBrush(root), null, new Rect(0, 0, w, h));
+            // exactly the window's own area, whatever its children paint outside it
+            var brush = new VisualBrush(root)
+            {
+                ViewboxUnits = BrushMappingMode.Absolute,
+                Viewbox = new Rect(0, 0, w, h),
+                Stretch = Stretch.None,
+                AlignmentX = AlignmentX.Left,
+                AlignmentY = AlignmentY.Top,
+            };
+            dc.DrawRectangle(brush, null, new Rect(0, 0, w, h));
         }
         var bitmap = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
         bitmap.Render(visual);

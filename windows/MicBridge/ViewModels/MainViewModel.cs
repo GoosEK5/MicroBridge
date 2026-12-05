@@ -1153,6 +1153,14 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     /// <summary>For the build's self-test: show the "both devices?" question without a phone.</summary>
     internal void AskSyncForTest(string id) => SetPendingTheme(id);
 
+    /// <summary>For the self-test: what Start() would show, without opening ports or devices.</summary>
+    internal void PrepareForTest()
+    {
+        BuildQr();
+        LocalAddresses = "192.168.0.10";
+        UpdateConnectionTexts();
+    }
+
     internal void ResetWelcomeForTest()
     {
         _welcomeSkipped = false;
@@ -1234,14 +1242,14 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     private int _batteryLevel = -1;
 
-    public string PhonePanelName => IsConnected ? StatusTitle : "Телефон не під'єднано";
+    public string PhonePanelName => IsConnected ? StatusTitle : "Телефон";
 
     public string PhonePanelSub
     {
         get
         {
             if (IsMuted) return "Звук вимкнено";
-            if (!IsConnected) return ShowWelcome ? "Відскануй QR-код" : "Чекаю на телефон";
+            if (!IsConnected) return ShowWelcome ? "Не сполучено · скануй QR" : "Не під'єднано";
             string how = IsUsbConnection ? "USB" : "Wi‑Fi";
             return _batteryLevel >= 0 ? $"{how} · {_batteryLevel} %" : how;
         }

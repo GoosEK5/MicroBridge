@@ -637,10 +637,10 @@
                                 <StackPanel>
                                     <local:CapsText Style="{StaticResource Section}" Caption="Рівень голосу" Upper="{DynamicResource SectionUpper}" />
                                     <Grid x:Name="Meter" Height="14">
-                                        <Border Background="{DynamicResource LiveBrush}" CornerRadius="{DynamicResource ToggleRadius}" />
-                                        <Border Background="{DynamicResource MeterTrackBrush}" CornerRadius="{DynamicResource ToggleRadius}" RenderTransformOrigin="1,0.5">
+                                        <Border Background="{DynamicResource MeterTrackBrush}" CornerRadius="{DynamicResource ToggleRadius}" />
+                                        <Border Background="{DynamicResource LiveBrush}" CornerRadius="{DynamicResource ToggleRadius}" RenderTransformOrigin="0,0.5">
                                             <Border.RenderTransform>
-                                                <ScaleTransform ScaleX="{Binding LevelRemainder}" />
+                                                <ScaleTransform ScaleX="{Binding Level}" />
                                             </Border.RenderTransform>
                                         </Border>
                                         <Border Width="2" HorizontalAlignment="Left" Background="{DynamicResource TextPrimaryBrush}" Opacity="0.8"
