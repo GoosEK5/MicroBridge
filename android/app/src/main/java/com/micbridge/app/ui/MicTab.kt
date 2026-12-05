@@ -124,7 +124,9 @@ fun MicTab(
             UpdateCard(update, onUpdateAction, onPostponeUpdate)
 
             val toggle = { if (link.streaming) onStop() else onStart() }
-            if (p.banner) BannerHero(link, muted, level, toggle) else Hero(link, muted, level, toggle)
+            // during a call the button looks paused, like when the sound is off
+            val quiet = muted || link.inCall
+            if (p.banner) BannerHero(link, quiet, level, toggle) else Hero(link, quiet, level, toggle)
 
             if (p.look == Look.HUD) {
                 HudReadouts(link)
@@ -238,7 +240,7 @@ private fun PcChip(name: String, link: LinkState, onClick: () -> Unit) {
 
 private fun statusTexts(link: LinkState, muted: Boolean): Pair<String, String> = when {
     !link.streaming -> "Натисни, щоб почати" to "Звук піде на комп'ютер, щойно він відповість"
-    link.inCall -> "Дзвінок — мікрофон на паузі" to "Мелодію й розмову на комп'ютері не чути. Після дзвінка звук повернеться сам"
+    link.inCall -> "Дзвінок — мікрофон на паузі" to "Після дзвінка звук повернеться сам"
     link.status == LinkStatus.CONNECTED ->
         (if (muted) "Звук вимкнено" else "Тебе чути на комп'ютері") to
             ((if (link.viaUsb) "USB" else "Wi‑Fi") + (link.pingMs?.let { " · затримка $it мс" } ?: ""))
