@@ -100,6 +100,10 @@ fun MainScreen(
     onCheckUpdates: () -> Unit,
     onUpdateAction: () -> Unit,
     onPostponeUpdate: () -> Unit,
+    // where the screen opens; the screenshot test uses these
+    initialTab: Tab = Tab.MIC,
+    initialSub: Sub = Sub.NONE,
+    initialPendingTheme: AppTheme? = null,
 ) {
     val link by AppState.link.collectAsState()
     val visible by AppState.uiVisible.collectAsState()
@@ -107,11 +111,11 @@ fun MainScreen(
     val p = Palette.Current
     val context = LocalContext.current
 
-    var tab by remember { mutableStateOf(Tab.MIC) }
-    var sub by remember { mutableStateOf(Sub.NONE) }
+    var tab by remember { mutableStateOf(initialTab) }
+    var sub by remember { mutableStateOf(initialSub) }
     var mode by remember { mutableStateOf(settings.mode) }
     var showCodeDialog by remember { mutableStateOf(false) }
-    var pendingTheme by remember { mutableStateOf<AppTheme?>(null) }
+    var pendingTheme by remember { mutableStateOf(initialPendingTheme) }
     val paired = remember(pairingVersion) { settings.pairedPcs }
 
     // The PC search runs while the app is visible and Wi‑Fi is chosen.

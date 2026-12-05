@@ -7,6 +7,8 @@ on:
 jobs:
   android:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # only for the review pictures below (work branches, never main)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -23,6 +25,22 @@ jobs:
         with:
           name: MicBridge-android
           path: android/app/build/outputs/apk/release/*.apk
+      # On work branches: draw every screen in every theme and publish the pictures for review.
+      - name: Screenshot test
+        if: github.ref != 'refs/heads/main'
+        working-directory: android
+        run: ./gradlew testDebugUnitTest --tests com.micbridge.app.ScreenshotTest --no-daemon --stacktrace
+      - name: Publish screenshots
+        if: always() && github.ref != 'refs/heads/main'
+        run: |
+          [ -d android/app/build/shots ] || exit 0
+          cd android/app/build/shots
+          git init -q
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "screenshots for ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/selftest-pictures-android
 
   # RNNoise 0.2 (Xiph.Org, BSD licence) for the PC's smart noise suppression,
   # built from the official release sources for 64-bit Windows.

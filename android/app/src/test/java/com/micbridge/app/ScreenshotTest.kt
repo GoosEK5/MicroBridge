@@ -1,0 +1,112 @@
+package com.micbridge.app
+
+import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.micbridge.app.ui.MainScreen
+import com.micbridge.app.ui.MicBridgeTheme
+import com.micbridge.app.ui.Sub
+import com.micbridge.app.ui.Tab
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * Draws every screen in every theme into app/build/shots/ (run by the build on work branches),
+ * so the layout can be checked without a phone. Fails if any screen throws while drawing.
+ */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34])
+class ScreenshotTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private data class Shot(val name: String, val tab: Tab, val sub: Sub, val paired: Boolean, val live: Boolean, val ask: Boolean = false)
+
+    private val shots = listOf(
+        Shot("0-welcome", Tab.MIC, Sub.NONE, paired = false, live = false),
+        Shot("1-mic", Tab.MIC, Sub.NONE, paired = true, live = true),
+        Shot("2-computers", Tab.COMPUTERS, Sub.NONE, paired = true, live = true),
+        Shot("3-settings", Tab.SETTINGS, Sub.NONE, paired = true, live = false),
+        Shot("4-themes", Tab.SETTINGS, Sub.THEMES, paired = true, live = false),
+        Shot("5-help", Tab.SETTINGS, Sub.HELP, paired = true, live = false),
+        Shot("6-ask", Tab.MIC, Sub.NONE, paired = true, live = true, ask = true),
+    )
+
+    @Test
+    @Config(qualifiers = "w393dp-h852dp-xxhdpi")
+    fun phone() = drawAll("phone", AppTheme.entries)
+
+    @Test
+    @Config(qualifiers = "w900dp-h600dp-xhdpi")
+    fun tablet() = drawAll("tablet", listOf(AppTheme.DARK, AppTheme.AMBER, AppTheme.PIXEL))
+
+    private fun drawAll(prefix: String, themes: List<AppTheme>) {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val settings = AppSettings(context)
+        var theme by mutableStateOf(AppTheme.DARK)
+        var shot by mutableStateOf(shots.first())
+        var version by mutableIntStateOf(0)
+
+        compose.mainClock.autoAdvance = false // the glass, snow and summer backdrops never stop moving
+        compose.setContent {
+            MicBridgeTheme(theme) {
+                key(version) {
+                    MainScreen(
+                        settings = settings,
+                        theme = theme,
+                        onThemeChange = { _, _ -> },
+                        onStart = {},
+                        onStop = {},
+                        onBlackScreen = {},
+                        onScanQr = {},
+                        onCheckUpdates = {},
+                        onUpdateAction = {},
+                        onPostponeUpdate = {},
+                        initialTab = shot.tab,
+                        initialSub = shot.sub,
+                        initialPendingTheme = if (shot.ask) AppTheme.SUMMER else null,
+                    )
+                }
+            }
+        }
+
+        for (t in themes) {
+            for (s in shots) {
+                prepare(settings, s)
+                theme = t
+                shot = s
+                version++
+                compose.mainClock.advanceTimeBy(1200)
+                compose.onRoot().captureRoboImage("build/shots/$prefix-${t.id}-${s.name}.png")
+            }
+        }
+    }
+
+    private fun prepare(settings: AppSettings, s: Shot) {
+        if (s.paired) {
+            val pc = PairedPc("0123456789abcdef", "Ігровий ПК", "ABCDEFGHJKLMNPQR", listOf("192.168.0.10"))
+            settings.savePaired(pc)
+            settings.selectedPcId = pc.id
+        } else {
+            settings.pairedPcs.forEach { settings.forgetPaired(it.id) }
+        }
+        AppState.bumpPairing()
+        AppState.updateLink {
+            if (s.live) LinkState(streaming = true, status = LinkStatus.CONNECTED, pcName = "Ігровий ПК", target = "192.168.0.10", pingMs = 7)
+            else LinkState()
+        }
+        AppState.level.value = if (s.live) 0.62f else 0f
+    }
+}
