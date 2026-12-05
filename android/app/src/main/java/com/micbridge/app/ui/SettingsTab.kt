@@ -335,7 +335,7 @@ private fun ThemeCard(theme: AppTheme, selected: Boolean, modifier: Modifier, on
     val t = paletteFor(theme)
     val shape = if (p.radius == 0.dp) RectangleShape else RoundedCornerShape(p.radius.coerceAtMost(16.dp))
     val previewBg = when (t.look) {
-        Look.GLASS -> Brush.linearGradient(listOf(Color(0xFFC2185B), Color(0xFF3949AB), Color(0xFF00897B)))
+        Look.GLASS -> Brush.linearGradient(listOf(Color(0xFF2B5CFF), Color(0xFF8E44EC), Color(0xFFFF6A3D)))
         Look.STEAM -> Brush.verticalGradient(listOf(Color(0xFF2A475E), Color(0xFF1B2838)))
         Look.AERO -> Brush.verticalGradient(listOf(Color(0xFFB2CDE8), Color(0xFFFFFFFF)))
         Look.HUD -> Brush.radialGradient(listOf(Color(0xFF2B1B05), Color.Black), center = Offset(0f, 0f), radius = 300f)

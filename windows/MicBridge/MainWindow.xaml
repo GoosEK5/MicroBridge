@@ -323,7 +323,8 @@
 
             <!-- side menu -->
             <Border x:Name="SideBar" Grid.Column="0" Width="{DynamicResource SideWidth}" Visibility="{DynamicResource SideNavVisibility}"
-                    Background="{DynamicResource SideBrush}" BorderBrush="{DynamicResource SideBorderBrush}" BorderThickness="0,0,1,0">
+                    Margin="{DynamicResource SideMargin}" CornerRadius="{DynamicResource SideRadius}"
+                    Background="{DynamicResource SideBrush}" BorderBrush="{DynamicResource SideBorderBrush}" BorderThickness="{DynamicResource SideBorderThickness}">
                 <DockPanel Margin="10,12,10,12">
                     <!-- phone panel, like the user panel of a chat app -->
                     <Border DockPanel.Dock="Bottom" Background="{DynamicResource PanelBrush}" CornerRadius="{DynamicResource SmallRadius}" Padding="10">
@@ -1104,7 +1105,7 @@
                                     <TextBlock Style="{StaticResource Body}" FontSize="12" Margin="0,14,0,0" Foreground="{DynamicResource TextMutedBrush}"
                                                Text="Створено з допомогою Claude (Anthropic). Ідея й вимоги — GoosEK5." />
                                     <TextBlock Style="{StaticResource Body}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"
-                                               Text="Теми «Бурштин», «Олива», «Сапфір» і «Піксель» лише натхненні старими іграми й лаунчерами; усі малюнки в MicBridge — власні." />
+                                               Text="Теми «Бурштин», «Олива», «Сапфір» і «Кубічна» лише натхненні старими іграми й лаунчерами; усі малюнки в MicBridge — власні." />
                                 </StackPanel>
                             </ContentControl>
                             <ContentControl Style="{StaticResource Card}" Margin="0,0,18,18" VerticalAlignment="Top">

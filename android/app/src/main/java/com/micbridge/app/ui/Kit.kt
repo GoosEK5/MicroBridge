@@ -84,7 +84,7 @@ fun Card(modifier: Modifier = Modifier, padding: Dp = 16.dp, content: @Composabl
     val shape = themeShape()
     val base = modifier.fillMaxWidth()
     val styled = when (p.look) {
-        Look.GLASS -> base.clip(shape).background(p.surface).border(1.dp, p.outline, shape)
+        Look.GLASS -> base.clip(shape).background(GlassFill).border(1.dp, GlassRim, shape)
         Look.AERO, Look.LAUNCHER -> base.clip(shape).background(p.surface).border(1.dp, p.outline, shape)
         Look.CLASSIC -> base.background(p.surface).bevel(raised = false, light = p.bevelLight, dark = p.bevelDark)
         else -> base.clip(shape).background(p.surface)
@@ -148,7 +148,8 @@ private fun ThemedButton(
     when (p.look) {
         Look.GLASS -> {
             shape = pill
-            m = m.clip(shape).background(if (primary) p.accent.copy(alpha = 0.88f) else Color(0x29FFFFFF)).border(1.dp, Color(0x55FFFFFF), shape)
+            m = (if (primary) m.clip(shape).background(p.accent.copy(alpha = 0.88f)).background(GlassShine) else m.clip(shape).background(GlassFill))
+                .border(1.dp, GlassRim, shape)
             fg = Color.White
         }
         Look.AERO -> {
@@ -374,17 +375,27 @@ fun rememberSlowClock(periodMs: Long, reverse: Boolean = false, tickMs: Long = 5
     return t
 }
 
+/** Glass lit from above: a little brighter at the top, like a pane catching light. */
+val GlassFill = Brush.verticalGradient(listOf(Color(0x33FFFFFF), Color(0x14FFFFFF)))
+
+/** The bright rim of a glass pane: strong along the top-left edge, faint in the middle, lit again at the bottom. */
+val GlassRim = Brush.linearGradient(0f to Color(0xA6FFFFFF), 0.4f to Color(0x1FFFFFFF), 1f to Color(0x47FFFFFF))
+
+/** The shine on a tinted glass button: light on its upper half. */
+val GlassShine = Brush.verticalGradient(0f to Color(0x47FFFFFF), 0.55f to Color(0x00FFFFFF))
+
 /** Four soft colour blobs drifting slowly: the "liquid glass" backdrop. */
 @Composable
 private fun MovingColours(modifier: Modifier) {
     val t by rememberSlowClock(16000, reverse = true)
     Canvas(modifier) {
-        drawRect(Color(0xFF120B26))
+        drawRect(Color(0xFF05070D))
+        // deep blue, violet, a warm sunset glow and a little sky blue: soft, like a modern phone wallpaper
         val blobs = listOf(
-            Triple(Offset(0.15f, 0.2f), Color(0xFFC2185B), 0.55f),
-            Triple(Offset(0.85f, 0.12f), Color(0xFF3949AB), 0.6f),
-            Triple(Offset(0.72f, 0.86f), Color(0xFF00897B), 0.58f),
-            Triple(Offset(0.18f, 0.92f), Color(0xFF6A1B9A), 0.62f),
+            Triple(Offset(0.2f, 0.12f), Color(0xE62B5CFF), 0.6f),
+            Triple(Offset(0.85f, 0.3f), Color(0xCC8E44EC), 0.5f),
+            Triple(Offset(0.5f, 0.95f), Color(0xBFFF6A3D), 0.65f),
+            Triple(Offset(0.05f, 0.65f), Color(0x9900A3FF), 0.45f),
         )
         blobs.forEachIndexed { i, (pos, color, r) ->
             val a = t * 2f * PI.toFloat() + i * 1.7f

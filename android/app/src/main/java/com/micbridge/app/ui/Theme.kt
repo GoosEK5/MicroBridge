@@ -91,7 +91,7 @@ val IndigoPalette = AppPalette(
 )
 
 val GlassPalette = AppPalette(
-    bg = Color(0xFF120B26), side = Color(0x12FFFFFF), surface = Color(0x1CFFFFFF), surfaceHigh = Color(0x2EFFFFFF),
+    bg = Color(0xFF05070D), side = Color(0x12FFFFFF), surface = Color(0x1CFFFFFF), surfaceHigh = Color(0x2EFFFFFF),
     outline = Color(0x42FFFFFF), accent = Color(0xFF0A84FF), onAccent = Color(0xFFFFFFFF), live = Color(0xFF30D158),
     warn = Color(0xFFFFD60A), danger = Color(0xFFFF6961), textPrimary = Color(0xFFFFFFFF),
     textSecondary = Color(0xCCFFFFFF), textMuted = Color(0xB3FFFFFF), isLight = false, look = Look.GLASS, radius = 24.dp,
@@ -191,7 +191,7 @@ object Palette {
 fun MicBridgeTheme(theme: AppTheme, content: @Composable () -> Unit) {
     val p = paletteFor(theme)
     // Material pieces (dialogs, text fields) get solid colours even in the translucent themes.
-    val solidSurface = if (p.surface.alpha < 1f) (if (p.look == Look.GLASS) Color(0xFF2A2140) else Color(0xFF1A1A1A)) else p.surface
+    val solidSurface = if (p.surface.alpha < 1f) (if (p.look == Look.GLASS) Color(0xFF1A1D2A) else Color(0xFF1A1A1A)) else p.surface
     val scheme = if (p.isLight) {
         lightColorScheme(
             primary = p.accent, onPrimary = p.onAccent, secondary = p.live, background = p.bg, onBackground = p.textPrimary,

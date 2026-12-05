@@ -319,7 +319,6 @@ private fun navBackground(): Modifier {
         Look.AERO -> Modifier.background(
             Brush.verticalGradient(0f to Color(0xFF4F6C8C), 0.45f to Color(0xFF2F4A69), 0.5f to Color(0xFF22395A), 1f to Color(0xFF1A2F4B)),
         )
-        Look.GLASS -> Modifier.background(Color(0x14FFFFFF))
         Look.CLASSIC -> Modifier.background(p.side).bevel(raised = true, light = p.bevelLight, dark = p.bevelDark)
         else -> Modifier.background(p.side)
     }
@@ -328,6 +327,24 @@ private fun navBackground(): Modifier {
 @Composable
 private fun BottomBar(tab: Tab, sub: Sub, onSelect: (Tab) -> Unit) {
     val p = Palette.Current
+    if (p.look == Look.GLASS) {
+        // a floating glass capsule, like the tab bar of a modern iPhone
+        val capsule = RoundedCornerShape(50)
+        Row(
+            Modifier
+                .windowInsetsPadding(WindowInsets.navigationBars)
+                .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 10.dp)
+                .clip(capsule)
+                .background(GlassFill)
+                .border(1.dp, GlassRim, capsule)
+                .padding(5.dp),
+        ) {
+            for (item in navItems) {
+                NavButton(item, active = item.tab == tab, Modifier.weight(1f)) { onSelect(item.tab) }
+            }
+        }
+        return
+    }
     Box {
         Row(
             navBackground()
@@ -345,8 +362,17 @@ private fun BottomBar(tab: Tab, sub: Sub, onSelect: (Tab) -> Unit) {
 
 @Composable
 private fun NavRail(tab: Tab, sub: Sub, onSelect: (Tab) -> Unit) {
+    val p = Palette.Current
+    val panel = if (p.look == Look.GLASS) {
+        // a floating glass panel, like the sidebar of a modern Mac
+        val shape = RoundedCornerShape(28.dp)
+        Modifier.fillMaxHeight().width(124.dp).windowInsetsPadding(WindowInsets.navigationBars).padding(8.dp)
+            .clip(shape).background(GlassFill).border(1.dp, GlassRim, shape)
+    } else {
+        navBackground().fillMaxHeight().width(112.dp)
+    }
     Column(
-        navBackground().fillMaxHeight().width(112.dp).padding(vertical = 12.dp, horizontal = 4.dp),
+        panel.padding(vertical = 12.dp, horizontal = 4.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         for (item in navItems) NavButton(item, active = item.tab == tab, Modifier.fillMaxWidth()) { onSelect(item.tab) }
@@ -370,7 +396,7 @@ private fun NavButton(item: NavItem, active: Boolean, modifier: Modifier, onClic
             .clip(RoundedCornerShape(4.dp))
             .background(Brush.verticalGradient(listOf(Color(0x66FFFFFF), Color(0x1AFFFFFF))))
             .border(1.dp, Color(0x8CFFFFFF), RoundedCornerShape(4.dp))
-        p.look == Look.GLASS -> Modifier.clip(RoundedCornerShape(18.dp)).background(Color(0x29FFFFFF))
+        p.look == Look.GLASS -> Modifier.clip(RoundedCornerShape(50)).background(Color(0x2EFFFFFF)).border(1.dp, GlassRim, RoundedCornerShape(50))
         p.look == Look.LAUNCHER -> Modifier.drawBehind { drawRect(Color(0xFF3C8527), Offset.Zero, Size(size.width, 3.dp.toPx())) }
         p.look == Look.CLASSIC -> Modifier.background(p.select)
         else -> Modifier
@@ -418,7 +444,7 @@ private fun SyncSheet(theme: AppTheme, pcName: String, onChoice: (both: Boolean,
             Modifier
                 .fillMaxWidth()
                 .clip(shape)
-                .background(if (p.surface.alpha < 1f) (if (p.look == Look.GLASS) Color(0xF02A2140) else Color(0xF0161008)) else p.surface)
+                .background(if (p.surface.alpha < 1f) (if (p.look == Look.GLASS) Color(0xF01A1D2A) else Color(0xF0161008)) else p.surface)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
                 .windowInsetsPadding(WindowInsets.navigationBars)
                 .padding(20.dp),

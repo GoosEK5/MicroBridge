@@ -16,11 +16,11 @@ enum class AppTheme(val id: String, val title: String, val tag: String) {
     SUMMER("summer", "Літо", "сонце й море"),
     INDIGO("indigo", "Індиго", "нічний чат"),
     GLASS("glass", "Прозора", "скло й рух"),
-    AERO("aero", "Сімка", "блакитне скло"),
+    AERO("aero", "Семірка", "блакитне скло"),
     AMBER("amber", "Бурштин", "ретро-меню"),
     OLIVE("olive", "Олива", "класичний лаунчер"),
     NAVY("navy", "Сапфір", "сучасний лаунчер"),
-    PIXEL("pixel", "Піксель", "блоковий лаунчер"),
+    PIXEL("pixel", "Кубічна", "блоковий лаунчер"),
     ;
 
     companion object {

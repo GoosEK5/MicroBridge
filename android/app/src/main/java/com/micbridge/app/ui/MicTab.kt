@@ -318,7 +318,8 @@ private fun MicButton(link: LinkState, muted: Boolean, level: Float, diameter: D
         val iconTint: Color
         when (p.look) {
             Look.GLASS -> {
-                m = m.background(if (active) p.accent.copy(alpha = 0.85f) else Color(0x29FFFFFF)).border(1.dp, Color(0x66FFFFFF), buttonShape)
+                m = (if (active) m.background(p.accent.copy(alpha = 0.85f)).background(GlassShine) else m.background(GlassFill).background(GlassShine))
+                    .border(1.5.dp, GlassRim, buttonShape)
                 iconTint = Color.White
             }
             Look.AERO -> {

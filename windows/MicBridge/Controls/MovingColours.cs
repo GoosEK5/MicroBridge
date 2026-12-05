@@ -12,13 +12,14 @@ public sealed class MovingColours : AmbientElement
 {
     private static readonly (double X, double Y, double R, Brush Brush)[] Blobs =
     {
-        (0.15, 0.20, 0.55, Blob(0xC2, 0x18, 0x5B)),
-        (0.85, 0.12, 0.60, Blob(0x39, 0x49, 0xAB)),
-        (0.72, 0.86, 0.58, Blob(0x00, 0x89, 0x7B)),
-        (0.18, 0.92, 0.62, Blob(0x6A, 0x1B, 0x9A)),
+        // deep blue, violet, a warm sunset glow and a little sky blue: soft, like a modern phone wallpaper
+        (0.20, 0.12, 0.60, Blob(0xE6, 0x2B, 0x5C, 0xFF)),
+        (0.85, 0.30, 0.50, Blob(0xCC, 0x8E, 0x44, 0xEC)),
+        (0.50, 0.95, 0.65, Blob(0xBF, 0xFF, 0x6A, 0x3D)),
+        (0.05, 0.65, 0.45, Blob(0x99, 0x00, 0xA3, 0xFF)),
     };
 
-    private static readonly Brush Base = Frozen(new SolidColorBrush(Color.FromRgb(0x12, 0x0B, 0x26)));
+    private static readonly Brush Base = Frozen(new SolidColorBrush(Color.FromRgb(0x05, 0x07, 0x0D)));
 
     public MovingColours() : base(15)
     {
@@ -42,9 +43,9 @@ public sealed class MovingColours : AmbientElement
         }
     }
 
-    private static Brush Blob(byte r, byte g, byte b)
+    private static Brush Blob(byte a, byte r, byte g, byte b)
     {
-        var colour = Color.FromRgb(r, g, b);
+        var colour = Color.FromArgb(a, r, g, b);
         return Frozen(new RadialGradientBrush(colour, Color.FromArgb(0, r, g, b)));
     }
 

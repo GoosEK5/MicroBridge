@@ -33,7 +33,7 @@ THEMES = {
                    onAccent='#FFFFFF', live='#2BAA60', warn='#EEB23A', danger='#EE5A5E', text='#F2F3F5', text2='#C1C5CC',
                    muted='#A3A9B2'),
     'glass': dict(file='Glass', kind='glass', r=24, font='Segoe UI', light=False,
-                  bg='#120B26', side='#12FFFFFF', surface='#1CFFFFFF', high='#2EFFFFFF', outline='#42FFFFFF', accent='#0A84FF',
+                  bg='#05070D', side='#12FFFFFF', surface='#1CFFFFFF', high='#2EFFFFFF', outline='#42FFFFFF', accent='#0A84FF',
                   onAccent='#FFFFFF', live='#30D158', warn='#FFD60A', danger='#FF6961', text='#FFFFFF', text2='#CCFFFFFF',
                   muted='#B3FFFFFF'),
     'aero': dict(file='Aero', kind='aero', r=4, font='Segoe UI', light=True,
@@ -194,6 +194,9 @@ def tokens(t):
     V['TileBorderThickness'] = thick('0')
     V['ToggleBorderThickness'] = thick('1')
     V['NavActiveBorderThickness'] = thick('0')
+    V['SideMargin'] = thick('0')
+    V['SideBorderThickness'] = thick('0,0,1,0')
+    V['SideRadius'] = ('CornerRadius', '0')
     V['CardRadius'] = ('CornerRadius', str(r))
     V['ButtonRadius'] = ('CornerRadius', str(r if r <= 12 else 12))
     V['SmallRadius'] = ('CornerRadius', str(max(0, r - 6)))
@@ -230,32 +233,37 @@ def tokens(t):
         B['WindowBgBrush'] = ('layered_summer',)  # sunny corner, drawn in write()
 
     if k == 'glass':
-        B['SideBrush'] = solid('#0FFFFFFF')
-        B['SideBorderBrush'] = solid('#29FFFFFF')
+        # glass lit from above with a bright rim, and a sidebar that floats like on a modern Mac
+        B['SideBrush'] = vgrad((0, '#33FFFFFF'), (1, '#14FFFFFF'))
+        B['SideBorderBrush'] = vgrad((0, '#A6FFFFFF'), (0.45, '#1FFFFFFF'), (1, '#47FFFFFF'))
+        V['SideMargin'] = thick('10,10,0,10')
+        V['SideBorderThickness'] = thick('1')
+        V['SideRadius'] = ('CornerRadius', '22')
+        B['SurfaceBrush'] = vgrad((0, '#33FFFFFF'), (1, '#14FFFFFF'))
         B['TitleBarBrush'] = solid('#0FFFFFFF')
         B['CaptionBrush'] = solid('#D9FFFFFF')
         B['WindowBorderBrush'] = solid('#42FFFFFF')
-        B['CardBorderBrush'] = solid('#42FFFFFF')
+        B['CardBorderBrush'] = vgrad((0, '#A6FFFFFF'), (0.45, '#1FFFFFFF'), (1, '#47FFFFFF'))
         V['CardBorderThickness'] = thick('1')
-        B['PrimaryBrush'] = solid('#E00A84FF')
+        B['PrimaryBrush'] = vgrad((0, '#F05AA8FF'), (0.55, '#E00A84FF'), (1, '#E00A84FF'))
         B['PrimaryTextBrush'] = solid('#FFFFFF')
-        B['PrimaryBorderBrush'] = solid('#59FFFFFF')
-        B['SecondaryBrush'] = solid('#29FFFFFF')
+        B['PrimaryBorderBrush'] = vgrad((0, '#A6FFFFFF'), (0.45, '#1FFFFFFF'), (1, '#47FFFFFF'))
+        B['SecondaryBrush'] = vgrad((0, '#33FFFFFF'), (1, '#14FFFFFF'))
         B['SecondaryTextBrush'] = solid('#FFFFFF')
-        B['SecondaryBorderBrush'] = solid('#4DFFFFFF')
+        B['SecondaryBorderBrush'] = vgrad((0, '#A6FFFFFF'), (0.45, '#1FFFFFFF'), (1, '#47FFFFFF'))
         V['ButtonBorderThickness'] = thick('1')
         V['ButtonRadius'] = ('CornerRadius', '999')
         B['TileBrush'] = solid('#29FFFFFF')
         B['TileTextBrush'] = solid('#FFFFFF')
-        B['TileBorderBrush'] = solid('#40FFFFFF')
+        B['TileBorderBrush'] = vgrad((0, '#A6FFFFFF'), (0.45, '#1FFFFFFF'), (1, '#47FFFFFF'))
         V['TileBorderThickness'] = thick('1')
         V['SmallRadius'] = ('CornerRadius', '12')
         B['NavTextBrush'] = solid('#D1FFFFFF')
         B['NavActiveTextBrush'] = solid('#FFFFFF')
         B['NavActiveBrush'] = solid('#2EFFFFFF')
-        B['NavActiveBorderBrush'] = solid('#4DFFFFFF')
+        B['NavActiveBorderBrush'] = vgrad((0, '#A6FFFFFF'), (0.45, '#1FFFFFFF'), (1, '#47FFFFFF'))
         V['NavActiveBorderThickness'] = thick('1')
-        V['NavRadius'] = ('CornerRadius', '14')
+        V['NavRadius'] = ('CornerRadius', '22')
         B['FieldBrush'] = solid('#40000000')
         B['FieldBorderBrush'] = solid('#4DFFFFFF')
         B['ToggleOnBrush'] = solid('#30D158')
@@ -269,7 +277,7 @@ def tokens(t):
         B['LinkBrush'] = solid('#FFFFFF')
         B['PanelBrush'] = solid('#29FFFFFF')
         B['MeterTrackBrush'] = solid('#33000000')
-        B['DialogBrush'] = solid('#F22A2140')
+        B['DialogBrush'] = solid('#F21A1D2A')
         vis['GlassVisibility'] = True
 
     elif k == 'aero':

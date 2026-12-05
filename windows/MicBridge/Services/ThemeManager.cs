@@ -13,7 +13,7 @@ public sealed record ThemeInfo(string Id, string File, string Name, string Tag, 
     /// <summary>Background of the little preview in the theme picker.</summary>
     public Brush PreviewBrush => Id switch
     {
-        "glass" => Gradient(true, "#C2185B", "#3949AB", "#00897B"),
+        "glass" => Gradient(true, "#2B5CFF", "#8E44EC", "#FF6A3D"),
         "navy" => Gradient(false, "#2A475E", "#1B2838"),
         "aero" => Gradient(false, "#B2CDE8", "#FFFFFF"),
         "amber" => new RadialGradientBrush((Color)ColorConverter.ConvertFromString("#2B1B05"), Colors.Black)
@@ -66,12 +66,12 @@ public static class ThemeManager
         new ThemeInfo("xmas", "Christmas", "Різдвяна", "святкова", "#0B1A14", "#F6F2E7", "#F2C14E", "#5EE6A0", false),
         new ThemeInfo("summer", "Summer", "Літо", "сонце й море", "#FFF7EA", "#2B2118", "#0A7C86", "#1F8A4C", false),
         new ThemeInfo("indigo", "Indigo", "Індиго", "нічний чат", "#2B2D33", "#F2F3F5", "#5160E6", "#2BAA60", false),
-        new ThemeInfo("glass", "Glass", "Прозора", "скло й рух", "#120B26", "#FFFFFF", "#0A84FF", "#30D158", false),
-        new ThemeInfo("aero", "Aero", "Сімка", "блакитне скло", "#F3F6FA", "#1E1E1E", "#2B79C2", "#06B025", false),
+        new ThemeInfo("glass", "Glass", "Прозора", "скло й рух", "#05070D", "#FFFFFF", "#0A84FF", "#30D158", false),
+        new ThemeInfo("aero", "Aero", "Семірка", "блакитне скло", "#F3F6FA", "#1E1E1E", "#2B79C2", "#06B025", false),
         new ThemeInfo("amber", "Amber", "Бурштин", "ретро-меню", "#000000", "#F4D7A4", "#FFA000", "#FFA000", true),
         new ThemeInfo("olive", "Olive", "Олива", "класичний лаунчер", "#4C5844", "#D8DED3", "#C4B550", "#A6C46A", true),
         new ThemeInfo("navy", "Navy", "Сапфір", "сучасний лаунчер", "#1B2838", "#C7D5E0", "#66C0F4", "#5BA32B", true),
-        new ThemeInfo("pixel", "Pixel", "Піксель", "блоковий лаунчер", "#262626", "#FFFFFF", "#3C8527", "#52A535", true),
+        new ThemeInfo("pixel", "Pixel", "Кубічна", "блоковий лаунчер", "#262626", "#FFFFFF", "#3C8527", "#52A535", true),
     };
 
     /// <summary>

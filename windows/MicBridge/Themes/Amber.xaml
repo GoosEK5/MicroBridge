@@ -82,6 +82,9 @@
     <Thickness x:Key="TileBorderThickness">0</Thickness>
     <Thickness x:Key="ToggleBorderThickness">1</Thickness>
     <Thickness x:Key="NavActiveBorderThickness">0</Thickness>
+    <Thickness x:Key="SideMargin">0</Thickness>
+    <Thickness x:Key="SideBorderThickness">0,0,1,0</Thickness>
+    <CornerRadius x:Key="SideRadius">0</CornerRadius>
     <CornerRadius x:Key="CardRadius">0</CornerRadius>
     <CornerRadius x:Key="ButtonRadius">0</CornerRadius>
     <CornerRadius x:Key="SmallRadius">0</CornerRadius>
