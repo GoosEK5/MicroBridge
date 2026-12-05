@@ -2,6 +2,7 @@ package com.micbridge.app.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -53,7 +54,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -182,94 +185,108 @@ fun MainScreen(
         }
     }
 
-    ThemedBackground {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            val wide = maxWidth >= 720.dp
-            val content: @Composable () -> Unit = {
-                Box(Modifier.fillMaxSize()) {
-                    when {
-                        sub == Sub.THEMES -> ThemesScreen(theme, onBack = { sub = Sub.NONE }, onPick = { pickTheme(it) })
-                        sub == Sub.MIC_MODE -> MicModeScreen(settings, onBack = { sub = Sub.NONE })
-                        sub == Sub.HELP -> HelpScreen(onBack = { sub = Sub.NONE })
-                        tab == Tab.MIC -> MicTab(
-                            settings = settings,
-                            paired = paired,
-                            onStart = onStart,
-                            onStop = onStop,
-                            onBlackScreen = onBlackScreen,
-                            onScanQr = onScanQr,
-                            onEnterCode = { showCodeDialog = true },
-                            onOpenComputers = { go(Tab.COMPUTERS) },
-                            onUpdateAction = onUpdateAction,
-                            onPostponeUpdate = onPostponeUpdate,
-                        )
-                        tab == Tab.COMPUTERS -> ComputersTab(
-                            settings = settings,
-                            paired = paired,
-                            found = found,
-                            mode = mode,
-                            onModeChange = { newMode ->
-                                if (newMode != mode) {
-                                    mode = newMode
-                                    settings.mode = newMode
-                                    AppState.bumpConnection()
-                                }
-                            },
-                            onSelect = { pc, h -> selectPc(pc, h) },
-                            onPairFound = { f ->
-                                discovery.requestPairing(f.host, com.micbridge.app.StreamEngine.buildDeviceName(context))
-                                onScanQr()
-                            },
-                            onScanQr = onScanQr,
-                            onEnterCode = { showCodeDialog = true },
-                            onForget = { pc ->
-                                settings.forgetPaired(pc.id)
-                                AppState.bumpPairing()
-                                AppState.bumpConnection()
-                            },
-                            onManualHost = { setHost(it) },
-                            onHelp = { sub = Sub.HELP },
-                        )
-                        else -> SettingsTab(
-                            settings = settings,
-                            theme = theme,
-                            onOpen = { s -> sub = s },
-                            onCheckUpdates = onCheckUpdates,
-                            onUpdateAction = onUpdateAction,
-                            onPostponeUpdate = onPostponeUpdate,
-                        )
-                    }
-                }
-            }
+    val animations = rememberSystemAnimations()
+    val density = LocalDensity.current
+    val (d8, d12, d16) = with(density) { Triple(8.dp.roundToPx(), 12.dp.roundToPx(), 16.dp.roundToPx()) }
 
-            Column(Modifier.fillMaxSize()) {
-                TopDecoration()
-                if (wide) {
-                    Row(Modifier.weight(1f).windowInsetsPadding(WindowInsets.navigationBars)) {
-                        NavRail(tab, sub) { go(it) }
-                        Box(Modifier.weight(1f).fillMaxHeight().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
-                            content()
+    CompositionLocalProvider(LocalAnimations provides animations) {
+        ThemedBackground {
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                val wide = maxWidth >= 720.dp
+                val content: @Composable () -> Unit = {
+                    // each theme changes tabs its own way (see Motion.kt)
+                    AnimatedContent(
+                        tab to sub,
+                        modifier = Modifier.fillMaxSize(),
+                        transitionSpec = { tabTransition(p.motion, animations, d8, d12, d16) },
+                        label = "tab",
+                    ) { (shownTab, shownSub) ->
+                        Box(Modifier.fillMaxSize()) {
+                            when {
+                                shownSub == Sub.THEMES -> ThemesScreen(theme, onBack = { sub = Sub.NONE }, onPick = { pickTheme(it) })
+                                shownSub == Sub.MIC_MODE -> MicModeScreen(settings, onBack = { sub = Sub.NONE })
+                                shownSub == Sub.HELP -> HelpScreen(onBack = { sub = Sub.NONE })
+                                shownTab == Tab.MIC -> MicTab(
+                                    settings = settings,
+                                    paired = paired,
+                                    onStart = onStart,
+                                    onStop = onStop,
+                                    onBlackScreen = onBlackScreen,
+                                    onScanQr = onScanQr,
+                                    onEnterCode = { showCodeDialog = true },
+                                    onOpenComputers = { go(Tab.COMPUTERS) },
+                                    onUpdateAction = onUpdateAction,
+                                    onPostponeUpdate = onPostponeUpdate,
+                                )
+                                shownTab == Tab.COMPUTERS -> ComputersTab(
+                                    settings = settings,
+                                    paired = paired,
+                                    found = found,
+                                    mode = mode,
+                                    onModeChange = { newMode ->
+                                        if (newMode != mode) {
+                                            mode = newMode
+                                            settings.mode = newMode
+                                            AppState.bumpConnection()
+                                        }
+                                    },
+                                    onSelect = { pc, h -> selectPc(pc, h) },
+                                    onPairFound = { f ->
+                                        discovery.requestPairing(f.host, com.micbridge.app.StreamEngine.buildDeviceName(context))
+                                        onScanQr()
+                                    },
+                                    onScanQr = onScanQr,
+                                    onEnterCode = { showCodeDialog = true },
+                                    onForget = { pc ->
+                                        settings.forgetPaired(pc.id)
+                                        AppState.bumpPairing()
+                                        AppState.bumpConnection()
+                                    },
+                                    onManualHost = { setHost(it) },
+                                    onHelp = { sub = Sub.HELP },
+                                )
+                                else -> SettingsTab(
+                                    settings = settings,
+                                    theme = theme,
+                                    onOpen = { s -> sub = s },
+                                    onCheckUpdates = onCheckUpdates,
+                                    onUpdateAction = onUpdateAction,
+                                    onPostponeUpdate = onPostponeUpdate,
+                                )
+                            }
                         }
                     }
-                } else {
-                    Box(Modifier.weight(1f).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
-                        content()
-                    }
-                    BottomBar(tab, sub) { go(it) }
                 }
-            }
 
-            pendingTheme?.let { t ->
-                SyncSheet(
-                    theme = t,
-                    pcName = link.pcName ?: "ПК",
-                    onChoice = { both, keep ->
-                        if (keep) settings.themeSync = if (both) SyncChoice.BOTH else SyncChoice.LOCAL
-                        pendingTheme = null
-                        onThemeChange(t, both)
-                    },
-                    onDismiss = { pendingTheme = null },
-                )
+                Column(Modifier.fillMaxSize()) {
+                    TopDecoration()
+                    if (wide) {
+                        Row(Modifier.weight(1f).windowInsetsPadding(WindowInsets.navigationBars)) {
+                            NavRail(tab, sub) { go(it) }
+                            Box(Modifier.weight(1f).fillMaxHeight().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
+                                content()
+                            }
+                        }
+                    } else {
+                        Box(Modifier.weight(1f).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
+                            content()
+                        }
+                        BottomBar(tab, sub) { go(it) }
+                    }
+                }
+
+                pendingTheme?.let { t ->
+                    SyncSheet(
+                        theme = t,
+                        pcName = link.pcName ?: "ПК",
+                        onChoice = { both, keep ->
+                            if (keep) settings.themeSync = if (both) SyncChoice.BOTH else SyncChoice.LOCAL
+                            pendingTheme = null
+                            onThemeChange(t, both)
+                        },
+                        onDismiss = { pendingTheme = null },
+                    )
+                }
             }
         }
     }

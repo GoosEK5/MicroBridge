@@ -18,6 +18,8 @@ import com.micbridge.app.ui.MainScreen
 import com.micbridge.app.ui.MicBridgeTheme
 import com.micbridge.app.ui.Sub
 import com.micbridge.app.ui.Tab
+import com.micbridge.app.ui.motion
+import com.micbridge.app.ui.paletteFor
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -77,6 +79,50 @@ class ScreenshotTest {
     @Test
     @Config(qualifiers = "w900dp-h600dp-xhdpi")
     fun tablet() = drawAll("tablet", listOf(AppTheme.DARK, AppTheme.AMBER, AppTheme.PIXEL))
+
+    /**
+     * The moment the computer answers, caught a third of the way through, in every theme: the wave,
+     * snowflakes, water rings, glint, scan line, blink, notice or blocks of each group.
+     */
+    @Test
+    @Config(qualifiers = "w393dp-h852dp-xxhdpi")
+    fun connecting() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val settings = AppSettings(context)
+        var theme by mutableStateOf(AppTheme.DARK)
+        var version by mutableIntStateOf(0)
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            MicBridgeTheme(theme) {
+                key(version) {
+                    MainScreen(
+                        settings = settings,
+                        theme = theme,
+                        onThemeChange = { _, _ -> },
+                        onStart = {},
+                        onStop = {},
+                        onBlackScreen = {},
+                        onScanQr = {},
+                        onCheckUpdates = {},
+                        onUpdateAction = {},
+                        onPostponeUpdate = {},
+                    )
+                }
+            }
+        }
+        for (t in AppTheme.entries) {
+            prepare(settings, shots[1])
+            AppState.updateLink { it.copy(status = LinkStatus.CONNECTING, pingMs = null) }
+            AppState.level.value = 0f
+            theme = t
+            version++
+            compose.mainClock.advanceTimeBy(600)
+            AppState.updateLink { it.copy(status = LinkStatus.CONNECTED, pingMs = 7) }
+            AppState.level.value = 0.62f
+            compose.mainClock.advanceTimeBy((paletteFor(t).motion.connectMs * 0.33f).toLong())
+            compose.onRoot().captureRoboImage("build/shots/connect-${t.id}.png")
+        }
+    }
 
     private fun drawAll(prefix: String, themes: List<AppTheme>) {
         val context = ApplicationProvider.getApplicationContext<Context>()

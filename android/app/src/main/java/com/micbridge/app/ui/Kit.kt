@@ -362,7 +362,12 @@ fun ThemedBackground(modifier: Modifier = Modifier, content: @Composable BoxScop
 @Composable
 fun rememberSlowClock(periodMs: Long, reverse: Boolean = false, tickMs: Long = 50): State<Float> {
     val t = remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(periodMs, reverse) {
+    val animations = LocalAnimations.current
+    LaunchedEffect(periodMs, reverse, animations) {
+        if (!animations) {
+            t.floatValue = 0.3f // "Remove animations" is on: the backdrop stands still
+            return@LaunchedEffect
+        }
         val start = System.nanoTime()
         while (true) {
             val ms = (System.nanoTime() - start) / 1_000_000L

@@ -2,13 +2,15 @@ package com.micbridge.app.ui
 
 import android.content.Context
 import android.os.BatteryManager
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -20,6 +22,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -48,14 +51,20 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
@@ -63,7 +72,9 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.layout.ContentScale
@@ -83,6 +94,8 @@ import com.micbridge.app.LinkStatus
 import com.micbridge.app.PairedPc
 import com.micbridge.app.R
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 /** A scrolling column of limited width, centred on wide screens. */
 @Composable
@@ -114,35 +127,43 @@ fun MicTab(
     val level by AppState.level.collectAsState()
     val update by AppState.update.collectAsState()
     val p = Palette.Current
+    val connectFx = rememberConnectFx(link.streaming && link.status == LinkStatus.CONNECTED, p.motion)
 
-    ScreenColumn {
-        if (paired.isEmpty()) {
-            UpdateCard(update, onUpdateAction, onPostponeUpdate)
-            Welcome(onScanQr, onEnterCode)
-        } else {
-            PcChip(settings.targetPc()?.name ?: "Вибери комп'ютер", link, onOpenComputers)
-            UpdateCard(update, onUpdateAction, onPostponeUpdate)
+    Box(Modifier.fillMaxSize()) {
+        ScreenColumn {
+            if (paired.isEmpty()) {
+                UpdateCard(update, onUpdateAction, onPostponeUpdate)
+                Welcome(onScanQr, onEnterCode)
+            } else {
+                PcChip(settings.targetPc()?.name ?: "Вибери комп'ютер", link, onOpenComputers)
+                UpdateCard(update, onUpdateAction, onPostponeUpdate)
 
-            val toggle = { if (link.streaming) onStop() else onStart() }
-            // during a call the button looks paused, like when the sound is off
-            val quiet = muted || link.inCall
-            if (p.banner) BannerHero(link, quiet, level, toggle) else Hero(link, quiet, level, toggle)
+                val toggle = { if (link.streaming) onStop() else onStart() }
+                // during a call the button looks paused, like when the sound is off
+                val quiet = muted || link.inCall
+                if (p.banner) BannerHero(link, quiet, level, connectFx, toggle) else Hero(link, quiet, level, connectFx, toggle)
 
-            if (p.look == Look.HUD) {
-                HudReadouts(link)
-                HudMenu(link.streaming, muted, onBlackScreen, onOpenComputers)
-            } else if (link.streaming) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SecondaryButton(
-                        if (muted) "Увімкнути звук" else "Вимкнути звук",
-                        onClick = { AppState.toggleMute() },
-                        modifier = Modifier.weight(1f),
-                        icon = Icons.Rounded.MicOff,
-                        height = 60.dp,
-                    )
-                    SecondaryButton("Чорний екран", onClick = onBlackScreen, modifier = Modifier.weight(1f), icon = Icons.Rounded.DarkMode, height = 60.dp)
+                if (p.look == Look.HUD) {
+                    HudReadouts(link)
+                    HudMenu(link.streaming, muted, onBlackScreen, onOpenComputers)
+                } else if (link.streaming) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        SecondaryButton(
+                            if (muted) "Увімкнути звук" else "Вимкнути звук",
+                            onClick = { AppState.toggleMute() },
+                            modifier = Modifier.weight(1f),
+                            icon = Icons.Rounded.MicOff,
+                            height = 60.dp,
+                        )
+                        SecondaryButton("Чорний екран", onClick = onBlackScreen, modifier = Modifier.weight(1f), icon = Icons.Rounded.DarkMode, height = 60.dp)
+                    }
                 }
             }
+        }
+        // effects over the whole screen: the scan line of the amber theme, the notice of the navy one
+        if (p.motion == Motion.HUD) ScanLine(connectFx)
+        if (p.motion == Motion.STEAM) {
+            ConnectNotice(connectFx, settings.targetPc()?.name ?: link.pcName ?: "Комп'ютер", Modifier.align(Alignment.BottomCenter))
         }
     }
 }
@@ -248,34 +269,139 @@ private fun statusTexts(link: LinkState, muted: Boolean): Pair<String, String> =
 }
 
 @Composable
-private fun Hero(link: LinkState, muted: Boolean, level: Float, onToggle: () -> Unit) {
+private fun Hero(link: LinkState, muted: Boolean, level: Float, connectFx: Animatable<Float, AnimationVector1D>, onToggle: () -> Unit) {
     val p = Palette.Current
-    val (title, subtitle) = statusTexts(link, muted)
+    val motion = p.motion
+    val animations = LocalAnimations.current
+    val texts = statusTexts(link, muted)
+    val fade = if (animations) motion.textFadeMs else 0
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        MicButton(link, muted, level, 230.dp, onToggle)
+        MicButton(link, muted, level, 230.dp, connectFx, onToggle)
         Spacer(Modifier.height(16.dp))
-        Heading(title, size = 22.sp, center = true)
-        Spacer(Modifier.height(6.dp))
-        Text(subtitle, color = p.textSecondary, fontSize = 14.sp, lineHeight = 20.sp, textAlign = TextAlign.Center)
+        when {
+            // the amber terminal types its new status, with a cursor
+            motion == Motion.HUD && animations -> {
+                TypewriterHeading(texts.first)
+                Spacer(Modifier.height(6.dp))
+                StatusLine(texts.second)
+            }
+            fade > 0 -> AnimatedContent(
+                texts,
+                transitionSpec = { fadeIn(tween(fade, fade)) togetherWith fadeOut(tween(fade)) },
+                contentKey = { it.first }, // a new ping alone changes the line in place
+                contentAlignment = Alignment.TopCenter,
+                label = "status",
+            ) { (title, subtitle) ->
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Heading(title, size = 22.sp, center = true)
+                    Spacer(Modifier.height(6.dp))
+                    StatusLine(subtitle)
+                }
+            }
+            else -> {
+                // the old launcher blinks its title twice on connecting; the others just change
+                val blink = if (motion == Motion.CLASSIC) Modifier.graphicsLayer { alpha = blinkAlpha(connectFx.value) } else Modifier
+                Heading(texts.first, modifier = blink, size = 22.sp, center = true)
+                Spacer(Modifier.height(6.dp))
+                StatusLine(texts.second)
+            }
+        }
         Spacer(Modifier.height(16.dp))
-        LevelBar(if (link.streaming && !muted) level else 0f)
+        LevelBar(
+            if (link.streaming && !muted) level else 0f,
+            running = link.streaming && !muted && link.status == LinkStatus.CONNECTED,
+        )
     }
 }
 
 @Composable
-fun LevelBar(level: Float, height: Dp = 10.dp, track: Color? = null) {
+private fun StatusLine(text: String) {
+    Text(text, color = Palette.Current.textSecondary, fontSize = 14.sp, lineHeight = 20.sp, textAlign = TextAlign.Center)
+}
+
+/** Prints a new title letter by letter with a cursor; the first title just appears. */
+@Composable
+private fun TypewriterHeading(text: String) {
+    var shown by remember { mutableStateOf(text) }
+    var first by remember { mutableStateOf(true) }
+    LaunchedEffect(text) {
+        if (first) {
+            first = false
+            shown = text
+            return@LaunchedEffect
+        }
+        for (i in 0..text.length) {
+            shown = text.take(i) + "_"
+            delay(40)
+        }
+        repeat(2) {
+            shown = text
+            delay(120)
+            shown = text + "_"
+            delay(120)
+        }
+        shown = text
+    }
+    Heading(shown, size = 22.sp, center = true)
+}
+
+/**
+ * The voice level. Old themes draw it in segments (blocks in the blocky one); in the blue-glass one a
+ * shine runs along it while the voice is sent.
+ */
+@Composable
+fun LevelBar(level: Float, height: Dp = 10.dp, track: Color? = null, running: Boolean = false) {
     val p = Palette.Current
     val anim by animateFloatAsState(level, tween(90), label = "levelBar")
-    val shape = if (p.radius == 0.dp) RectangleShape else RoundedCornerShape(50)
-    Box(Modifier.fillMaxWidth().height(height).clip(shape).background(track ?: (if (p.surfaceHigh.alpha < 1f) Color(0x33000000) else p.surfaceHigh))) {
-        Box(Modifier.fillMaxWidth(anim.coerceIn(0f, 1f)).height(height).clip(shape).background(p.live))
+    val segments = when (p.motion) {
+        Motion.HUD -> Triple(12, Color(0xFFFFA000), Color(0x26FFA000))
+        Motion.CLASSIC -> Triple(10, Color(0xFFA6C46A), Color(0xFF3E4637))
+        Motion.BLOCKS -> Triple(10, Color(0xFF52A535), Color(0xFF48494A))
+        else -> null
+    }
+    if (segments != null) {
+        val (count, on, off) = segments
+        val lit = (anim.coerceIn(0f, 1f) * count).roundToInt()
+        Row(Modifier.fillMaxWidth().height(height), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            for (i in 0 until count) Box(Modifier.weight(1f).fillMaxHeight().background(if (i < lit) on else off))
+        }
+    } else {
+        val shape = if (p.radius == 0.dp) RectangleShape else RoundedCornerShape(50)
+        Box(Modifier.fillMaxWidth().height(height).clip(shape).background(track ?: (if (p.surfaceHigh.alpha < 1f) Color(0x33000000) else p.surfaceHigh))) {
+            Box(Modifier.fillMaxWidth(anim.coerceIn(0f, 1f)).height(height).clip(shape).background(p.live))
+            if (p.motion == Motion.AERO && running && LocalAnimations.current) AeroShine(Modifier.matchParentSize())
+        }
+    }
+}
+
+/** A light running along the bar, like the progress bars of those years. */
+@Composable
+private fun AeroShine(modifier: Modifier) {
+    val t by rememberSlowClock(1100, tickMs = 40)
+    Canvas(modifier) {
+        val w = size.width * 0.3f
+        val x = -w + (size.width + w) * t
+        drawRect(
+            Brush.horizontalGradient(listOf(Color(0x00FFFFFF), Color(0x99FFFFFF), Color(0x00FFFFFF)), startX = x, endX = x + w),
+            Offset(x, 0f),
+            Size(w, size.height),
+        )
     }
 }
 
 /** Big round button; its glow follows the microphone level. Each theme draws it its own way. */
 @Composable
-private fun MicButton(link: LinkState, muted: Boolean, level: Float, diameter: Dp, onClick: () -> Unit) {
+private fun MicButton(
+    link: LinkState,
+    muted: Boolean,
+    level: Float,
+    diameter: Dp,
+    connectFx: Animatable<Float, AnimationVector1D>,
+    onClick: () -> Unit,
+) {
     val p = Palette.Current
+    val motion = p.motion
+    val animations = LocalAnimations.current
     val active = link.streaming
     val connected = link.status == LinkStatus.CONNECTED
     val target = if (active && !muted) level else 0f
@@ -286,15 +412,11 @@ private fun MicButton(link: LinkState, muted: Boolean, level: Float, diameter: D
         connected -> p.live
         else -> p.warn
     }
-    val color by animateColorAsState(stateColor, label = "micColor")
-    // the breathing rings belong to the glass theme only; other themes need no running animation here
-    val pulse = if (p.look == Look.GLASS) {
-        rememberInfiniteTransition(label = "pulse").animateFloat(
-            0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "pulseT",
-        ).value
-    } else {
-        0f
-    }
+    val color by animateColorAsState(stateColor, stateSpec(motion, animations), label = "micColor")
+    val press = remember { Animatable(1f) }
+    val scope = rememberCoroutineScope()
+    // the old themes show a pressed (or inverted) button for a moment
+    val down by remember { derivedStateOf { press.value < 0.9f } }
     val buttonShape: Shape = if (p.look == Look.CLASSIC) RectangleShape else CircleShape
 
     Box(Modifier.size(diameter), contentAlignment = Alignment.Center) {
@@ -302,19 +424,19 @@ private fun MicButton(link: LinkState, muted: Boolean, level: Float, diameter: D
             val outer = size.minDimension / 2f
             val base = outer * 0.64f
             val glow = base + (outer - base) * animLevel
-            if (p.look == Look.GLASS) {
-                // two rings breathing outwards
-                for (k in 0..1) {
-                    val t = (pulse + k * 0.5f) % 1f
-                    drawCircle(Color.White.copy(alpha = 0.35f * (1f - t)), radius = base * (0.95f + 0.6f * t), style = Stroke(2.dp.toPx()))
-                }
-            }
             if (p.look != Look.CLASSIC) {
                 drawCircle(color.copy(alpha = 0.10f), radius = glow)
                 drawCircle(color.copy(alpha = 0.20f), radius = base + (glow - base) * 0.55f)
             }
+            drawVoice(motion, base, animLevel, p.live)
+            drawConnect(motion, base, connectFx.value, p.live, p.accent)
+            if (motion == Motion.AERO) {
+                // the blue glow of a pressed glass button
+                val a = track(press.value, 0f to 0f, .3f to .55f, 1f to 0f)
+                if (a > 0f) drawCircle(Color(0xFF6EBEFF).copy(alpha = a), radius = base + 3.5.dp.toPx(), style = Stroke(7.dp.toPx()))
+            }
         }
-        var m = Modifier.size(diameter * 0.64f).clip(buttonShape)
+        var m = Modifier.graphicsLayer { pressTransform(motion, press.value) }.size(diameter * 0.64f).clip(buttonShape)
         val iconTint: Color
         when (p.look) {
             Look.GLASS -> {
@@ -330,21 +452,42 @@ private fun MicButton(link: LinkState, muted: Boolean, level: Float, diameter: D
                         center = Offset.Unspecified,
                     ),
                 ).border(1.dp, Color(0xFF1B4F8A), buttonShape)
+                    .drawWithContent {
+                        drawContent()
+                        // a glint running over the glass when the computer answers
+                        val t = connectFx.value
+                        if (t < 1f) {
+                            val x = -0.3f * size.width + 1.6f * size.width * androidx.compose.animation.core.FastOutSlowInEasing.transform(t)
+                            val w = size.width * 0.16f
+                            val band = Path().apply {
+                                moveTo(x + w * 0.6f, 0f)
+                                lineTo(x + w * 1.6f, 0f)
+                                lineTo(x + w, size.height)
+                                lineTo(x, size.height)
+                                close()
+                            }
+                            drawPath(band, Color(0x99FFFFFF))
+                        }
+                    }
                 iconTint = Color.White
             }
             Look.HUD -> {
-                m = m.background(Color(0x14FFA000)).border(2.dp, color, buttonShape)
-                iconTint = color
+                m = m.background(if (down) Color(0xFFFFA000) else Color(0x14FFA000)).border(2.dp, color, buttonShape)
+                iconTint = if (down) Color.Black else color
             }
             Look.CLASSIC -> {
-                m = m.background(if (active && connected) p.select else p.surfaceHigh).bevel(raised = true, light = p.bevelLight, dark = p.bevelDark, width = 2.dp)
+                m = m.background(if (active && connected) p.select else p.surfaceHigh).bevel(raised = !down, light = p.bevelLight, dark = p.bevelDark, width = 2.dp)
                 iconTint = Color.White
             }
             Look.STEAM -> {
                 m = m.background(
                     if (active && connected && !muted) Brush.linearGradient(listOf(Color(0xFF6FA720), Color(0xFF4E7F17)))
                     else Brush.linearGradient(listOf(Color(0xFF2A475E), Color(0xFF2A475E))),
-                )
+                ).drawWithContent {
+                    drawContent()
+                    val a = track(press.value, 0f to 0f, .3f to .3f, 1f to 0f)
+                    if (a > 0f) drawRect(Color.White.copy(alpha = a))
+                }
                 iconTint = Color.White
             }
             else -> {
@@ -352,7 +495,11 @@ private fun MicButton(link: LinkState, muted: Boolean, level: Float, diameter: D
                 iconTint = p.onAccent
             }
         }
-        Box(m.clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
+        val tap = {
+            if (animations) scope.launch { press.press(motion) }
+            onClick()
+        }
+        Box(m.clickable(role = Role.Button, onClick = tap), contentAlignment = Alignment.Center) {
             Icon(
                 if (active && muted) Icons.Rounded.MicOff else Icons.Rounded.Mic,
                 contentDescription = if (active) "Зупинити трансляцію" else "Почати трансляцію",
@@ -365,10 +512,13 @@ private fun MicButton(link: LinkState, muted: Boolean, level: Float, diameter: D
 
 /** Blocky-launcher theme: a picture on top and a big green button under it. */
 @Composable
-private fun BannerHero(link: LinkState, muted: Boolean, level: Float, onToggle: () -> Unit) {
+private fun BannerHero(link: LinkState, muted: Boolean, level: Float, connectFx: Animatable<Float, AnimationVector1D>, onToggle: () -> Unit) {
     val (title, subtitle) = statusTexts(link, muted)
     val image = ImageBitmap.imageResource(R.drawable.banner_blocks)
     val painter = remember(image) { BitmapPainter(image, filterQuality = FilterQuality.None) }
+    val animations = LocalAnimations.current
+    val press = remember { Animatable(1f) }
+    val scope = rememberCoroutineScope()
     Box(
         Modifier
             .fillMaxWidth()
@@ -378,6 +528,8 @@ private fun BannerHero(link: LinkState, muted: Boolean, level: Float, onToggle: 
     ) {
         Image(painter, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.35f to Color.Transparent, 1f to Color(0xCC000000))))
+        // square bits jump out of the picture when the computer answers
+        Canvas(Modifier.matchParentSize()) { drawBlocks(connectFx.value, Offset(size.width / 2, size.height * 0.38f), Color(0xFF52A535)) }
         Column(Modifier.align(Alignment.BottomStart).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val shadow = LocalTextStyle.current.copy(shadow = Shadow(Color(0xBF000000), blurRadius = 8f))
             Text(subtitle.uppercase(), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp, style = shadow)
@@ -385,11 +537,53 @@ private fun BannerHero(link: LinkState, muted: Boolean, level: Float, onToggle: 
             LevelBar(if (link.streaming && !muted) level else 0f, height = 8.dp, track = Color(0x8C000000))
         }
     }
-    val live = link.streaming
-    if (live) {
-        SecondaryButton("Зупинити", onClick = onToggle, modifier = Modifier.fillMaxWidth(), height = 64.dp, fontSize = 20.sp)
-    } else {
-        PrimaryButton("Почати трансляцію", onClick = onToggle, modifier = Modifier.fillMaxWidth(), height = 64.dp, fontSize = 20.sp)
+    val tap = {
+        if (animations) scope.launch { press.press(Motion.BLOCKS) }
+        onToggle()
+    }
+    // the button drops by a few pixels when pressed, like a block button
+    Box(Modifier.graphicsLayer { pressTransform(Motion.BLOCKS, press.value) }) {
+        if (link.streaming) {
+            SecondaryButton("Зупинити", onClick = tap, modifier = Modifier.fillMaxWidth(), height = 64.dp, fontSize = 20.sp)
+        } else {
+            PrimaryButton("Почати трансляцію", onClick = tap, modifier = Modifier.fillMaxWidth(), height = 64.dp, fontSize = 20.sp)
+        }
+    }
+}
+
+/** Amber theme: a bright line runs down the screen, like the sweep of an old monitor. */
+@Composable
+private fun ScanLine(connectFx: Animatable<Float, AnimationVector1D>) {
+    Canvas(Modifier.fillMaxSize()) {
+        val t = connectFx.value
+        if (t < 1f) {
+            val y = size.height * t
+            val band = 24.dp.toPx()
+            drawRect(Color(0x1FFFA000), Offset(0f, y - band), Size(size.width, band))
+            drawRect(Color(0xCCFFA000), Offset(0f, y), Size(size.width, 2.dp.toPx()))
+        }
+    }
+}
+
+/** Navy theme: "connected" slides up from the bottom for a moment, like a friend coming online. */
+@Composable
+private fun ConnectNotice(connectFx: Animatable<Float, AnimationVector1D>, name: String, modifier: Modifier) {
+    val showing by remember { derivedStateOf { connectFx.value < 1f } }
+    if (showing) {
+        Row(
+            modifier
+                .padding(16.dp)
+                .fillMaxWidth()
+                .graphicsLayer { translationY = track(connectFx.value, 0f to 1f, .15f to 0f, .85f to 0f, 1f to 1f) * 160.dp.toPx() }
+                .background(Color(0xFF2A475E))
+                .drawBehind { drawRect(Color(0xFF5BA32B), size = Size(3.dp.toPx(), size.height)) }
+                .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Rounded.Computer, contentDescription = null, tint = Color(0xFF66C0F4), modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(10.dp))
+            Text("«$name» підключено", color = Color(0xFFC7D5E0), fontSize = 14.sp)
+        }
     }
 }
 
