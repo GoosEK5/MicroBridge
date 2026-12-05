@@ -49,6 +49,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -100,7 +101,9 @@ import com.micbridge.app.tr
 /** A scrolling column of limited width, centred on wide screens. */
 @Composable
 fun ScreenColumn(content: @Composable ColumnScope.() -> Unit) {
-    Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
+    // the screenshot test opens a page already scrolled to the bottom; the app never does
+    val start = if (LocalStartAtEnd.current) Int.MAX_VALUE else 0
+    Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState(start)), contentAlignment = Alignment.TopCenter) {
         Column(
             Modifier.widthIn(max = 600.dp).fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -108,6 +111,9 @@ fun ScreenColumn(content: @Composable ColumnScope.() -> Unit) {
         )
     }
 }
+
+/** Screenshot tests only: pages start scrolled to the end (the scroll is clamped on first layout). */
+internal val LocalStartAtEnd = staticCompositionLocalOf { false }
 
 @Composable
 fun MicTab(

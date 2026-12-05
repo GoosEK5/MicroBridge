@@ -14,10 +14,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.hasAnyDescendant
-import androidx.compose.ui.test.hasScrollAction
+import com.micbridge.app.ui.LocalStartAtEnd
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -184,6 +182,7 @@ class ScreenshotTest {
         compose.setContent {
             MicBridgeTheme(theme) {
                 key(version) {
+                  CompositionLocalProvider(LocalStartAtEnd provides shot.end) {
                     MainScreen(
                         settings = settings,
                         theme = theme,
@@ -199,6 +198,7 @@ class ScreenshotTest {
                         initialSub = shot.sub,
                         initialPendingTheme = if (shot.ask) AppTheme.SUMMER else null,
                     )
+                  }
                 }
             }
         }
@@ -214,11 +214,6 @@ class ScreenshotTest {
                     shot = s
                     version++
                     compose.mainClock.advanceTimeBy(1200)
-                    if (s.end) {
-                        val footer = hasText("GoosEK5", substring = true)
-                        compose.onNode(hasScrollAction() and hasAnyDescendant(footer)).performScrollToNode(footer)
-                        compose.mainClock.advanceTimeBy(600)
-                    }
                     compose.onRoot().captureRoboImage("build/shots/$prefix$tag-${t.id}-${s.name}.png")
                     if (language != "uk") collectLeftovers("$language ${s.name}")
                 }
