@@ -37,6 +37,9 @@ public static class Protocol
     public const byte TSecure = 14;
     public const byte TPairRequest = 15;
 
+    /// <summary>A shared setting inside SECURE: [key length][key][value], e.g. theme = glass.</summary>
+    public const byte TPref = 16;
+
     public const byte RejectNotPaired = 1;
     public const byte RejectNoSession = 2;
     public const byte RejectPairingRequired = 3;
@@ -76,6 +79,30 @@ public static class Protocol
     public static byte[] Reject(byte reason) => new[] { Magic, TReject, reason };
 
     public static byte[] Mute(bool muted) => new[] { Magic, TMute, muted ? (byte)1 : (byte)0 };
+
+    public static byte[] Pref(string key, string value)
+    {
+        byte[] k = System.Text.Encoding.UTF8.GetBytes(key);
+        byte[] v = System.Text.Encoding.UTF8.GetBytes(value);
+        if (k.Length > 32) Array.Resize(ref k, 32);
+        if (v.Length > 64) Array.Resize(ref v, 64);
+        var packet = new byte[3 + k.Length + v.Length];
+        packet[0] = Magic;
+        packet[1] = TPref;
+        packet[2] = (byte)k.Length;
+        k.CopyTo(packet, 3);
+        v.CopyTo(packet, 3 + k.Length);
+        return packet;
+    }
+
+    /// <summary>Key and value of a PREF packet, or null if it is malformed.</summary>
+    public static (string Key, string Value)? ParsePref(ReadOnlySpan<byte> p)
+    {
+        if (p.Length < 3) return null;
+        int kl = p[2];
+        if (3 + kl > p.Length) return null;
+        return (System.Text.Encoding.UTF8.GetString(p.Slice(3, kl)), System.Text.Encoding.UTF8.GetString(p.Slice(3 + kl)));
+    }
 
     public static byte[] Welcome(string pcName)
     {

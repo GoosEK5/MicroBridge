@@ -36,6 +36,7 @@ import com.micbridge.app.net.PairingInfo
 import com.micbridge.app.ui.BlackScreen
 import com.micbridge.app.ui.MainScreen
 import com.micbridge.app.ui.MicBridgeTheme
+import com.micbridge.app.ui.paletteFor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -89,7 +90,19 @@ class MainActivity : ComponentActivity() {
                 if (visible && System.currentTimeMillis() - settings.lastUpdateCheck > 6 * 3600_000L) checkUpdates(manual = false)
             }
 
-            val light = theme == AppTheme.LIGHT
+            // A theme chosen on the PC with "both": change it here too, without asking again.
+            val incoming by AppState.incomingPref.collectAsState()
+            LaunchedEffect(incoming) {
+                val pref = incoming ?: return@LaunchedEffect
+                if (pref.key == "theme") {
+                    AppTheme.fromId(pref.value)?.let {
+                        theme = it
+                        settings.theme = it
+                    }
+                }
+            }
+
+            val light = paletteFor(theme).isLight
             DisposableEffect(light) {
                 // Dark status bar icons on the light theme, light icons otherwise.
                 val transparent = android.graphics.Color.TRANSPARENT
@@ -117,9 +130,10 @@ class MainActivity : ComponentActivity() {
                     MainScreen(
                         settings = settings,
                         theme = theme,
-                        onThemeChange = {
-                            theme = it
-                            settings.theme = it
+                        onThemeChange = { newTheme, sendToPc ->
+                            theme = newTheme
+                            settings.theme = newTheme
+                            if (sendToPc) AppState.sendPref("theme", newTheme.id)
                         },
                         onStart = { startStreaming() },
                         onStop = { StreamService.stop(this@MainActivity) },

@@ -1,0 +1,334 @@
+package com.micbridge.app.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Palette as PaletteIcon
+import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.Icon
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.micbridge.app.AppSettings
+import com.micbridge.app.AppState
+import com.micbridge.app.AppTheme
+import com.micbridge.app.MicSource
+import com.micbridge.app.Updates
+
+@Composable
+fun SettingsTab(
+    settings: AppSettings,
+    theme: AppTheme,
+    onOpen: (Sub) -> Unit,
+    onCheckUpdates: () -> Unit,
+    onUpdateAction: () -> Unit,
+    onPostponeUpdate: () -> Unit,
+) {
+    val p = Palette.Current
+    val update by AppState.update.collectAsState()
+    var noiseSuppression by remember { mutableStateOf(settings.noiseSuppression) }
+    var autoGain by remember { mutableStateOf(settings.autoGain) }
+    var autoBlack by remember { mutableStateOf(settings.autoBlackScreen) }
+
+    ScreenColumn {
+        Heading("Налаштування")
+        UpdateCard(update, onUpdateAction, onPostponeUpdate)
+
+        Group("Звук") {
+            ListRow("Режим мікрофона", Icons.Rounded.Mic, onClick = { onOpen(Sub.MIC_MODE) }) { Value(settings.micSource.title) }
+            RowDivider()
+            ListRow("Шумозаглушення телефона", Icons.Rounded.GraphicEq) {
+                ThemedToggle(noiseSuppression) {
+                    noiseSuppression = it
+                    settings.noiseSuppression = it
+                    AppState.bumpAudioConfig()
+                }
+            }
+            RowDivider()
+            ListRow("Автопідсилення", Icons.Rounded.Tune) {
+                ThemedToggle(autoGain) {
+                    autoGain = it
+                    settings.autoGain = it
+                    AppState.bumpAudioConfig()
+                }
+            }
+        }
+        Group("Екран") {
+            ListRow("Чорний екран сам через 5 с", Icons.Rounded.DarkMode, subtitle = "Економить батарею; двічі торкнись, щоб вийти") {
+                ThemedToggle(autoBlack) {
+                    autoBlack = it
+                    settings.autoBlackScreen = it
+                }
+            }
+        }
+        Group("Вигляд") {
+            ListRow("Тема", Icons.Rounded.PaletteIcon, onClick = { onOpen(Sub.THEMES) }) { Value(theme.title) }
+            RowDivider()
+            ListRow("Мова", Icons.Rounded.Language) { Value("Українська") }
+        }
+        Group("Програма") {
+            ListRow("Оновлення", Icons.Rounded.SystemUpdate, onClick = onCheckUpdates) { Value("Перевірити") }
+            RowDivider()
+            ListRow("Допомога й питання", Icons.AutoMirrored.Rounded.HelpOutline, onClick = { onOpen(Sub.HELP) }) { Value("") }
+        }
+        Text(
+            "Підсилення, шумовий поріг і фільтр гулу — у програмі на ПК.",
+            color = p.textSecondary, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(horizontal = 4.dp),
+        )
+        Text(
+            "MicBridge ${Updates.current}\nСтворено з допомогою Claude (Anthropic)",
+            color = p.textMuted, fontSize = 12.sp, lineHeight = 18.sp, textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+        )
+    }
+}
+
+@Composable
+private fun Group(title: String, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionLabel(title, Modifier.padding(start = 4.dp, top = 4.dp))
+        Card(padding = 0.dp) {
+            Column(Modifier.padding(vertical = 4.dp)) { content() }
+        }
+    }
+}
+
+@Composable
+private fun Value(text: String) {
+    val p = Palette.Current
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (text.isNotEmpty()) Text(text, color = p.textSecondary, fontSize = 14.sp)
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = p.textSecondary, modifier = Modifier.size(20.dp))
+    }
+}
+
+/** Title row of a sub-screen with a way back. */
+@Composable
+fun SubHeader(title: String, onBack: () -> Unit) {
+    Row(
+        Modifier
+            .heightIn(min = 44.dp)
+            .clickable(role = Role.Button, onClick = onBack)
+            .padding(end = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Назад", tint = linkColor(), modifier = Modifier.size(22.dp))
+        Spacer(Modifier.width(6.dp))
+        Text("Налаштування", color = linkColor(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+    }
+    Heading(title)
+}
+
+// ------------------------------------------------------------------ themes
+
+@Composable
+fun ThemesScreen(current: AppTheme, onBack: () -> Unit, onPick: (AppTheme) -> Unit) {
+    ScreenColumn {
+        SubHeader("Тема", onBack)
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val columns = if (maxWidth >= 520.dp) 4 else if (maxWidth >= 330.dp) 3 else 2
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                AppTheme.entries.chunked(columns).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        row.forEach { t -> ThemeCard(t, t == current, Modifier.weight(1f)) { onPick(t) } }
+                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThemeCard(theme: AppTheme, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val p = Palette.Current
+    val t = paletteFor(theme)
+    val shape = if (p.radius == 0.dp) RectangleShape else RoundedCornerShape(p.radius.coerceAtMost(16.dp))
+    val previewBg = when (t.look) {
+        Look.GLASS -> Brush.linearGradient(listOf(Color(0xFFC2185B), Color(0xFF3949AB), Color(0xFF00897B)))
+        Look.STEAM -> Brush.verticalGradient(listOf(Color(0xFF2A475E), Color(0xFF1B2838)))
+        Look.AERO -> Brush.verticalGradient(listOf(Color(0xFFB2CDE8), Color(0xFFFFFFFF)))
+        Look.HUD -> Brush.radialGradient(listOf(Color(0xFF2B1B05), Color.Black), center = Offset(0f, 0f), radius = 300f)
+        Look.LAUNCHER -> Brush.verticalGradient(listOf(Color(0xFF5E9BE6), Color(0xFF5DA130), Color(0xFF6B4A2E)))
+        else -> Brush.linearGradient(listOf(t.bg, t.bg))
+    }
+    Column(
+        modifier
+            .clip(shape)
+            .background(if (p.surface.alpha < 1f) Color(0x33000000) else p.surface)
+            .border(2.dp, if (selected) linkColor() else p.outline, shape)
+            .clickable(role = Role.RadioButton, onClick = onClick)
+            .padding(8.dp),
+    ) {
+        Box(Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(6.dp)).background(previewBg).padding(8.dp)) {
+            Box(Modifier.width(36.dp).height(5.dp).background(t.textPrimary.copy(alpha = 0.85f)).align(Alignment.TopStart))
+            Row(Modifier.align(Alignment.BottomStart).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(18.dp).clip(if (t.radius == 0.dp) RectangleShape else CircleShape).background(t.accent))
+                Spacer(Modifier.width(6.dp))
+                Box(Modifier.weight(1f).height(5.dp).background(t.live))
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(theme.title, color = p.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(theme.tag, color = p.textSecondary, fontSize = 11.sp, maxLines = 1)
+    }
+}
+
+// ------------------------------------------------------------------ microphone mode
+
+@Composable
+fun MicModeScreen(settings: AppSettings, onBack: () -> Unit) {
+    val p = Palette.Current
+    var micSource by remember { mutableStateOf(settings.micSource) }
+    ScreenColumn {
+        SubHeader("Режим мікрофона", onBack)
+        Card(padding = 0.dp) {
+            Column(Modifier.padding(vertical = 4.dp)) {
+                MicSource.entries.forEachIndexed { i, source ->
+                    if (i > 0) RowDivider()
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable(role = Role.RadioButton) {
+                                micSource = source
+                                settings.micSource = source
+                                AppState.bumpAudioConfig()
+                            }
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(
+                            selected = source == micSource,
+                            onClick = null,
+                            colors = RadioButtonDefaults.colors(selectedColor = linkColor(), unselectedColor = p.textSecondary),
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(source.title, color = p.textPrimary, fontWeight = FontWeight.Medium)
+                            Text(source.subtitle, color = p.textSecondary, fontSize = 13.sp, lineHeight = 18.sp)
+                        }
+                    }
+                }
+            }
+        }
+        Text(
+            "Якщо голос тихий, спробуй «Голос». Якщо звучить як у робота — «Стандартний» і вимкни шумозаглушення тут: на ПК воно краще.",
+            color = p.textSecondary, fontSize = 13.sp, lineHeight = 19.sp, modifier = Modifier.padding(horizontal = 4.dp),
+        )
+    }
+}
+
+// ------------------------------------------------------------------ help
+
+/** Short answers; the Windows app shows the same ones. Pictures come later. */
+val Faq: List<Pair<String, List<String>>> = listOf(
+    "Як під'єднати телефон уперше" to listOf(
+        "Відкрий MicBridge на ПК — на головній буде QR-код.",
+        "На телефоні натисни «Сканувати QR-код» і наведи камеру.",
+        "Готово: далі телефон знаходить ПК сам.",
+    ),
+    "Мене не чути в Discord, Zoom чи Telegram" to listOf(
+        "У програмі, де тебе не чути, відкрий налаштування голосу.",
+        "Вибери мікрофон «CABLE Output (VB-Audio Virtual Cable)».",
+        "Або натисни в MicBridge на ПК «Зробити мікрофоном за замовчуванням».",
+    ),
+    "Голос тихий або звучить як у робота" to listOf(
+        "У MicBridge на ПК → Звук натисни «Скинути налаштування звуку».",
+        "У Discord вимкни його власне шумозаглушення — MicBridge уже прибирає шум.",
+        "Говори в навушниках, щоб телефон не чув динаміків.",
+    ),
+    "Як під'єднати по USB-кабелю" to listOf(
+        "На телефоні: Налаштування → Про телефон → 7 разів торкнись «Номер збірки», потім у «Для розробників» увімкни «Налагодження по USB».",
+        "У MicBridge на ПК → Під'єднання натисни «Завантажити ADB» (лише перший раз).",
+        "Під'єднай кабель, постав «Завжди дозволяти» й натисни «Дозволити».",
+        "На телефоні у «Комп'ютерах» вибери «USB-кабель» і натисни мікрофон.",
+    ),
+    "Велика затримка" to listOf(
+        "По кабелю затримка найменша.",
+        "У Wi‑Fi стань ближче до роутера або під'єднай ПК до роутера кабелем.",
+    ),
+    "Телефон не бачить комп'ютер у Wi‑Fi" to listOf(
+        "Телефон і ПК мають бути в одній мережі (не гостьовій).",
+        "У MicBridge на ПК → Під'єднання перевір, що брандмауер пропускає програму.",
+        "Або введи адресу ПК вручну у «Комп'ютерах».",
+    ),
+    "Як змінити тему одразу на обох" to listOf(
+        "Під'єднай телефон до ПК і вибери тему на будь-якому з них.",
+        "MicBridge запитає «На обох?» — натисни «На обох».",
+        "Галочка «Запам'ятати вибір» прибирає це питання надалі.",
+    ),
+)
+
+@Composable
+fun HelpScreen(onBack: () -> Unit) {
+    val p = Palette.Current
+    var open by remember { mutableIntStateOf(-1) }
+    ScreenColumn {
+        SubHeader("Допомога", onBack)
+        Text("Короткі відповіді. Натисни питання, щоб розгорнути.", color = p.textSecondary, fontSize = 14.sp)
+        Faq.forEachIndexed { i, (question, steps) ->
+            Card(padding = 0.dp) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .clickable(role = Role.Button) { open = if (open == i) -1 else i }
+                        .padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(question, color = p.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Icon(if (open == i) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = null, tint = p.textSecondary)
+                }
+                if (open == i) {
+                    Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
+                        Steps(steps.map { it to null })
+                    }
+                }
+            }
+        }
+    }
+}

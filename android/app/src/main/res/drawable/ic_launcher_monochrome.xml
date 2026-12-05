@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One-colour version for Android's themed icons: outline phone, microphone, waves. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:translateX="9"
+        android:translateY="5.9"
+        android:scaleX="0.6875"
+        android:scaleY="0.6875">
+        <group
+            android:pivotX="56"
+            android:pivotY="64"
+            android:rotation="-14">
+            <path
+                android:pathData="M45,18 H67 A12,12 0 0 1 79,30 V98 A12,12 0 0 1 67,110 H45 A12,12 0 0 1 33,98 V30 A12,12 0 0 1 45,18 Z"
+                android:strokeColor="#FFFFFFFF"
+                android:strokeWidth="7" />
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M56,34 A8,8 0 0 1 64,42 V56 A8,8 0 0 1 48,56 V42 A8,8 0 0 1 56,34 Z" />
+            <path
+                android:pathData="M44,58 A12,12 0 0 0 68,58 M56,70 V78 M92,50 A18,18 0 0 1 92,78 M103,40 A32,32 0 0 1 103,88"
+                android:strokeColor="#FFFFFFFF"
+                android:strokeLineCap="round"
+                android:strokeWidth="6" />
+        </group>
+    </group>
+</vector>

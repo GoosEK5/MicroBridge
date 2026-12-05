@@ -8,11 +8,28 @@ import org.json.JSONObject
 
 enum class ConnectionMode { WIFI, USB }
 
-enum class AppTheme(val title: String) {
-    DARK("Темна"),
-    LIGHT("Світла"),
-    CHRISTMAS("Різдвяна"),
+/** The id is shared with the Windows app (theme sync); the enum name is what is stored here. */
+enum class AppTheme(val id: String, val title: String, val tag: String) {
+    DARK("dark", "Темна", "класика"),
+    LIGHT("light", "Світла", "класика"),
+    CHRISTMAS("xmas", "Різдвяна", "святкова"),
+    SUMMER("summer", "Літо", "сонце й море"),
+    INDIGO("indigo", "Індиго", "нічний чат"),
+    GLASS("glass", "Прозора", "скло й рух"),
+    AERO("aero", "Сімка", "блакитне скло"),
+    AMBER("amber", "Бурштин", "ретро-меню"),
+    OLIVE("olive", "Олива", "класичний лаунчер"),
+    NAVY("navy", "Сапфір", "сучасний лаунчер"),
+    PIXEL("pixel", "Піксель", "блоковий лаунчер"),
+    ;
+
+    companion object {
+        fun fromId(id: String): AppTheme? = entries.firstOrNull { it.id == id || it.name.equals(id, ignoreCase = true) }
+    }
 }
+
+/** What to do with a theme (later: language) changed while a PC is connected. */
+enum class SyncChoice { ASK, BOTH, LOCAL }
 
 enum class MicSource(val androidSource: Int, val title: String, val subtitle: String) {
     VOICE(
@@ -141,6 +158,11 @@ class AppSettings(context: Context) {
     var theme: AppTheme
         get() = enumOr(prefs.getString("theme", null), AppTheme.DARK)
         set(value) = prefs.edit().putString("theme", value.name).apply()
+
+    /** Theme changed while connected: ask, or always change it on both, or only here. */
+    var themeSync: SyncChoice
+        get() = enumOr(prefs.getString("themeSync", null), SyncChoice.ASK)
+        set(value) = prefs.edit().putString("themeSync", value.name).apply()
 
     var autoGain: Boolean
         get() = prefs.getBoolean("agc", false)

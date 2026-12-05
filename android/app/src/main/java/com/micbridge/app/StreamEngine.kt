@@ -52,6 +52,7 @@ class StreamEngine(private val context: Context) {
         running = true
         AppState.muted.value = false
         lastSentMute = false
+        AppState.outgoingPrefs.clear() // nothing stale from an earlier session
         AppState.updateLink { LinkState(streaming = true, status = LinkStatus.CONNECTING) }
         thread(name = "MicBridge-capture") { captureLoop() }
         thread(name = "MicBridge-net") { netLoop() }
@@ -162,6 +163,12 @@ class StreamEngine(private val context: Context) {
                                 if (muted != lastSentMute) {
                                     lastSentMute = muted
                                     muteResends = 3
+                                }
+                                // a shared setting (theme): sent twice, a lost UDP packet must not lose it
+                                while (true) {
+                                    val p = AppState.outgoingPrefs.poll() ?: break
+                                    val msg = Protocol.pref(p.first, p.second)
+                                    repeat(2) { l.seal(msg)?.let { s -> t.send(s) } }
                                 }
                                 if (muteResends > 0) {
                                     muteResends--
@@ -337,6 +344,13 @@ class StreamEngine(private val context: Context) {
                         // muted or unmuted on the PC (Ctrl+Alt+M): the same switch here
                         lastSentMute = im.muted
                         AppState.muted.value = im.muted
+                    }
+                    is Protocol.Pref -> {
+                        // the same value sent twice arrives twice: pass it on once
+                        val last = AppState.incomingPref.value
+                        if (last == null || last.key != im.key || last.value != im.value || System.nanoTime() - last.at > 2_000_000_000L) {
+                            AppState.incomingPref.value = PrefEvent(im.key, im.value)
+                        }
                     }
                     else -> {}
                 }

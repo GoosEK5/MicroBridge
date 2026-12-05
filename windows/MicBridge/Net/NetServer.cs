@@ -103,6 +103,9 @@ public sealed class NetServer : IDisposable
     /// <summary>The phone muted or unmuted itself (the mute switch is shared by both sides).</summary>
     public event Action<bool>? MuteReceived;
 
+    /// <summary>A shared setting from the phone (theme, later language).</summary>
+    public event Action<string, string>? PrefReceived;
+
     /// <summary>
     /// A phone wants to pair (it tapped "Сполучити") or knocked with an old key.
     /// The bool is true for the old-key case.
@@ -142,6 +145,21 @@ public sealed class NetServer : IDisposable
         active.Send(packet);
         active.Send(packet);
     }
+
+    /// <summary>Sends a shared setting (e.g. theme) to the connected phone; twice, as UDP may lose one.</summary>
+    public bool SendPref(string key, string value)
+    {
+        IClientChannel? active;
+        lock (_gate) active = _active;
+        if (active == null || !active.IsSecure) return false;
+        byte[] packet = Protocol.Pref(key, value);
+        active.Send(packet);
+        active.Send(packet);
+        return true;
+    }
+
+    private string _lastPref = "";
+    private long _lastPrefAt;
 
     /// <summary>Sent to the phone in every PONG so it can show that the PC muted it.</summary>
     public bool PcMuted { get; set; }
@@ -419,6 +437,20 @@ public sealed class NetServer : IDisposable
 
             case Protocol.TMute:
                 if (p.Length >= 3 && IsActiveOrClaim(ch)) MuteReceived?.Invoke(p[2] != 0);
+                break;
+
+            case Protocol.TPref:
+                if (!ch.IsSecure || !IsActiveOrClaim(ch)) break;
+                if (Protocol.ParsePref(p) is (string key, string value))
+                {
+                    // the phone sends it twice: pass it on once
+                    string id = key + "=" + value;
+                    long now = Environment.TickCount64;
+                    if (id == _lastPref && now - Interlocked.Read(ref _lastPrefAt) < 2000) break;
+                    _lastPref = id;
+                    Interlocked.Exchange(ref _lastPrefAt, now);
+                    PrefReceived?.Invoke(key, value);
+                }
                 break;
 
             case Protocol.TBye:

@@ -17,6 +17,9 @@ data class LinkState(
     val hint: String? = null,
 )
 
+/** A setting changed on the PC that should change here too. */
+data class PrefEvent(val key: String, val value: String, val at: Long = System.nanoTime())
+
 /** Process-wide state shared by the UI and the streaming service. */
 object AppState {
     private val _link = MutableStateFlow(LinkState())
@@ -39,6 +42,12 @@ object AppState {
     /** The app's own update (see Updates.kt). */
     val update = MutableStateFlow<UpdateState>(UpdateState.None)
 
+    /** Shared settings to send to the PC (theme now, language later); the stream engine sends them. */
+    val outgoingPrefs = java.util.concurrent.ConcurrentLinkedQueue<Pair<String, String>>()
+
+    /** The last shared setting the PC sent (e.g. the user picked "both" there). */
+    val incomingPref = MutableStateFlow<PrefEvent?>(null)
+
     /** Bumped when a PC is paired, forgotten or selected, so the screen re-reads the list. */
     val pairingVersion = MutableStateFlow(0)
 
@@ -48,6 +57,9 @@ object AppState {
     }
 
     fun toggleMute() = muted.update { !it }
+    fun sendPref(key: String, value: String) {
+        outgoingPrefs.add(key to value)
+    }
     fun bumpAudioConfig() = audioConfigVersion.update { it + 1 }
     fun bumpConnection() = connectionVersion.update { it + 1 }
     fun bumpPairing() = pairingVersion.update { it + 1 }

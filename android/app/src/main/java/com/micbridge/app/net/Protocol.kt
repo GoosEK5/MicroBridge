@@ -40,6 +40,9 @@ object Protocol {
     const val T_SECURE: Byte = 14
     const val T_PAIR_REQUEST: Byte = 15
 
+    // a shared setting (inside SECURE): [key length][key][value], e.g. theme = glass
+    const val T_PREF: Byte = 16
+
     const val REJECT_NOT_PAIRED = 1
     const val REJECT_NO_SESSION = 2
     const val REJECT_PAIRING_REQUIRED = 3
@@ -78,6 +81,12 @@ object Protocol {
 
     fun bye(): ByteArray = byteArrayOf(MAGIC, T_BYE)
 
+    fun pref(key: String, value: String): ByteArray {
+        val k = utf8(key, 32)
+        val v = utf8(value, 64)
+        return ByteBuffer.allocate(3 + k.size + v.size).put(MAGIC).put(T_PREF).put(k.size.toByte()).put(k).put(v).array()
+    }
+
     fun writeAudioHeader(buf: ByteArray, seq: Int, flags: Int) {
         buf[0] = MAGIC
         buf[1] = T_AUDIO
@@ -96,6 +105,7 @@ object Protocol {
     class Welcome2(val pcNonce: ByteArray, val proof: ByteArray, val pcName: String) : Message
     data class Reject(val reason: Int) : Message
     data object Secure : Message
+    data class Pref(val key: String, val value: String) : Message
 
     fun parse(data: ByteArray, len: Int): Message? {
         if (len < 2 || data[0] != MAGIC) return null
@@ -117,6 +127,10 @@ object Protocol {
                 } else null
             T_REJECT -> if (len >= 3) Reject(data[2].toInt() and 0xFF) else null
             T_SECURE -> Secure
+            T_PREF -> {
+                val kl = if (len >= 3) data[2].toInt() and 0xFF else -1
+                if (kl >= 0 && 3 + kl <= len) Pref(String(data, 3, kl, Charsets.UTF_8), String(data, 3 + kl, len - 3 - kl, Charsets.UTF_8)) else null
+            }
             else -> null
         }
     }
