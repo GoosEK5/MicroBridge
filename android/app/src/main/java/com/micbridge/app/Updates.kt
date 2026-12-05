@@ -53,13 +53,25 @@ object Updates {
 
     val current: String get() = display(BuildConfig.VERSION_NAME, BuildConfig.CODENAME)
 
-    /** Release notes as plain text: "- item" becomes "•  item", headings are dropped. */
-    fun pretty(notes: String): String =
-        notes.replace("\r", "").lines()
+    /**
+     * Release notes as plain text in the app's language: since 3.0 they are written in Ukrainian and then,
+     * under "### English", in English (Spanish and Chinese get the English). "- item" becomes "•  item",
+     * headings are dropped.
+     */
+    fun pretty(notes: String): String {
+        val lines = notes.replace("\r", "").lines()
+        val english = lines.indexOfFirst { it.trim().equals("### English", ignoreCase = true) }
+        val part = when {
+            english < 0 -> lines
+            Lang.current == "uk" -> lines.take(english)
+            else -> lines.drop(english + 1)
+        }
+        return part
             .filterNot { it.startsWith("#") }
             .joinToString("\n") { if (it.startsWith("- ")) "•  " + it.drop(2) else it }
             .trim()
-            .take(800)
+            .take(1200)
+    }
 
     fun codeOf(version: String): Int? {
         val parts = version.trimStart('v').split('.').map { it.toIntOrNull() ?: return null }
@@ -90,7 +102,7 @@ object Updates {
                     version = tag.trimStart('v'),
                     code = code,
                     codename = title.substringAfter('«', "").substringBefore('»', "").ifBlank { "MicBridge" },
-                    notes = pretty(json.optString("body", "")),
+                    notes = json.optString("body", ""), // shown through pretty(), in the language of the moment
                     apkUrl = a.getString("browser_download_url"),
                     size = a.optLong("size", -1),
                     sha256 = a.optString("digest", "").removePrefix("sha256:").ifBlank { null },

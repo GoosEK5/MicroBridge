@@ -1766,8 +1766,18 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _ => null,
     };
 
-    private string? _updateNotesText;
-    public string? UpdateNotesText { get => _updateNotesText; private set => Set(ref _updateNotesText, value); }
+    // the release notes as GitHub has them (Ukrainian, then "### English"); shown in the language of the moment
+    private string? _updateNotes;
+
+    public string? UpdateNotesText
+    {
+        get => PrettyNotes(_updateNotes);
+        private set
+        {
+            _updateNotes = value;
+            OnPropertyChanged();
+        }
+    }
 
     private double _updateProgress;
     public double UpdateProgress { get => _updateProgress; private set => Set(ref _updateProgress, value); }
@@ -1804,13 +1814,19 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(UpdateDismissText));
     }
 
-    private static string? PrettyNotes(string? notes) =>
-        string.IsNullOrWhiteSpace(notes)
-            ? null
-            : string.Join("\n", notes.Replace("\r", "").Split('\n')
+    private static string? PrettyNotes(string? notes)
+    {
+        if (string.IsNullOrWhiteSpace(notes)) return null;
+        string[] lines = notes.Replace("\r", "").Split('\n');
+        int english = Array.FindIndex(lines, l => l.Trim().Equals("### English", StringComparison.OrdinalIgnoreCase));
+        IEnumerable<string> part = english < 0 ? lines
+            : Translator.Instance.Current == "uk" ? lines.Take(english)
+            : lines.Skip(english + 1); // Spanish and Chinese get the English
+        return string.Join("\n", part
                 .Select(l => l.StartsWith("- ", StringComparison.Ordinal) ? "•  " + l[2..] : l)
                 .Where(l => !l.StartsWith("#", StringComparison.Ordinal)))
-                .Trim();
+            .Trim();
+    }
 
     private async Task CheckUpdates(bool manual)
     {
@@ -1832,7 +1848,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 return;
             }
             _release = release;
-            UpdateNotesText = PrettyNotes(release.Notes);
+            UpdateNotesText = release.Notes;
             bool postponed = !manual && _s.PostponedUpdate == release.Version;
             if (_autoUpdate || manual)
                 await DownloadUpdate(quiet: postponed, notify: !manual);
@@ -1854,7 +1870,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         try
         {
             _updateFile = await Updater.DownloadAsync(_release, new Progress<double>(p => UpdateProgress = p));
-            _s.UpdateNotes = UpdateNotesText;
+            _s.UpdateNotes = _updateNotes;
             ScheduleSave();
             SetUpdatePhase(quiet ? UpdatePhase.None : UpdatePhase.Ready);
             if (!quiet && notify) Notify?.Invoke(Tr.T("Оновлення {0} готове. Відкрий MicBridge, щоб встановити.", _release.Display));

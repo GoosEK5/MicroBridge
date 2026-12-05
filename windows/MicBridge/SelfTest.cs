@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -118,6 +119,9 @@ internal static class SelfTest
                     Snap(window, folder, $"lang-{language}-{page}");
                 }
             }
+            // every text on every page must be in the language shown: scan the window in English
+            if (!UntranslatedCheck(window, vm, log)) code = 1;
+
             vm.LanguageForTest("uk");
             vm.Page = "home";
 
@@ -293,6 +297,88 @@ internal static class SelfTest
         }
         log.AppendLine(ok ? "menu clicks: OK" : "menu clicks: FAILED");
         return ok;
+    }
+
+    /// <summary>Cyrillic left on any page or dialog in English, minus what stays Ukrainian on purpose.</summary>
+    private static bool UntranslatedCheck(MainWindow window, MainViewModel vm, StringBuilder log)
+    {
+        vm.LanguageForTest("en");
+        var found = new SortedSet<string>();
+        void ScanAll(string where)
+        {
+            window.UpdateLayout();
+            Wait(80);
+            var texts = new List<string>();
+            Collect(window, texts);
+            foreach (string t in texts)
+            {
+                string rest = t.Replace("Створено з допомогою Claude (Anthropic)", "").Replace("Українська", "")
+                    .Replace($"«{AppVersion.Codename}»", "");
+                if (rest.Any(c => c is >= 'А' and <= 'я' or 'І' or 'і' or 'Ї' or 'ї' or 'Є' or 'є' or 'Ґ' or 'ґ'))
+                    found.Add($"{where}: {t.Replace("\n", " ")}");
+            }
+        }
+        foreach (string page in new[] { "home", "phones", "sound", "conn", "look", "app", "help" })
+        {
+            vm.Page = page;
+            ScanAll(page);
+        }
+        vm.Page = "home";
+        vm.ResetWelcomeForTest();
+        ScanAll("welcome");
+        vm.ConnectForTest(true);
+        ScanAll("connected");
+        vm.ConnectForTest(false);
+        vm.AskSyncForTest("summer");
+        ScanAll("sync question");
+        vm.SyncCancelCommand.Execute(null);
+        vm.OpenUninstallForTest();
+        ScanAll("uninstall");
+        vm.CloseUninstallForTest();
+        foreach (string f in found) log.AppendLine("untranslated: " + f);
+        log.AppendLine(found.Count == 0 ? "translations on screen: OK" : $"translations on screen: {found.Count} left in Ukrainian");
+        return found.Count == 0;
+    }
+
+    /// <summary>All texts in the window: the logical tree (also hidden parts) and the visual tree (item templates).</summary>
+    private static void Collect(DependencyObject root, List<string> texts)
+    {
+        var seen = new HashSet<DependencyObject>();
+        void Text(object? o)
+        {
+            if (o is string s && s.Length > 0) texts.Add(s);
+        }
+        void Walk(DependencyObject d)
+        {
+            if (!seen.Add(d)) return;
+            switch (d)
+            {
+                case TextBlock tb:
+                    Text(tb.Text);
+                    break;
+                case System.Windows.Documents.Run run:
+                    Text(run.Text);
+                    break;
+                case HeaderedContentControl h:
+                    Text(h.Header);
+                    Text(h.Content);
+                    break;
+                case ContentControl cc:
+                    Text(cc.Content);
+                    break;
+            }
+            if (d is FrameworkElement fe) Text(fe.ToolTip);
+            foreach (object child in LogicalTreeHelper.GetChildren(d))
+            {
+                if (child is DependencyObject c) Walk(c);
+                else Text(child);
+            }
+            if (d is Visual or System.Windows.Media.Media3D.Visual3D)
+            {
+                for (int i = 0; i < VisualTreeHelper.GetChildrenCount(d); i++) Walk(VisualTreeHelper.GetChild(d, i));
+            }
+        }
+        Walk(root);
     }
 
     /// <summary>A left click on a menu item, the way the mouse delivers it.</summary>

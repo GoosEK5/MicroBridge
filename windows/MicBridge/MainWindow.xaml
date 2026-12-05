@@ -367,7 +367,7 @@
                         </Grid>
                     </Border>
                     <!-- retro: the game-menu logo -->
-                    <TextBlock DockPanel.Dock="Top" Text="MICBRIDGE" Margin="10,8,0,22" FontFamily="Bahnschrift, Arial Black" FontSize="26"
+                    <TextBlock DockPanel.Dock="Top" Text="MICBRIDGE" Margin="10,8,0,22" FontFamily="Trebuchet MS, Segoe UI" FontSize="26"
                                FontWeight="Bold" Foreground="#FFA000" Visibility="{DynamicResource HudVisibility}">
                         <TextBlock.Effect>
                             <DropShadowEffect Color="#FFA000" BlurRadius="16" ShadowDepth="0" Opacity="0.7" />

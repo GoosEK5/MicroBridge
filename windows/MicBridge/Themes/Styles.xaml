@@ -69,7 +69,7 @@
 
     <!-- Readouts of the retro theme: big glowing digits -->
     <Style x:Key="HudDigits" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="Bahnschrift, Consolas" />
+        <Setter Property="FontFamily" Value="Trebuchet MS, Segoe UI" />
         <Setter Property="FontSize" Value="44" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Foreground" Value="#FFA000" />

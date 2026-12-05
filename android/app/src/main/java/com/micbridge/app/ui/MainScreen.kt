@@ -539,7 +539,7 @@ fun UpdateCard(state: UpdateState, onAction: () -> Unit, onLater: () -> Unit) {
     when (state) {
         is UpdateState.Available -> {
             title = if (state.release.isMajor) tr("Велике оновлення — {0}", state.release.display) else tr("Оновлення {0}", state.release.display)
-            text = state.release.notes.ifBlank { null }
+            text = Updates.pretty(state.release.notes).ifBlank { null }
             action = tr("Оновити")
         }
         is UpdateState.Downloading -> {
@@ -569,7 +569,7 @@ fun UpdateCard(state: UpdateState, onAction: () -> Unit, onLater: () -> Unit) {
         }
         is UpdateState.Updated -> {
             title = tr("MicBridge оновлено — {0}", Updates.current)
-            text = state.notes.ifBlank { null }
+            text = Updates.pretty(state.notes).ifBlank { null }
             action = null
         }
         UpdateState.None -> return

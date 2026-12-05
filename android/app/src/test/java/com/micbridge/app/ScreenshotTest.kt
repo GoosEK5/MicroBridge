@@ -9,6 +9,9 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.core.app.ApplicationProvider
@@ -20,6 +23,7 @@ import com.micbridge.app.ui.Sub
 import com.micbridge.app.ui.Tab
 import com.micbridge.app.ui.motion
 import com.micbridge.app.ui.paletteFor
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -56,6 +60,8 @@ class ScreenshotTest {
         Shot("5-help", Tab.SETTINGS, Sub.HELP, paired = true, live = false),
         Shot("6-ask", Tab.MIC, Sub.NONE, paired = true, live = true, ask = true),
         Shot("7-call", Tab.MIC, Sub.NONE, paired = true, live = true, call = true),
+        Shot("8-micmode", Tab.SETTINGS, Sub.MIC_MODE, paired = true, live = false),
+        Shot("9-language", Tab.SETTINGS, Sub.LANGUAGE, paired = true, live = false),
     )
 
     @Test
@@ -131,14 +137,33 @@ class ScreenshotTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         Lang.refresh(context) // loads i18n/strings.json from the assets
         try {
-            drawAll(
-                "lang",
-                listOf(AppTheme.DARK),
-                languages = listOf("en", "es", "zh"),
-                only = setOf("0-welcome", "1-mic", "2-computers", "3-settings", "5-help", "6-ask"),
-            )
+            drawAll("lang", listOf(AppTheme.DARK), languages = listOf("en", "es", "zh"))
         } finally {
             Lang.forTest("uk")
+        }
+        // every text on every screen must be in the language shown (the list is published with the pictures)
+        java.io.File("build/shots").mkdirs()
+        java.io.File("build/shots/untranslated.txt").writeText(leftovers.joinToString("\n").ifEmpty { "none" } + "\n")
+        assertTrue("Ukrainian left on screen:\n" + leftovers.joinToString("\n"), leftovers.isEmpty())
+    }
+
+    private val leftovers = mutableListOf<String>()
+
+    /** Cyrillic text on screen, minus what stays Ukrainian on purpose. */
+    private fun collectLeftovers(where: String) {
+        val allowed = listOf(ATTRIBUTION, "Ігровий ПК", "Українська", "«${BuildConfig.CODENAME}»")
+        val texts = mutableListOf<String>()
+        fun walk(n: SemanticsNode) {
+            n.config.getOrNull(SemanticsProperties.Text)?.forEach { texts += it.text }
+            n.config.getOrNull(SemanticsProperties.ContentDescription)?.let { texts += it }
+            n.config.getOrNull(SemanticsProperties.EditableText)?.let { texts += it.text }
+            n.children.forEach { walk(it) }
+        }
+        walk(compose.onRoot(useUnmergedTree = true).fetchSemanticsNode())
+        val cyrillic = Regex("[А-Яа-яІіЇїЄєҐґ]")
+        for (t in texts.distinct()) {
+            val rest = allowed.fold(t) { s, a -> s.replace(a, "") }
+            if (cyrillic.containsMatchIn(rest)) leftovers += "$where: $t"
         }
     }
 
@@ -184,6 +209,7 @@ class ScreenshotTest {
                     version++
                     compose.mainClock.advanceTimeBy(1200)
                     compose.onRoot().captureRoboImage("build/shots/$prefix$tag-${t.id}-${s.name}.png")
+                    if (language != "uk") collectLeftovers("$language ${s.name}")
                 }
             }
         }
