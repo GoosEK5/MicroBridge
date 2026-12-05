@@ -1,5 +1,29 @@
 # Що нового
 
+## 3.0.0 — «Сирник»
+
+Новий звуковий двигун і чотири мови.
+
+- **Стиснення Opus через Wi‑Fi.** Трафіку майже вшестеро менше (≈177 кбіт/с замість ≈1 Мбіт/с), тож звук стабільніший на слабкому Wi‑Fi й через роздачу інтернету з іншого телефона. Кадри, як і раніше, по 10 мс — затримка майже та сама. Кожен пакет несе ще й попередній кадр, тож одна загублена порція відновлюється точно, а довші пропуски м'яко заповнює сам Opus
+- Через USB звук і далі йде без стиснення: там трафік не важливий, а звук найчистіший
+- Програми самі домовляються: якщо телефон чи ПК ще на 2.x, звук іде, як раніше
+- **Мови: українська, English, Español, 中文.** Мова береться із системи, змінюється в «Вигляді» й за бажанням одразу на обох пристроях (те саме питання й «Запам'ятати вибір», що й для теми). На Android 13+ мову MicBridge видно й у системних налаштуваннях програми
+- Усі тексти, назви тем, допомога, сповіщення й плитка в шторці перекладені; на ПК мова змінюється відразу, без перезапуску
+- Назви версій і позначка «Створено з допомогою Claude (Anthropic)» лишаються українськими
+- README тепер є й англійською
+
+### English
+
+A new sound engine and four languages.
+
+- **Opus compression over Wi‑Fi.** Almost six times less traffic (≈177 kbit/s instead of ≈1 Mbit/s), so the sound holds up better on weak Wi‑Fi and over a phone's hotspot. Frames are still 10 ms, so the latency is about the same. Every packet also carries the previous frame: a single lost packet is rebuilt exactly, and longer gaps are smoothed over by Opus itself
+- Over USB the sound stays uncompressed: traffic doesn't matter there and the sound is the cleanest
+- The apps agree on it by themselves: if the phone or the PC is still on 2.x, sound goes the old way
+- **Languages: Українська, English, Español, 中文.** Taken from the system, changeable in Look and, if you like, on both devices at once (the same question and “Remember my choice” as for the theme). On Android 13+ MicBridge's language also shows up in the system app settings
+- Every text, theme name, help answer, notification and the Quick Settings tile is translated; on the PC the language switches instantly, no restart
+- Version names and the «Створено з допомогою Claude (Anthropic)» note stay in Ukrainian
+- The README is now in English too
+
 ## 2.5.2 — «Вареник»
 
 - ПК: кольорова точка стану біля іконки телефона в боковому меню більше не обрізана

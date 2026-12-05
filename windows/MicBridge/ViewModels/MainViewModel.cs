@@ -1187,7 +1187,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private string? _pendingTheme;
     private bool _syncRemember;
 
-    public IReadOnlyList<ThemeOption> ThemeOptions { get; }
+    public IReadOnlyList<ThemeOption> ThemeOptions { get; private set; }
     public ICommand PickThemeCommand { get; }
     public ICommand SyncBothCommand { get; }
     public ICommand SyncLocalCommand { get; }
@@ -1278,6 +1278,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         string page = _page;
         NavItems = BuildNavItems();
+        ThemeOptions = ThemeManager.All.Select(t => new ThemeOption(t) { IsSelected = t.Id == _theme }).ToList();
         _page = page;
         UpdateConnectionTexts();
         RaiseSummary();

@@ -22,7 +22,10 @@ public sealed class ThemeOption : ObservableObject
 
 /// <summary>One question in Help, with its steps.</summary>
 /// <summary>A language in the picker.</summary>
-public sealed record LanguageOption(string Tag, string Name);
+public sealed record LanguageOption(string Tag, string Name)
+{
+    public override string ToString() => Name; // what the closed picker shows
+}
 
 public sealed record FaqItem(string Question, string[] Steps)
 {
