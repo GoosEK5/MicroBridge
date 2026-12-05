@@ -468,10 +468,13 @@ private fun NavButton(item: NavItem, active: Boolean, modifier: Modifier, onClic
     ) {
         Icon(item.icon, contentDescription = null, tint = color, modifier = Modifier.size(24.dp))
         Spacer(Modifier.height(3.dp))
+        // a long word in a wide typeface (Amber's Ubuntu, «НАЛАШТУВАННЯ») shrinks a little instead of being cut
+        var labelSize by remember(item.label, p.font) { mutableStateOf(12f) }
         Text(
             if (p.look == Look.HUD) item.label.uppercase() else item.label,
             color = color,
-            fontSize = 12.sp,
+            fontSize = labelSize.sp,
+            onTextLayout = { if (it.hasVisualOverflow && labelSize > 8.5f) labelSize -= 0.5f },
             fontWeight = FontWeight.SemiBold,
             letterSpacing = if (p.look == Look.HUD) 0.6.sp else 0.sp,
             maxLines = 1,
