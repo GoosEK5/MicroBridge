@@ -75,6 +75,10 @@ public partial class MainWindow : Window
         IsVisibleChanged += (_, _) => _vm.SetUiActive(IsVisible && WindowState != WindowState.Minimized);
         StateChanged += (_, _) => _vm.SetUiActive(IsVisible && WindowState != WindowState.Minimized);
 
+        // the window's language picks the right font: Chinese in a Chinese font, not a Japanese one
+        ApplyTextLanguage();
+        Translator.Instance.Changed += ApplyTextLanguage;
+
         // small animations of the theme (Controls/Motion.cs)
         _wasConnected = vm.IsConnected;
         _lastStatus = vm.StatusTitle;
@@ -84,6 +88,12 @@ public partial class MainWindow : Window
     }
 
     private bool OnScreen => IsVisible && WindowState != WindowState.Minimized;
+
+    private void ApplyTextLanguage()
+    {
+        string lang = Translator.Instance.Current;
+        Language = System.Windows.Markup.XmlLanguage.GetLanguage(lang switch { "zh" => "zh-CN", "uk" => "uk-UA", "es" => "es-419", _ => "en-US" });
+    }
 
     private void OnMotion(string? property)
     {
