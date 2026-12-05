@@ -137,7 +137,7 @@ Windows не дає звичайним програмам створювати �
 
 - Ідея, вимоги й тестування — GoosEK5.
 - Код, інтерфейс і документація — створено з допомогою Claude (Anthropic).
-- Сторонні компоненти (Concentus/Opus, NAudio, QRCoder, RNNoise, ZXing) — див. [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+- Сторонні компоненти (Concentus/Opus, NAudio, QRCoder, RNNoise, ZXing, шрифт Ubuntu) — див. [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Теми й авторські права
 

@@ -81,7 +81,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -593,6 +592,7 @@ private fun ConnectNotice(connectFx: Animatable<Float, AnimationVector1D>, name:
 @Composable
 private fun HudReadouts(link: LinkState) {
     val context = LocalContext.current
+    val digits = Palette.Current.font // the readouts use the theme's typeface, as on the PC
     var battery by remember { mutableIntStateOf(-1) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -606,10 +606,10 @@ private fun HudReadouts(link: LinkState) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.BatteryFull, contentDescription = tr("Заряд"), tint = Color(0xFFFFA000), modifier = Modifier.size(28.dp))
             Spacer(Modifier.width(8.dp))
-            Text(if (battery >= 0) "$battery" else "--", color = Color(0xFFFFA000), fontSize = 38.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, style = glow)
+            Text(if (battery >= 0) "$battery" else "--", color = Color(0xFFFFA000), fontSize = 38.sp, fontWeight = FontWeight.Bold, fontFamily = digits, style = glow)
         }
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(link.pingMs?.toString() ?: "--", color = Color(0xFFFFA000), fontSize = 38.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, style = glow)
+            Text(link.pingMs?.toString() ?: "--", color = Color(0xFFFFA000), fontSize = 38.sp, fontWeight = FontWeight.Bold, fontFamily = digits, style = glow)
             Spacer(Modifier.width(6.dp))
             Text(tr("МС"), color = Color(0xFFFFA000), fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, modifier = Modifier.padding(bottom = 6.dp))
         }

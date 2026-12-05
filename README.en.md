@@ -136,7 +136,7 @@ Protocol (port 47820): every packet starts with `0xA7` and a type. Pairing: the 
 
 - Idea, requirements and testing — GoosEK5.
 - Code, interface and docs — made with help from Claude (Anthropic).
-- Third-party components (Concentus/Opus, NAudio, QRCoder, RNNoise, ZXing) — see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+- Third-party components (Concentus/Opus, NAudio, QRCoder, RNNoise, ZXing, the Ubuntu font) — see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Themes and copyright
 

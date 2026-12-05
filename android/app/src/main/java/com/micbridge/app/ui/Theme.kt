@@ -1,6 +1,5 @@
 package com.micbridge.app.ui
 
-import android.graphics.Typeface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -11,10 +10,13 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.micbridge.app.AppTheme
+import com.micbridge.app.R
 
 /**
  * How a theme draws its pieces, beyond colours:
@@ -53,7 +55,12 @@ data class AppPalette(
     val select: Color = Color.Transparent,
 )
 
-private val Condensed = FontFamily(Typeface.create("sans-serif-condensed", Typeface.NORMAL))
+/** Amber's typeface: Ubuntu (Ubuntu Font Licence 1.0, text in assets/licences), the free look-alike of the PC's Trebuchet MS. */
+private val Ubuntu = FontFamily(
+    Font(R.font.ubuntu_regular, FontWeight.Normal),
+    Font(R.font.ubuntu_medium, FontWeight.Medium),
+    Font(R.font.ubuntu_bold, FontWeight.Bold),
+)
 
 val DarkPalette = AppPalette(
     bg = Color(0xFF0E1014), side = Color(0xFF0A0C10), surface = Color(0xFF161A21), surfaceHigh = Color(0xFF1F242E),
@@ -109,7 +116,7 @@ val AmberPalette = AppPalette(
     outline = Color(0x4DFFA000), accent = Color(0xFFFFA000), onAccent = Color(0xFF000000), live = Color(0xFFFFA000),
     warn = Color(0xFFFF6A00), danger = Color(0xFFFF3B1F), textPrimary = Color(0xFFF4D7A4),
     textSecondary = Color(0xFFD9A65C), textMuted = Color(0xFFB98B48), isLight = false, look = Look.HUD, radius = 0.dp,
-    font = Condensed, hazard = true,
+    font = Ubuntu, hazard = true,
 )
 
 val OlivePalette = AppPalette(

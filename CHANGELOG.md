@@ -1,5 +1,21 @@
 # Що нового
 
+## 3.0.1 — «Сирник»
+
+- **Бурштин із Trebuchet MS.** На ПК цим шрифтом тепер написані й логотип, і цифри на панелі (заряд, буфер, втрати). На телефон Trebuchet MS вбудувати не можна — це платний шрифт Microsoft, — тож там Бурштин отримав безкоштовний шрифт Ubuntu, близький за характером; ним же намальовані й цифри
+- Переклад доведено до кінця: на ПК підказки й статуси (VB-Cable, брандмауер, ADB, помилки звуку, «Ctrl+Alt+M зайнята», напис «підключено») тепер змінюють мову разом з усім іншим, а не лишаються тією, якою їх написали
+- Сповіщення на телефоні відразу переписується новою мовою
+- Опис оновлення в програмі показується мовою програми
+- Перед кожним випуском автоматична перевірка відкриває всі екрани телефона англійською, іспанською й китайською, а всі сторінки ПК — англійською, і шукає неперекладений текст
+
+### English
+
+- **Amber with Trebuchet MS.** On the PC the logo and the readouts (battery, buffer, losses) now use it too. Trebuchet MS can't be built into the phone app — it's a paid Microsoft font — so on the phone Amber gets the free Ubuntu font, close in character; the readouts use it as well
+- Translation finished: on the PC, hints and statuses (VB-Cable, firewall, ADB, sound errors, “Ctrl+Alt+M is taken”, the “connected” notice) now switch language with everything else instead of staying in the one they were written in
+- The phone's notification is rewritten in the new language right away
+- Update notes in the app show in the app's language
+- Before every release an automatic check opens every phone screen in English, Spanish and Chinese and every PC page in English, looking for untranslated text
+
 ## 3.0.0 — «Сирник»
 
 Новий звуковий двигун і чотири мови.
