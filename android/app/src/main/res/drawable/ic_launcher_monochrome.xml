@@ -6,10 +6,10 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
     <group
-        android:translateX="9"
-        android:translateY="5.9"
-        android:scaleX="0.6875"
-        android:scaleY="0.6875">
+        android:translateX="18"
+        android:translateY="18"
+        android:scaleX="0.5625"
+        android:scaleY="0.5625">
         <group
             android:pivotX="56"
             android:pivotY="64"

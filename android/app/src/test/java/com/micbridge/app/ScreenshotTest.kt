@@ -1,6 +1,9 @@
 package com.micbridge.app
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import androidx.core.content.ContextCompat
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -47,6 +50,20 @@ class ScreenshotTest {
     @Test
     @Config(qualifiers = "w393dp-h852dp-xxhdpi")
     fun phone() = drawAll("phone", AppTheme.entries)
+
+    /** The launcher icon as Android draws it (adaptive icon: background, foreground and the mask). */
+    @Test
+    @Config(qualifiers = "xxxhdpi")
+    fun icon() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        for ((name, id) in listOf("icon" to R.mipmap.ic_launcher, "icon-round" to R.mipmap.ic_launcher_round)) {
+            val drawable = ContextCompat.getDrawable(context, id)!!
+            val bitmap = Bitmap.createBitmap(432, 432, Bitmap.Config.ARGB_8888)
+            drawable.setBounds(0, 0, 432, 432)
+            drawable.draw(Canvas(bitmap))
+            bitmap.captureRoboImage("build/shots/$name.png")
+        }
+    }
 
     @Test
     @Config(qualifiers = "w900dp-h600dp-xhdpi")

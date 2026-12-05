@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Icon "В7": a tilted phone with a microphone and two sound waves, violet-to-mint. Drawn on a
-     128-unit grid (same as tools/make_icon.py), scaled into the 66 dp safe zone. -->
+     128-unit grid (same as tools/make_icon.py). Android shows only the middle 72 dp of the 108 dp icon,
+     so the 128-unit tile is mapped onto exactly that area (x 0.5625, +18), like the PC icon. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
@@ -8,10 +9,10 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
     <group
-        android:translateX="9"
-        android:translateY="5.9"
-        android:scaleX="0.6875"
-        android:scaleY="0.6875">
+        android:translateX="18"
+        android:translateY="18"
+        android:scaleX="0.5625"
+        android:scaleY="0.5625">
         <group
             android:pivotX="56"
             android:pivotY="64"
