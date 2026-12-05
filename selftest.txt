@@ -1,0 +1,4 @@
+OK
+Opus: rms 5650, 880 crossings/s, concealment 1920 bytes
+translations on screen: OK
+menu clicks: OK
