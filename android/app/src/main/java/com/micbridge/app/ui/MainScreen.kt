@@ -155,13 +155,11 @@ fun MainScreen(
     }
 
     fun go(newTab: Tab) {
-        if (p.sound && (newTab != tab || sub != Sub.NONE)) MenuSound.select()
         tab = newTab
         sub = Sub.NONE
     }
 
     fun pickTheme(newTheme: AppTheme) {
-        if (paletteFor(newTheme).sound) MenuSound.select()
         val connected = AppState.link.value.status == LinkStatus.CONNECTED
         when {
             newTheme == theme -> {}
@@ -235,7 +233,7 @@ fun MainScreen(
                         else -> SettingsTab(
                             settings = settings,
                             theme = theme,
-                            onOpen = { s -> if (p.sound) MenuSound.select(); sub = s },
+                            onOpen = { s -> sub = s },
                             onCheckUpdates = onCheckUpdates,
                             onUpdateAction = onUpdateAction,
                             onPostponeUpdate = onPostponeUpdate,

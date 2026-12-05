@@ -49,6 +49,29 @@ public static class Firewall
         }
     }
 
+    /// <summary>Whether any firewall rule belongs to MicBridge (by name or by program). Needs no admin rights.</summary>
+    public static Task<bool> HasOwnRulesAsync(string exePath) => Task.Run(() =>
+    {
+        try
+        {
+            Type? type = Type.GetTypeFromProgID("HNetCfg.FwPolicy2");
+            if (type == null) return true; // cannot tell: try to remove
+            dynamic policy = Activator.CreateInstance(type)!;
+            foreach (dynamic rule in policy.Rules)
+            {
+                string? app = rule.ApplicationName;
+                string? name = rule.Name;
+                if (string.Equals(name, "MicBridge", StringComparison.OrdinalIgnoreCase)) return true;
+                if (app != null && string.Equals(app, exePath, StringComparison.OrdinalIgnoreCase)) return true;
+            }
+            return false;
+        }
+        catch (Exception)
+        {
+            return true;
+        }
+    });
+
     /// <summary>Removes MicBridge's old (blocking) rules and allows its UDP port on every network type.</summary>
     public static async Task<bool> AllowAsync(string exePath, int port)
     {

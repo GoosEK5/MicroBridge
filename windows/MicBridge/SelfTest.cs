@@ -71,6 +71,10 @@ internal static class SelfTest
                     vm.Page = page;
                     Snap(window, folder, $"{theme.Id}-{Array.IndexOf(pages, page) + 1}-{page}");
                 }
+                vm.Page = "app";
+                vm.OpenUninstallForTest();
+                Snap(window, folder, $"{theme.Id}-8-uninstall");
+                vm.CloseUninstallForTest();
                 vm.AskSyncForTest("summer");
                 Snap(window, folder, $"{theme.Id}-9-dialog");
                 vm.SyncCancelCommand.Execute(null);

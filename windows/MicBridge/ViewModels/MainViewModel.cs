@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
@@ -73,6 +75,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         SyncBothCommand = new RelayCommand(() => AnswerSync(both: true));
         SyncLocalCommand = new RelayCommand(() => AnswerSync(both: false));
         SyncCancelCommand = new RelayCommand(() => SetPendingTheme(null));
+        OpenUninstallCommand = new RelayCommand(OpenUninstall);
+        ConfirmUninstallCommand = new RelayCommand(async () => await RunUninstall(retry: false));
+        RetryUninstallCommand = new RelayCommand(async () => await RunUninstall(retry: true));
+        SkipAdminUninstallCommand = new RelayCommand(async () => await FinishUninstall(adminDone: false));
+        CancelUninstallCommand = new RelayCommand(CancelUninstall);
+        CloseAfterUninstallCommand = new RelayCommand(() => UninstallFinished?.Invoke());
         SkipWelcomeCommand = new RelayCommand(() =>
         {
             _welcomeSkipped = true;
@@ -189,6 +197,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public void Start()
     {
+        Uninstaller.Register(); // MicBridge in Windows' app list, removable from there too
         try
         {
             _server.Start();
@@ -1095,13 +1104,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public string ThemeName => ThemeManager.Get(_theme).Name;
 
-    /// <summary>The retro theme clicks when you move around the menu.</summary>
-    public bool IsRetroTheme => _theme == "amber";
-
-    public string MenuSoundText => MenuSound.FromGame
-        ? "Звуки меню беруться з твоєї гри Half-Life (Steam) — у програмі їх немає."
-        : "Звуки меню — власні. Якщо на ПК є Half-Life зі Steam, MicBridge візьме звуки меню з гри.";
-
     /// <summary>Theme changed while a phone is connected: 0 ask, 1 change on both, 2 only here.</summary>
     public int ThemeSyncIndex
     {
@@ -1125,7 +1127,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private void PickTheme(string id)
     {
         if (!ThemeManager.All.Any(t => t.Id == id)) return;
-        if (id == "amber") MenuSound.Select();
         if (id == _theme) return;
         bool phoneCanFollow = IsConnected && _connSecure;
         if (!phoneCanFollow || _s.ThemeSync == "Local") ApplyTheme(id, sendToPhone: false);
@@ -1182,8 +1183,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         ScheduleSave();
         foreach (ThemeOption o in ThemeOptions) o.IsSelected = o.Id == id;
         OnPropertyChanged(nameof(ThemeName));
-        OnPropertyChanged(nameof(IsRetroTheme));
-        OnPropertyChanged(nameof(MenuSoundText));
         if (sendToPhone && !_server.SendPref("theme", id))
             Notify?.Invoke("Тему змінено лише на ПК: телефон зараз не на зв'язку.");
     }
@@ -1195,6 +1194,170 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         SetPendingTheme(null);
         ApplyTheme(value, sendToPhone: false);
     }
+
+    // ================================================================== uninstall
+
+    private bool _uninstalling;
+    private UninstallPlan? _plan;
+    private string? _cableSetup;
+
+    public ICommand OpenUninstallCommand { get; }
+    public ICommand ConfirmUninstallCommand { get; }
+    public ICommand RetryUninstallCommand { get; }
+    public ICommand SkipAdminUninstallCommand { get; }
+    public ICommand CancelUninstallCommand { get; }
+    public ICommand CloseAfterUninstallCommand { get; }
+
+    /// <summary>Everything is removed; the window closes MicBridge for good.</summary>
+    public event Action? UninstallFinished;
+
+    /// <summary>"" (hidden), "confirm", "working", "declined" or "done".</summary>
+    private string _uninstallStage = "";
+    public string UninstallStage
+    {
+        get => _uninstallStage;
+        private set
+        {
+            if (Set(ref _uninstallStage, value)) OnPropertyChanged(nameof(UninstallVisible));
+        }
+    }
+
+    public bool UninstallVisible => _uninstallStage.Length > 0;
+
+    private string _uninstallStatus = "";
+    public string UninstallStatus { get => _uninstallStatus; private set => Set(ref _uninstallStatus, value); }
+
+    private bool _uninstallCable = true;
+    public bool UninstallCable { get => _uninstallCable; set => Set(ref _uninstallCable, value); }
+
+    private bool _uninstallAdb = true;
+    public bool UninstallAdb { get => _uninstallAdb; set => Set(ref _uninstallAdb, value); }
+
+    private bool _uninstallSettings = true;
+    public bool UninstallSettings { get => _uninstallSettings; set => Set(ref _uninstallSettings, value); }
+
+    public bool ShowUninstallCable => !CableMissing;
+    public bool ShowUninstallAdb => Uninstaller.HasOwnAdb;
+
+    /// <summary>Opens the question; also used by "MicBridge.exe --uninstall" (Windows' app list).</summary>
+    public void OpenUninstall()
+    {
+        if (_uninstalling) return;
+        UninstallCable = !CableMissing;
+        UninstallAdb = true;
+        UninstallSettings = true;
+        OnPropertyChanged(nameof(ShowUninstallCable));
+        OnPropertyChanged(nameof(ShowUninstallAdb));
+        UninstallStage = "confirm";
+    }
+
+    private void CancelUninstall()
+    {
+        if (!_uninstalling)
+        {
+            UninstallStage = "";
+            return;
+        }
+        // Sound and connection are already stopped: start MicBridge afresh.
+        AppSettings.Frozen = false;
+        try
+        {
+            // "--restart" makes the new copy wait until this one has closed
+            Process.Start(new ProcessStartInfo(SystemIntegration.ExePath, "--restart") { UseShellExecute = true });
+        }
+        catch (Exception)
+        {
+            // the user can start it again
+        }
+        UninstallFinished?.Invoke();
+    }
+
+    private async Task RunUninstall(bool retry)
+    {
+        if (!retry)
+        {
+            if (_uninstalling) return;
+            _uninstalling = true;
+            _plan = new UninstallPlan(UninstallCable && !CableMissing, UninstallAdb && Uninstaller.HasOwnAdb, UninstallSettings);
+            AppSettings.Frozen = _plan.Settings; // nothing is written back into a folder being removed
+            UninstallStage = "working";
+            UninstallStatus = "Вимикаю звук і з'єднання…";
+            StopForUninstall();
+
+            if (_plan.Cable)
+            {
+                _cableSetup = Uninstaller.FindInstalledCableSetup();
+                if (_cableSetup == null)
+                {
+                    UninstallStatus = "Завантажую програму видалення VB-Cable з vb-audio.com…";
+                    try { _cableSetup = await Installers.DownloadVbCableAsync(); }
+                    catch (Exception) { _cableSetup = null; }
+                }
+            }
+        }
+        UninstallStage = "working";
+
+        bool needAdmin = _cableSetup != null || await Firewall.HasOwnRulesAsync(SystemIntegration.ExePath);
+        if (needAdmin)
+        {
+            UninstallStatus = _cableSetup != null
+                ? "Видаляю VB-Cable і дозвіл у брандмауері. Підтверди запит Windows…"
+                : "Прибираю дозвіл у брандмауері. Підтверди запит Windows…";
+            if (!await Uninstaller.RemoveSystemPartsAsync(_cableSetup))
+            {
+                UninstallStatus = "Windows не отримала згоди адміністратора, тому " +
+                                  (_cableSetup != null ? "VB-Cable і дозвіл у брандмауері лишилися." : "дозвіл у брандмауері лишився.") +
+                                  " Можна спробувати ще раз або видалити решту без цього.";
+                UninstallStage = "declined";
+                return;
+            }
+        }
+        await FinishUninstall(adminDone: true);
+    }
+
+    private async Task FinishUninstall(bool adminDone)
+    {
+        if (_plan == null) return;
+        UninstallStage = "working";
+        UninstallStatus = "Прибираю файли…";
+        UninstallPlan plan = _plan;
+        await Task.Run(() => Uninstaller.RemoveUserParts(plan));
+
+        var notes = new StringBuilder("Готово: MicBridge видалено з цього ПК.");
+        if (plan.Cable)
+        {
+            bool cableLeft;
+            try { cableLeft = AudioEngine.ListOutputs().Any(d => d.Name.Contains("CABLE Input", StringComparison.OrdinalIgnoreCase)); }
+            catch (Exception) { cableLeft = false; }
+            if (!adminDone || _cableSetup == null)
+                notes.Append("\n\nVB-Cable лишився. Його можна видалити в Параметрах Windows → Програми.");
+            else if (cableLeft)
+                notes.Append("\n\nVB-Cable зникне після перезавантаження ПК.");
+        }
+        if (!Uninstaller.ScheduleFinalCleanup(plan))
+            notes.Append($"\n\nФайл програми лежить у папці, куди потрібні права адміністратора; видали його вручну: {SystemIntegration.ExePath}");
+        notes.Append("\n\nНа телефоні MicBridge видаляється окремо: Налаштування → Видалити MicBridge.");
+        UninstallStatus = notes.ToString();
+        UninstallStage = "done";
+    }
+
+    /// <summary>Stops everything that holds files, ports or the audio driver, without saving.</summary>
+    private void StopForUninstall()
+    {
+        _meterTimer.Stop();
+        _usbTimer.Stop();
+        _saveTimer.Stop();
+        _deviceTimer.Stop();
+        _updateTimer.Stop();
+        try { _deviceWatcher?.Dispose(); } catch (Exception) { }
+        try { _server.Dispose(); } catch (Exception) { }
+        try { _audio.Dispose(); } catch (Exception) { }
+    }
+
+    /// <summary>For the self-test: show the question.</summary>
+    internal void OpenUninstallForTest() => OpenUninstall();
+
+    internal void CloseUninstallForTest() => UninstallStage = "";
 
     // ================================================================== navigation and summary
 
@@ -1216,7 +1379,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         set
         {
             if (!Set(ref _page, value)) return;
-            if (IsRetroTheme) MenuSound.Select();
             OnPropertyChanged(nameof(PageTitle));
             OnPropertyChanged(nameof(SelectedNav));
         }
@@ -1397,7 +1559,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public string UpdateDismissText => UpdateActionText == null ? "Добре" : "Пізніше";
 
     /// <summary>The downloaded exe that should replace this one when MicBridge quits, if any.</summary>
-    public string? PendingUpdateFile => _updatePhase == UpdatePhase.Installing ? null : _updateFile;
+    public string? PendingUpdateFile => _updatePhase == UpdatePhase.Installing || _uninstalling ? null : _updateFile;
 
     /// <summary>The new exe is in place: the window restarts MicBridge.</summary>
     public event Action? RestartRequested;

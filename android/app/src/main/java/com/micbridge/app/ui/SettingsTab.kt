@@ -1,5 +1,9 @@
 package com.micbridge.app.ui
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,6 +26,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -30,10 +35,12 @@ import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Palette as PaletteIcon
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -48,6 +55,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -73,6 +81,8 @@ fun SettingsTab(
     var noiseSuppression by remember { mutableStateOf(settings.noiseSuppression) }
     var autoGain by remember { mutableStateOf(settings.autoGain) }
     var autoBlack by remember { mutableStateOf(settings.autoBlackScreen) }
+    var askUninstall by remember { mutableStateOf(false) }
+    if (askUninstall) UninstallDialog(onDismiss = { askUninstall = false })
 
     ScreenColumn {
         Heading("Налаштування")
@@ -114,6 +124,8 @@ fun SettingsTab(
             ListRow("Оновлення", Icons.Rounded.SystemUpdate, onClick = onCheckUpdates) { Value("Перевірити") }
             RowDivider()
             ListRow("Допомога й питання", Icons.AutoMirrored.Rounded.HelpOutline, onClick = { onOpen(Sub.HELP) }) { Value("") }
+            RowDivider()
+            ListRow("Видалити MicBridge", Icons.Rounded.DeleteOutline, onClick = { askUninstall = true }, titleColor = p.danger)
         }
         Text(
             "Підсилення, шумовий поріг і фільтр гулу — у програмі на ПК.",
@@ -161,6 +173,78 @@ fun SubHeader(title: String, onBack: () -> Unit) {
         Text("Налаштування", color = linkColor(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
     }
     Heading(title)
+}
+
+// ------------------------------------------------------------------ uninstall
+
+/**
+ * Removing the app: Android asks to confirm and deletes everything MicBridge keeps (settings,
+ * pairing keys, downloaded updates). USB debugging is a phone setting, so we only point to it.
+ */
+@Composable
+private fun UninstallDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val usbDebugging = remember {
+        try {
+            Settings.Global.getInt(context.contentResolver, Settings.Global.ADB_ENABLED, 0) == 1
+        } catch (e: Exception) {
+            false
+        }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Видалити MicBridge?") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    "Телефон попросить підтвердити. Разом з програмою зникнуть налаштування, сполучені комп'ютери й завантажені оновлення.",
+                    color = Palette.TextSecondary, fontSize = 14.sp, lineHeight = 20.sp,
+                )
+                Text(
+                    "На ПК MicBridge видаляється окремо: Програма → Видалити MicBridge.",
+                    color = Palette.TextSecondary, fontSize = 14.sp, lineHeight = 20.sp,
+                )
+                if (usbDebugging) {
+                    Text(
+                        "«Налагодження по USB» зараз увімкнене. Якщо вмикав його лише для MicBridge — краще вимкни.",
+                        color = Palette.TextSecondary, fontSize = 14.sp, lineHeight = 20.sp,
+                    )
+                    TextButton(onClick = { openDeveloperSettings(context) }) { Text("Відкрити «Для розробників»") }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                onDismiss()
+                uninstallSelf(context)
+            }) { Text("Видалити", color = Palette.Current.danger) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Скасувати") } },
+    )
+}
+
+private fun uninstallSelf(context: Context) {
+    val pkg = Uri.fromParts("package", context.packageName, null)
+    try {
+        context.startActivity(Intent(Intent.ACTION_DELETE, pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (e: Exception) {
+        // no uninstall screen on this phone: the app page has the button
+        try {
+            context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: Exception) {
+        }
+    }
+}
+
+private fun openDeveloperSettings(context: Context) {
+    try {
+        context.startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (e: Exception) {
+        try {
+            context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: Exception) {
+        }
+    }
 }
 
 // ------------------------------------------------------------------ themes

@@ -41,7 +41,10 @@ public sealed class AppSettings
     /// <summary>What's new in the update being installed, shown after the restart.</summary>
     public string? UpdateNotes { get; set; }
 
-    private static string FilePath =>
+    /// <summary>Set while MicBridge is being removed: nothing is written back.</summary>
+    public static bool Frozen { get; set; }
+
+    public static string FilePath =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MicBridge", "settings.json");
 
     public static AppSettings Load()
@@ -60,6 +63,7 @@ public sealed class AppSettings
 
     public void Save()
     {
+        if (Frozen) return;
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);

@@ -48,7 +48,6 @@ data class AppPalette(
     val summer: Boolean = false,
     val hazard: Boolean = false,
     val banner: Boolean = false,
-    val sound: Boolean = false,
     val bevelLight: Color = Color.Transparent,
     val bevelDark: Color = Color.Transparent,
     val select: Color = Color.Transparent,
@@ -110,7 +109,7 @@ val AmberPalette = AppPalette(
     outline = Color(0x4DFFA000), accent = Color(0xFFFFA000), onAccent = Color(0xFF000000), live = Color(0xFFFFA000),
     warn = Color(0xFFFF6A00), danger = Color(0xFFFF3B1F), textPrimary = Color(0xFFF4D7A4),
     textSecondary = Color(0xFFD9A65C), textMuted = Color(0xFFB98B48), isLight = false, look = Look.HUD, radius = 0.dp,
-    font = Condensed, hazard = true, sound = true,
+    font = Condensed, hazard = true,
 )
 
 val OlivePalette = AppPalette(

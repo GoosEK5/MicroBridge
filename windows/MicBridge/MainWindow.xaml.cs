@@ -33,6 +33,7 @@ public partial class MainWindow : Window
         _vm.TrayStateChanged += () => _tray.Update(_vm.TrayText, _vm.IsMuted);
 
         _vm.Notify += text => _tray.ShowHint("MicBridge", text);
+        _vm.UninstallFinished += CloseAfterUninstall;
         _vm.Attention += ShowFromTray; // a phone asks to pair: show the QR code
         _vm.RestartRequested += () =>
         {
@@ -179,11 +180,6 @@ public partial class MainWindow : Window
         Resources["ThemeCols"] = themeCols;
     }
 
-    private void NavItem_MouseEnter(object sender, MouseEventArgs e)
-    {
-        if (_vm.IsRetroTheme) MenuSound.Move();
-    }
-
     // ------------------------------------------------------------------ closing
 
     private void OnClosing(object? sender, CancelEventArgs e)
@@ -228,6 +224,16 @@ public partial class MainWindow : Window
             }
             Application.Current.Shutdown();
         }
+    }
+
+    /// <summary>MicBridge has been removed: close without saving anything or installing updates.</summary>
+    private void CloseAfterUninstall()
+    {
+        _exiting = true;
+        _cleaned = true;
+        try { _hotkey.Dispose(); } catch (Exception) { }
+        try { _tray.Dispose(); } catch (Exception) { }
+        Application.Current.Shutdown();
     }
 
     private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;

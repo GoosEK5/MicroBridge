@@ -427,10 +427,7 @@ private fun HudMenu(streaming: Boolean, muted: Boolean, onBlackScreen: () -> Uni
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = 44.dp)
-                    .clickable(role = Role.Button) {
-                        MenuSound.select()
-                        action()
-                    }
+                    .clickable(role = Role.Button, onClick = action)
                     .padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

@@ -204,6 +204,15 @@
         <Setter Property="local:Bevel.BottomRight" Value="{DynamicResource PrimaryBevelBRBrush}" />
     </Style>
 
+    <!-- irreversible actions (removing MicBridge) -->
+    <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
+        <Setter Property="Foreground" Value="#FFFFFF" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="local:Bevel.TopLeft" Value="Transparent" />
+        <Setter Property="local:Bevel.BottomRight" Value="Transparent" />
+    </Style>
+
     <Style x:Key="LinkButton" TargetType="Button">
         <Setter Property="Foreground" Value="{DynamicResource LinkBrush}" />
         <Setter Property="Background" Value="Transparent" />

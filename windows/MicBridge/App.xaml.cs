@@ -11,9 +11,11 @@ public partial class App : Application
 {
     private const string MutexName = "MicBridge.SingleInstance";
     private const string ShowEventName = "MicBridge.ShowWindow";
+    private const string UninstallEventName = "MicBridge.Uninstall";
 
     private Mutex? _mutex;
     private EventWaitHandle? _showEvent;
+    private EventWaitHandle? _uninstallEvent;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -25,7 +27,8 @@ public partial class App : Application
         }
         _mutex = new Mutex(true, MutexName, out bool isFirst);
         bool updated = e.Args.Contains("--updated");
-        if (!isFirst && updated)
+        bool uninstall = e.Args.Contains("--uninstall"); // from Windows' app list
+        if (!isFirst && (updated || e.Args.Contains("--restart")))
         {
             // Restarted by an update: the old copy is closing, wait for it.
             try { isFirst = _mutex.WaitOne(TimeSpan.FromSeconds(20)); }
@@ -33,10 +36,10 @@ public partial class App : Application
         }
         if (!isFirst)
         {
-            // Already running: ask the first copy to show its window and quit.
+            // Already running: ask the first copy to show its window (or the uninstall question) and quit.
             try
             {
-                using EventWaitHandle ev = EventWaitHandle.OpenExisting(ShowEventName);
+                using EventWaitHandle ev = EventWaitHandle.OpenExisting(uninstall ? UninstallEventName : ShowEventName);
                 ev.Set();
             }
             catch (Exception) { }
@@ -44,7 +47,9 @@ public partial class App : Application
             return;
         }
         EventWaitHandle showEvent = new(false, EventResetMode.AutoReset, ShowEventName);
+        EventWaitHandle uninstallEvent = new(false, EventResetMode.AutoReset, UninstallEventName);
         _showEvent = showEvent;
+        _uninstallEvent = uninstallEvent;
 
         base.OnStartup(e);
         DispatcherUnhandledException += (_, args) =>
@@ -60,14 +65,24 @@ public partial class App : Application
         MainWindow = window;
         vm.Start();
 
-        bool minimized = !updated && (e.Args.Any(a => a == "--minimized") || settings.StartMinimized);
+        bool minimized = !updated && !uninstall && (e.Args.Any(a => a == "--minimized") || settings.StartMinimized);
         if (!minimized) window.Show();
+        if (uninstall) vm.OpenUninstall();
 
         new Thread(() =>
         {
-            while (showEvent.WaitOne())
+            var handles = new WaitHandle[] { showEvent, uninstallEvent };
+            while (true)
             {
-                try { Dispatcher.Invoke(window.ShowFromTray); }
+                int which = WaitHandle.WaitAny(handles);
+                try
+                {
+                    Dispatcher.Invoke(() =>
+                    {
+                        window.ShowFromTray();
+                        if (which == 1) vm.OpenUninstall();
+                    });
+                }
                 catch (Exception) { return; }
             }
         })
@@ -77,6 +92,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         _showEvent?.Dispose();
+        _uninstallEvent?.Dispose();
         try { _mutex?.ReleaseMutex(); } catch (Exception) { }
         _mutex?.Dispose();
         base.OnExit(e);

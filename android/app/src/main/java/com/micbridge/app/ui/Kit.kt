@@ -1,10 +1,5 @@
 package com.micbridge.app.ui
 
-import android.media.AudioAttributes
-import android.media.AudioFormat
-import android.media.AudioTrack
-import android.os.Handler
-import android.os.Looper
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -288,6 +283,7 @@ fun ListRow(
     icon: ImageVector,
     onClick: (() -> Unit)? = null,
     subtitle: String? = null,
+    titleColor: Color? = null,
     trailing: @Composable () -> Unit = {},
 ) {
     val p = Palette.Current
@@ -302,7 +298,7 @@ fun ListRow(
         IconTile(icon)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, color = p.textPrimary, fontSize = 15.sp)
+            Text(title, color = titleColor ?: p.textPrimary, fontSize = 15.sp)
             if (subtitle != null) Text(subtitle, color = p.textSecondary, fontSize = 13.sp, lineHeight = 18.sp)
         }
         trailing()
@@ -468,62 +464,6 @@ fun Snowfall(modifier: Modifier) {
             val y = ((f.y + t * f.laps) % 1f) * size.height
             val x = f.x * size.width + sin(t * 4f * PI.toFloat() + f.phase) * sway
             drawCircle(Color.White.copy(alpha = f.alpha), radius = f.radius.dp.toPx(), center = Offset(x, y))
-        }
-    }
-}
-
-// ------------------------------------------------------------------ sound
-
-/**
- * Short menu blips for the retro theme, made from scratch (a square-wave sweep),
- * so no sound from any game is shipped with the app.
- */
-object MenuSound {
-    private val main = Handler(Looper.getMainLooper())
-
-    fun select() = play(420.0, 210.0, 0.12, 0.35f)
-    fun move() = play(740.0, 1180.0, 0.05, 0.15f)
-
-    private fun play(from: Double, to: Double, seconds: Double, volume: Float) {
-        try {
-            val rate = 44100
-            val n = (rate * (seconds + 0.08)).toInt()
-            val pcm = ShortArray(n)
-            var phase = 0.0
-            for (i in 0 until n) {
-                val t = i.toDouble() / rate
-                val k = (t / seconds).coerceAtMost(1.0)
-                val f = from * Math.pow(to / from, k)
-                phase += f / rate
-                val square = if (phase % 1.0 < 0.5) 1.0 else -1.0
-                val env = when {
-                    t < 0.006 -> t / 0.006
-                    else -> Math.exp(-(t - 0.006) / (seconds * 0.45))
-                }
-                pcm[i] = (square * env * volume * 9000).toInt().toShort()
-            }
-            val track = AudioTrack.Builder()
-                .setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build(),
-                )
-                .setAudioFormat(
-                    AudioFormat.Builder()
-                        .setSampleRate(rate)
-                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                        .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                        .build(),
-                )
-                .setTransferMode(AudioTrack.MODE_STATIC)
-                .setBufferSizeInBytes(n * 2)
-                .build()
-            track.write(pcm, 0, n)
-            track.play()
-            main.postDelayed({ track.release() }, ((seconds + 0.3) * 1000).toLong())
-        } catch (e: Exception) {
-            // no sound: the menu works the same
         }
     }
 }

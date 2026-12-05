@@ -46,7 +46,6 @@
         </Style>
 
         <Style x:Key="NavItem" TargetType="ListBoxItem">
-            <EventSetter Event="MouseEnter" Handler="NavItem_MouseEnter" />
             <Setter Property="Foreground" Value="{DynamicResource NavTextBrush}" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Focusable" Value="False" />
@@ -1034,8 +1033,6 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Style="{StaticResource Body}" FontSize="12" Margin="0,0,0,8" Text="{Binding MenuSoundText}"
-                                   Visibility="{Binding IsRetroTheme, Converter={StaticResource BoolToVis}}" />
 
                         <UniformGrid Columns="{DynamicResource Cols2}" Margin="0,12,-18,0">
                             <StackPanel Margin="0,0,18,18">
@@ -1099,7 +1096,18 @@
                                     <TextBlock Style="{StaticResource Body}" FontSize="12" Margin="0,14,0,0" Foreground="{DynamicResource TextMutedBrush}"
                                                Text="Створено з допомогою Claude (Anthropic). Ідея й вимоги — GoosEK5." />
                                     <TextBlock Style="{StaticResource Body}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"
-                                               Text="Теми «Бурштин», «Олива», «Сапфір» і «Піксель» лише натхненні старими іграми й лаунчерами; усі малюнки й звуки в MicBridge — власні." />
+                                               Text="Теми «Бурштин», «Олива», «Сапфір» і «Піксель» лише натхненні старими іграми й лаунчерами; усі малюнки в MicBridge — власні." />
+                                </StackPanel>
+                            </ContentControl>
+                            <ContentControl Style="{StaticResource Card}" Margin="0,0,18,18" VerticalAlignment="Top">
+                                <StackPanel>
+                                    <local:CapsText Style="{StaticResource Section}" Caption="Видалення" Upper="{DynamicResource SectionUpper}" />
+                                    <TextBlock Style="{StaticResource Body}"
+                                               Text="Прибирає MicBridge з цього ПК разом з усім, що він встановив чи завантажив: VB-Cable, ADB, дозвіл у брандмауері, автозапуск, налаштування й тимчасові файли." />
+                                    <Button Style="{StaticResource DangerButton}" Margin="0,14,0,0" HorizontalAlignment="Left"
+                                            Content="Видалити MicBridge…" Command="{Binding OpenUninstallCommand}" />
+                                    <TextBlock Style="{StaticResource Body}" FontSize="12" Margin="0,10,0,0" Foreground="{DynamicResource TextMutedBrush}"
+                                               Text="Те саме можна зробити в Параметрах Windows → Програми → MicBridge." />
                                 </StackPanel>
                             </ContentControl>
                         </UniformGrid>
@@ -1171,6 +1179,72 @@
                               Content="Запам'ятати вибір (так само буде з мовою)" />
                     <Button Style="{StaticResource LinkButton}" Margin="0,10,0,0" Foreground="{DynamicResource TextSecondaryBrush}"
                             Content="Скасувати" Command="{Binding SyncCancelCommand}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ======================================================= removing MicBridge -->
+        <Grid Grid.Row="1" Grid.RowSpan="5" Background="{DynamicResource OverlayBrush}"
+              Visibility="{Binding UninstallVisible, Converter={StaticResource BoolToVis}}">
+            <Border Width="480" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20" Padding="24"
+                    Background="{DynamicResource DialogBrush}" CornerRadius="{DynamicResource CardRadius}"
+                    BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H2}" FontSize="20" Text="Видалити MicBridge з цього ПК?" />
+
+                    <!-- the question -->
+                    <StackPanel Visibility="{Binding UninstallStage, Converter={StaticResource PageVis}, ConverterParameter=confirm}">
+                        <TextBlock Style="{StaticResource Body}" FontSize="14" Margin="0,10,0,4" Text="Разом з програмою видалити:" />
+                        <CheckBox Style="{StaticResource PlainCheck}" Margin="0,10,0,0" IsChecked="{Binding UninstallCable}"
+                                  Visibility="{Binding ShowUninstallCable, Converter={StaticResource BoolToVis}}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Title}" Text="Віртуальний мікрофон VB-Cable" />
+                                <TextBlock Style="{StaticResource Body}" FontSize="12" Text="Зніми галочку, якщо ним користуються інші програми." />
+                            </StackPanel>
+                        </CheckBox>
+                        <CheckBox Style="{StaticResource PlainCheck}" Margin="0,10,0,0" IsChecked="{Binding UninstallAdb}"
+                                  Visibility="{Binding ShowUninstallAdb, Converter={StaticResource BoolToVis}}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Title}" Text="ADB для під'єднання кабелем" />
+                                <TextBlock Style="{StaticResource Body}" FontSize="12" Text="Той, що завантажив MicBridge. Твій власний ADB не зачіпається." />
+                            </StackPanel>
+                        </CheckBox>
+                        <CheckBox Style="{StaticResource PlainCheck}" Margin="0,10,0,0" IsChecked="{Binding UninstallSettings}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Title}" Text="Налаштування й ключ сполучення" />
+                                <TextBlock Style="{StaticResource Body}" FontSize="12" Text="Залиш, якщо плануєш поставити MicBridge знову." />
+                            </StackPanel>
+                        </CheckBox>
+                        <TextBlock Style="{StaticResource Body}" FontSize="12" Margin="0,14,0,0" Foreground="{DynamicResource TextMutedBrush}"
+                                   Text="Завжди прибираються: дозвіл у брандмауері, автозапуск, запис у списку програм Windows, тимчасові файли й сам MicBridge.exe. Windows один раз попросить дозвіл адміністратора." />
+                        <Grid Margin="0,18,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button Style="{StaticResource DangerButton}" MinHeight="46" Content="Видалити" Command="{Binding ConfirmUninstallCommand}" />
+                            <Button Grid.Column="2" Style="{StaticResource BaseButton}" MinHeight="46" Content="Скасувати" Command="{Binding CancelUninstallCommand}" />
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- progress, a declined admin prompt, the result -->
+                    <TextBlock Style="{StaticResource Body}" FontSize="14" Margin="0,12,0,0" Text="{Binding UninstallStatus}"
+                               Visibility="{Binding UninstallStage, Converter={StaticResource PageVis}, ConverterParameter=working}" />
+                    <StackPanel Visibility="{Binding UninstallStage, Converter={StaticResource PageVis}, ConverterParameter=declined}">
+                        <TextBlock Style="{StaticResource Body}" FontSize="14" Margin="0,12,0,0" Text="{Binding UninstallStatus}" />
+                        <WrapPanel Margin="0,16,0,0">
+                            <Button Style="{StaticResource AccentButton}" Margin="0,0,10,10" Content="Спробувати ще раз" Command="{Binding RetryUninstallCommand}" />
+                            <Button Style="{StaticResource BaseButton}" Margin="0,0,10,10" Content="Видалити без цього" Command="{Binding SkipAdminUninstallCommand}" />
+                            <Button Style="{StaticResource LinkButton}" Margin="0,0,0,10" Foreground="{DynamicResource TextSecondaryBrush}"
+                                    Content="Скасувати" Command="{Binding CancelUninstallCommand}" />
+                        </WrapPanel>
+                    </StackPanel>
+                    <StackPanel Visibility="{Binding UninstallStage, Converter={StaticResource PageVis}, ConverterParameter=done}">
+                        <TextBlock Style="{StaticResource Body}" FontSize="14" Margin="0,12,0,0" Text="{Binding UninstallStatus}" />
+                        <Button Style="{StaticResource AccentButton}" Margin="0,18,0,0" MinHeight="46" Content="Закрити MicBridge"
+                                Command="{Binding CloseAfterUninstallCommand}" />
+                    </StackPanel>
                 </StackPanel>
             </Border>
         </Grid>
