@@ -60,11 +60,13 @@ fun BlackScreen(link: LinkState, muted: Boolean, level: Float, onExit: () -> Uni
 
     val connected = link.status == LinkStatus.CONNECTED
     val color = when {
+        link.inCall -> Palette.Warn
         muted -> Palette.Danger
         connected -> Palette.Live
         else -> Palette.Warn
     }
     val label = when {
+        link.inCall -> "Дзвінок — пауза"
         muted -> "Звук вимкнено"
         connected -> "Транслюю"
         else -> "Підключаюся…"

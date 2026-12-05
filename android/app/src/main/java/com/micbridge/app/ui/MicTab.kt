@@ -287,9 +287,14 @@ private fun MicButton(link: LinkState, muted: Boolean, level: Float, diameter: D
         else -> p.warn
     }
     val color by animateColorAsState(stateColor, label = "micColor")
-    val pulse by rememberInfiniteTransition(label = "pulse").animateFloat(
-        0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "pulseT",
-    )
+    // the breathing rings belong to the glass theme only; other themes need no running animation here
+    val pulse = if (p.look == Look.GLASS) {
+        rememberInfiniteTransition(label = "pulse").animateFloat(
+            0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "pulseT",
+        ).value
+    } else {
+        0f
+    }
     val buttonShape: Shape = if (p.look == Look.CLASSIC) RectangleShape else CircleShape
 
     Box(Modifier.size(diameter), contentAlignment = Alignment.Center) {

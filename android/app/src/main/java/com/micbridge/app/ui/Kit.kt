@@ -1,11 +1,5 @@
 package com.micbridge.app.ui
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,7 +26,10 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,6 +56,7 @@ import androidx.compose.ui.unit.sp
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlinx.coroutines.delay
 
 // The pieces every screen is built from. Each theme draws them its own way (see Look).
 
@@ -355,12 +353,31 @@ fun ThemedBackground(modifier: Modifier = Modifier, content: @Composable BoxScop
     }
 }
 
+/**
+ * A clock for the slow backdrops (glass, snow): 0..1 over [periodMs] (and back if [reverse]), ticking
+ * about 20 times a second instead of at the screen's 60–120 Hz. They move slowly, so it looks the
+ * same and costs several times less.
+ */
+@Composable
+fun rememberSlowClock(periodMs: Long, reverse: Boolean = false, tickMs: Long = 50): State<Float> {
+    val t = remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(periodMs, reverse) {
+        val start = System.nanoTime()
+        while (true) {
+            val ms = (System.nanoTime() - start) / 1_000_000L
+            val span = if (reverse) periodMs * 2 else periodMs
+            val phase = (ms % span).toFloat() / periodMs
+            t.floatValue = if (reverse && phase > 1f) 2f - phase else phase
+            delay(tickMs)
+        }
+    }
+    return t
+}
+
 /** Four soft colour blobs drifting slowly: the "liquid glass" backdrop. */
 @Composable
 private fun MovingColours(modifier: Modifier) {
-    val t by rememberInfiniteTransition(label = "glass").animateFloat(
-        0f, 1f, infiniteRepeatable(tween(16000, easing = LinearEasing), RepeatMode.Reverse), label = "glassT",
-    )
+    val t by rememberSlowClock(16000, reverse = true)
     Canvas(modifier) {
         drawRect(Color(0xFF120B26))
         val blobs = listOf(
@@ -455,9 +472,7 @@ fun Snowfall(modifier: Modifier) {
             Flake(r.nextFloat(), r.nextFloat(), 1.2f + r.nextFloat() * 2.2f, 1 + r.nextInt(2), r.nextFloat() * 2f * PI.toFloat(), 0.35f + r.nextFloat() * 0.55f)
         }
     }
-    val t by rememberInfiniteTransition(label = "snow").animateFloat(
-        0f, 1f, infiniteRepeatable(tween(16000, easing = LinearEasing)), label = "snowTime",
-    )
+    val t by rememberSlowClock(16000)
     Canvas(modifier) {
         val sway = 6.dp.toPx()
         for (f in flakes) {

@@ -15,9 +15,9 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -81,7 +81,6 @@ class MainActivity : ComponentActivity() {
             var black by remember { mutableStateOf(false) }
             val link by AppState.link.collectAsState()
             val muted by AppState.muted.collectAsState()
-            val level by AppState.level.collectAsState()
             val visible by AppState.uiVisible.collectAsState()
             val connected = link.status == LinkStatus.CONNECTED
 
@@ -126,7 +125,10 @@ class MainActivity : ComponentActivity() {
             BackHandler(enabled = black) { black = false }
 
             MicBridgeTheme(theme) {
-                Box {
+                // The black screen is there to save battery, so nothing is drawn underneath it.
+                if (black) {
+                    BlackOverlay(link, muted) { black = false }
+                } else {
                     MainScreen(
                         settings = settings,
                         theme = theme,
@@ -143,7 +145,6 @@ class MainActivity : ComponentActivity() {
                         onUpdateAction = { onUpdateAction() },
                         onPostponeUpdate = { postponeUpdate() },
                     )
-                    if (black) BlackScreen(link, muted, level) { black = false }
                 }
             }
         }
@@ -285,4 +286,11 @@ class MainActivity : ComponentActivity() {
 
     private fun hasPermission(permission: String) =
         ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
+}
+
+/** The black screen with the level read here, so only this small part redraws with the voice. */
+@Composable
+private fun BlackOverlay(link: LinkState, muted: Boolean, onExit: () -> Unit) {
+    val level by AppState.level.collectAsState()
+    BlackScreen(link, muted, level, onExit)
 }

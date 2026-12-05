@@ -95,14 +95,19 @@ class SecureLink(val key: PairingKey) {
     fun seal(plain: ByteArray, len: Int = plain.size): ByteArray? {
         val k = sessionKey ?: return null
         val seq = sendSeq.getAndIncrement()
-        val header = byteArrayOf(
-            Protocol.MAGIC, Protocol.T_SECURE,
-            (seq ushr 24).toByte(), (seq ushr 16).toByte(), (seq ushr 8).toByte(), seq.toByte(),
-        )
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        // one buffer for header + ciphertext + tag; the cipher object is reused (this runs 100 times a second)
+        val out = ByteArray(6 + len + 16)
+        out[0] = Protocol.MAGIC
+        out[1] = Protocol.T_SECURE
+        out[2] = (seq ushr 24).toByte()
+        out[3] = (seq ushr 16).toByte()
+        out[4] = (seq ushr 8).toByte()
+        out[5] = seq.toByte()
+        val cipher = gcm.get()!!
         cipher.init(Cipher.ENCRYPT_MODE, k, GCMParameterSpec(128, nonce(DIR_PHONE_TO_PC, seq)))
-        cipher.updateAAD(header)
-        return header + cipher.doFinal(plain, 0, len)
+        cipher.updateAAD(out, 0, 6)
+        cipher.doFinal(plain, 0, len, out, 6)
+        return out
     }
 
     /** Opens a SECURE packet from the PC; null if it was forged, damaged or replayed. */
@@ -112,7 +117,7 @@ class SecureLink(val key: PairingKey) {
         val seq = ((data[2].toLong() and 0xFF) shl 24) or ((data[3].toLong() and 0xFF) shl 16) or
             ((data[4].toLong() and 0xFF) shl 8) or (data[5].toLong() and 0xFF)
         return try {
-            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            val cipher = gcm.get()!!
             cipher.init(Cipher.DECRYPT_MODE, k, GCMParameterSpec(128, nonce(DIR_PC_TO_PHONE, seq.toInt())))
             cipher.updateAAD(data, 0, 6)
             val plain = cipher.doFinal(data, 6, len - 6)
@@ -129,6 +134,11 @@ class SecureLink(val key: PairingKey) {
 
     companion object {
         const val DIR_PHONE_TO_PC: Byte = 1
+
+        /** Creating a cipher is the slow part; each thread keeps its own (they are not thread-safe). */
+        private val gcm = object : ThreadLocal<Cipher>() {
+            override fun initialValue(): Cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        }
         const val DIR_PC_TO_PHONE: Byte = 2
 
         fun nonce(direction: Byte, seq: Int): ByteArray = byteArrayOf(

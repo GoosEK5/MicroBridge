@@ -35,7 +35,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private bool _usbBusy;
     private bool _suppressDeviceChange;
     private double _shownLevel;
-    private int _statsTick;
+    private long _lastStatsAt;
+    private bool _uiActive = true;
     private long _prevReceived;
     private long _prevLost;
     private long _prevRecovered;
@@ -371,6 +372,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private void OnDisconnected(bool unexpected)
     {
         if (unexpected && IsConnected) WarnMicLost();
+        // the flags of the last packet must not carry over to the next connection
+        _phoneMutedFlag = false;
+        _phoneCallFlag = false;
         PhoneInCall = false;
         IsConnected = false;
         PhoneMuted = false;
@@ -422,22 +426,39 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public double GateMarker => (GateThresholdDb - MeterFloorDb) / -MeterFloorDb;
 
+    /// <summary>
+    /// The window is on screen (not hidden in the tray, not minimized). Otherwise the meter is not
+    /// drawn, so it ticks 4 times a second instead of 30 and lets the processor rest.
+    /// </summary>
+    public void SetUiActive(bool active)
+    {
+        if (_uiActive == active) return;
+        _uiActive = active;
+        _meterTimer.Interval = TimeSpan.FromMilliseconds(active ? 33 : 250);
+        if (!active) Level = 0;
+    }
+
     private void OnMeterTick()
     {
         float peak = _audio.Dsp.TakePeak();
         double db = peak > 1e-6 ? 20 * Math.Log10(peak) : -120;
-        double target = Math.Clamp((db - MeterFloorDb) / -MeterFloorDb, 0, 1);
-        _shownLevel = target >= _shownLevel ? target : Math.Max(target, _shownLevel - 0.03);
-        Level = _shownLevel;
-        LevelRemainder = 1 - _shownLevel;
-        GateOpen = _audio.Dsp.GateOpen;
+        if (_uiActive)
+        {
+            double target = Math.Clamp((db - MeterFloorDb) / -MeterFloorDb, 0, 1);
+            _shownLevel = target >= _shownLevel ? target : Math.Max(target, _shownLevel - 0.03);
+            Level = _shownLevel;
+            LevelRemainder = 1 - _shownLevel;
+            GateOpen = _audio.Dsp.GateOpen;
+        }
         PhoneMuted = IsConnected && _phoneMutedFlag && !IsMuted;
         PhoneInCall = IsConnected && _phoneCallFlag;
         if (db > _secondPeakDb) _secondPeakDb = db;
 
-        if (++_statsTick >= 30)
+        // once a second, whatever the tick rate
+        long nowMs = Environment.TickCount64;
+        if (nowMs - _lastStatsAt >= 1000)
         {
-            _statsTick = 0;
+            _lastStatsAt = nowMs;
             CheckSoundHealth();
             if (IsConnected)
             {
@@ -1011,6 +1032,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _ = UsbTick(force: true);
     }
 
+    private int _usbSkip;
+    private int _usbIdleChecks;
+
     private async Task UsbTick(bool force)
     {
         if (_usbBusy) return;
@@ -1022,6 +1046,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
         // Nothing to do while the phone is already streaming over USB.
         if (!force && IsConnected && IsUsbConnection) return;
+        // Every check starts adb.exe: while the phone streams over Wi‑Fi, or no phone has been on the
+        // cable for a while, look every 12 s instead of every 3 s.
+        if (!force && (IsConnected || _usbIdleChecks >= 5) && ++_usbSkip < 4) return;
+        _usbSkip = 0;
         string adb = _adbPath;
 
         _usbBusy = true;
@@ -1029,6 +1057,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         {
             List<AdbDevice> devices = await Adb.GetDevicesAsync(adb);
             List<AdbDevice> ready = devices.Where(d => d.State == "device").ToList();
+            _usbIdleChecks = devices.Count == 0 ? _usbIdleChecks + 1 : 0;
 
             foreach (AdbDevice d in ready)
             {

@@ -104,6 +104,8 @@ class StreamEngine(private val context: Context) {
         var lastModeCheck = 0L
         var callEndedAt = 0L
         var nextSilentFrameAt = 0L
+        var recorderOpenedAt = 0L
+        var ownModeSuspicion = 0
 
         try {
             while (running) {
@@ -114,7 +116,15 @@ class StreamEngine(private val context: Context) {
                     val modeNow = SystemClock.elapsedRealtime()
                     if (modeNow - lastModeCheck >= 250) {
                         lastModeCheck = modeNow
-                        val calling = (audioManager?.mode ?: AudioManager.MODE_NORMAL) > AudioManager.MODE_NORMAL
+                        val mode = audioManager?.mode ?: AudioManager.MODE_NORMAL
+                        // Safety net: if "a call" starts right after we open the microphone, again and again,
+                        // this phone switches the mode because of our own recording; then only real phone
+                        // calls and ringing count, not "communication" mode.
+                        if (mode == AudioManager.MODE_IN_COMMUNICATION && !inCall && modeNow - recorderOpenedAt < 1500) {
+                            ownModeSuspicion++
+                        }
+                        val calling = mode > AudioManager.MODE_NORMAL &&
+                            !(ownModeSuspicion >= 2 && mode == AudioManager.MODE_IN_COMMUNICATION)
                         if (calling != inCall) {
                             inCall = calling
                             if (!calling) callEndedAt = modeNow
@@ -144,6 +154,7 @@ class StreamEngine(private val context: Context) {
                             recorder = null
                             configVersion = AppState.audioConfigVersion.value
                             recorder = Recorder.open(context, settings)
+                            recorderOpenedAt = SystemClock.elapsedRealtime()
                             if (recorder == null) {
                                 AppState.updateLink {
                                     if (running) it.copy(hint = "Не вдалося відкрити мікрофон. Можливо, його зайняла інша програма.") else it
@@ -169,7 +180,8 @@ class StreamEngine(private val context: Context) {
                         if (v > peakAcc) peakAcc = v
                     }
                     if (++framesSinceLevel >= 3) {
-                        AppState.level.value = levelFromPeak(peakAcc)
+                        // nobody looks at the meter while the app is hidden or the screen is off
+                        if (AppState.uiVisible.value) AppState.level.value = levelFromPeak(peakAcc)
                         peakAcc = 0
                         framesSinceLevel = 0
                     }

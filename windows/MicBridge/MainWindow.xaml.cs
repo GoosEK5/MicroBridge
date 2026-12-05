@@ -66,6 +66,10 @@ public partial class MainWindow : Window
                 : new Thickness(0);
         };
         Closing += OnClosing;
+
+        // Hidden in the tray or minimized: nothing to draw, so the meter slows down.
+        IsVisibleChanged += (_, _) => _vm.SetUiActive(IsVisible && WindowState != WindowState.Minimized);
+        StateChanged += (_, _) => _vm.SetUiActive(IsVisible && WindowState != WindowState.Minimized);
     }
 
     public void ShowFromTray()

@@ -1,5 +1,7 @@
 package com.micbridge.app.net
 
+import com.micbridge.app.AppState
+import com.micbridge.app.LinkStatus
 import android.os.SystemClock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -54,8 +56,10 @@ class Discovery {
                                 // some interfaces refuse broadcasts; the others still work
                             }
                         }
-                        nextProbe = now + 1000
-                        prune(now)
+                        // once connected, the search only follows a PC whose address changes: slower is enough
+                        val connected = AppState.link.value.status == LinkStatus.CONNECTED
+                        nextProbe = now + if (connected) 3000 else 1000
+                        prune(now, if (connected) 10_000 else 4000)
                     }
                     val packet = DatagramPacket(buf, buf.size)
                     try {
@@ -100,8 +104,8 @@ class Discovery {
         (list.filterNot { it.host == pc.host } + pc).sortedBy { it.name.lowercase() }
     }
 
-    private fun prune(now: Long) = _found.update { list ->
-        list.filter { now - it.lastSeen < 4000 }
+    private fun prune(now: Long, maxAgeMs: Long) = _found.update { list ->
+        list.filter { now - it.lastSeen < maxAgeMs }
     }
 
     companion object {
