@@ -53,6 +53,8 @@ jobs:
   windows:
     runs-on: windows-latest
     needs: rnnoise
+    permissions:
+      contents: write # only for the review pictures below (work branches, never main)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -86,6 +88,19 @@ jobs:
         with:
           name: MicBridge-selftest
           path: selftest/
+      # On work branches the pictures also go to the "selftest-pictures" branch, for review.
+      - name: Publish self-test pictures
+        if: always() && github.ref != 'refs/heads/main'
+        shell: pwsh
+        run: |
+          if (-not (Test-Path selftest)) { exit 0 }
+          Set-Location selftest
+          git init -q
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "self-test pictures for ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/selftest-pictures
       - name: Add licence notices
         shell: pwsh
         run: |
