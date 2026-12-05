@@ -233,6 +233,8 @@ public partial class MainWindow : Window
         {
             Resources["SideWidth"] = 68.0;
             Resources["NavLabelVisibility"] = Visibility.Collapsed;
+            // 68 − 2×10 margin leaves 48: a 3 px padding fits the 42 px mic button exactly
+            Resources["PhonePanelPadding"] = new Thickness(3);
             Resources["NavHintVisibility"] = Visibility.Collapsed;
         }
         else
@@ -241,6 +243,7 @@ public partial class MainWindow : Window
             Resources.Remove("SideWidth");
             Resources.Remove("NavHintVisibility");
             Resources["NavLabelVisibility"] = Visibility.Visible;
+            Resources["PhonePanelPadding"] = new Thickness(10);
         }
         Resources["Cols2"] = cols2;
         Resources["Cols3"] = cols3;

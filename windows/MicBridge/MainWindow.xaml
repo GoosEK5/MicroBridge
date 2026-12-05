@@ -31,6 +31,8 @@
         <sys:Int32 x:Key="Cols3">3</sys:Int32>
         <sys:Int32 x:Key="ThemeCols">6</sys:Int32>
         <Visibility x:Key="NavLabelVisibility">Visible</Visibility>
+        <!-- the phone panel under the menu; tighter in a narrow window, where only the mic button is left -->
+        <Thickness x:Key="PhonePanelPadding">10</Thickness>
 
         <!-- ======================================================= side menu -->
         <Style x:Key="NavList" TargetType="ListBox">
@@ -336,19 +338,21 @@
                     Background="{DynamicResource SideBrush}" BorderBrush="{DynamicResource SideBorderBrush}" BorderThickness="{DynamicResource SideBorderThickness}">
                 <DockPanel Margin="10,12,10,12">
                     <!-- phone panel, like the user panel of a chat app -->
-                    <Border DockPanel.Dock="Bottom" Background="{DynamicResource PanelBrush}" CornerRadius="{DynamicResource SmallRadius}" Padding="10">
+                    <Border DockPanel.Dock="Bottom" Background="{DynamicResource PanelBrush}" CornerRadius="{DynamicResource SmallRadius}"
+                            Padding="{DynamicResource PhonePanelPadding}">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <Grid Visibility="{DynamicResource NavLabelVisibility}" Width="34" Height="34" Margin="0,0,10,0">
-                                <Border Style="{StaticResource IconTile}" Width="34" Height="34">
+                            <!-- the status dot sits on the tile's corner and inside this grid: a negative margin would get it cut off -->
+                            <Grid Visibility="{DynamicResource NavLabelVisibility}" Width="37" Height="37" Margin="0,3,7,0">
+                                <Border Style="{StaticResource IconTile}" Width="34" Height="34" HorizontalAlignment="Left" VerticalAlignment="Top">
                                     <Path Style="{StaticResource TileIcon}" Width="18" Height="18" Data="{StaticResource IconPhone}" />
                                 </Border>
                                 <Ellipse Style="{StaticResource StatusDot}" Width="11" Height="11" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                                         Margin="0,0,-3,-3" Stroke="{DynamicResource SideBrush}" StrokeThickness="2" />
+                                         Stroke="{DynamicResource SideBrush}" StrokeThickness="2" />
                             </Grid>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Visibility="{DynamicResource NavLabelVisibility}">
                                 <TextBlock Text="{Binding PhonePanelName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
