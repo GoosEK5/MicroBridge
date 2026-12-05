@@ -17,6 +17,12 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        if (e.Args.Length >= 2 && e.Args[0] == "--selftest")
+        {
+            base.OnStartup(e);
+            SelfTest.Run(e.Args[1]);
+            return;
+        }
         _mutex = new Mutex(true, MutexName, out bool isFirst);
         bool updated = e.Args.Contains("--updated");
         if (!isFirst && updated)

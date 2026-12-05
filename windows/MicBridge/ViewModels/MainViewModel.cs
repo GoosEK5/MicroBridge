@@ -1150,6 +1150,15 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         ApplyTheme(id, sendToPhone: both);
     }
 
+    /// <summary>For the build's self-test: show the "both devices?" question without a phone.</summary>
+    internal void AskSyncForTest(string id) => SetPendingTheme(id);
+
+    internal void ResetWelcomeForTest()
+    {
+        _welcomeSkipped = false;
+        RaiseSummary();
+    }
+
     private void SetPendingTheme(string? id)
     {
         _pendingTheme = id;

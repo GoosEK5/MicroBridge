@@ -73,6 +73,19 @@ jobs:
             -p:EnableCompressionInSingleFile=true `
             -p:Version=$version `
             -o out
+      - name: Self-test (every theme and page, off-screen)
+        shell: pwsh
+        run: |
+          $shots = Join-Path $PWD "selftest"
+          $p = Start-Process -FilePath out/MicBridge.exe -ArgumentList "--selftest", "`"$shots`"" -PassThru
+          if (-not $p.WaitForExit(300000)) { $p.Kill(); Write-Error "self-test hung"; exit 1 }
+          Get-Content (Join-Path $shots "selftest.txt")
+          if ($p.ExitCode -ne 0) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MicBridge-selftest
+          path: selftest/
       - name: Add licence notices
         shell: pwsh
         run: |
