@@ -46,7 +46,7 @@ public partial class MainWindow : Window
         };
 
         _hotkey.Pressed += () => _vm.IsMuted = !_vm.IsMuted;
-        if (!_hotkey.Register(this)) _vm.HotkeyHint = Tr.T("Ctrl+Alt+M зайнята");
+        if (!_hotkey.Register(this)) _vm.HotkeyHintText = Tr.L("Ctrl+Alt+M зайнята");
 
         ApplySavedBounds();
         SizeChanged += (_, _) => UpdateLayoutMode();
@@ -78,6 +78,7 @@ public partial class MainWindow : Window
         // the window's language picks the right font: Chinese in a Chinese font, not a Japanese one
         ApplyTextLanguage();
         Translator.Instance.Changed += ApplyTextLanguage;
+        Translator.Instance.Changed += () => NoticeText.Text = ""; // the navy notice is written anew when it shows
 
         // small animations of the theme (Controls/Motion.cs)
         _wasConnected = vm.IsConnected;

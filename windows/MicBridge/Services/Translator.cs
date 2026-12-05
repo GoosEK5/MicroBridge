@@ -108,6 +108,15 @@ public static class Tr
 
     /// <summary>Marks a Ukrainian text kept as a key and translated where it is shown.</summary>
     public static string K(string uk) => uk;
+
+    /// <summary>A status text kept as its key: it reads right even after the language changes.</summary>
+    public static LocText L(string uk, params object?[] args) => new(uk, args);
+}
+
+/// <summary>A text remembered as its Ukrainian key and arguments, shown in the language of the moment.</summary>
+public sealed record LocText(string Key, object?[] Args)
+{
+    public override string ToString() => Tr.T(Key, Args);
 }
 
 /// <summary>

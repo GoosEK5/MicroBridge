@@ -96,7 +96,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _audio.SetBufferMs((int)_bufferMs);
         _audio.OutputFailed += msg => _ui.InvokeAsync(() =>
         {
-            OutputError = Tr.T("Пристрій виводу зупинився: {0}", msg);
+            OutputErrorText = Tr.L("Пристрій виводу зупинився: {0}", msg);
             ScheduleDeviceRefresh();
         });
 
@@ -203,11 +203,11 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         try
         {
             _server.Start();
-            ServerError = null;
+            ServerErrorText = null;
         }
         catch (Exception ex)
         {
-            ServerError = Tr.T("Не вдалося відкрити порт {0}: {1}", Protocol.Port, ex.Message);
+            ServerErrorText = Tr.L("Не вдалося відкрити порт {0}: {1}", Protocol.Port, ex.Message);
         }
 
         RefreshDevices(force: true);
@@ -267,8 +267,18 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private string _statsText = "";
     public string StatsText { get => _statsText; private set => Set(ref _statsText, value); }
 
-    private string? _serverError;
-    public string? ServerError { get => _serverError; private set => Set(ref _serverError, value); }
+    private LocText? _serverError;
+    public string? ServerError => _serverError?.ToString();
+
+    /// <summary>Kept as the text's key, so it reads right after a language change.</summary>
+    private LocText? ServerErrorText
+    {
+        set
+        {
+            _serverError = value;
+            OnPropertyChanged(nameof(ServerError));
+        }
+    }
 
     private string _localAddresses = "";
     public string LocalAddresses { get => _localAddresses; private set => Set(ref _localAddresses, value); }
@@ -637,9 +647,19 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public string MuteButtonText => IsMuted ? Tr.T("Увімкнути мікрофон") : Tr.T("Вимкнути мікрофон");
 
-    private string _hotkeyHint = "Ctrl+Alt+M";
+    private LocText? _hotkeyHint;
     /// <summary>Shown on the mute button; says so when another program already uses the shortcut.</summary>
-    public string HotkeyHint { get => _hotkeyHint; set => Set(ref _hotkeyHint, value); }
+    public string HotkeyHint => _hotkeyHint?.ToString() ?? "Ctrl+Alt+M";
+
+    /// <summary>The window sets it when Ctrl+Alt+M is taken by another program.</summary>
+    public LocText? HotkeyHintText
+    {
+        set
+        {
+            _hotkeyHint = value;
+            OnPropertyChanged(nameof(HotkeyHint));
+        }
+    }
 
     // ================================================================== output device
 
@@ -671,8 +691,18 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public bool SetupNeeded => CableMissing || FirewallBlocked;
 
     private bool _cableBusy;
-    private string _cableStatus = Tr.T("Безкоштовний драйвер: через нього Discord, Zoom та інші програми бачать телефон як мікрофон.");
-    public string CableStatus { get => _cableStatus; private set => Set(ref _cableStatus, value); }
+    private LocText? _cableStatus = Tr.L("Безкоштовний драйвер: через нього Discord, Zoom та інші програми бачать телефон як мікрофон.");
+    public string CableStatus => _cableStatus?.ToString() ?? "";
+
+    /// <summary>Kept as the text's key, so it reads right after a language change.</summary>
+    private LocText? CableStatusText
+    {
+        set
+        {
+            _cableStatus = value;
+            OnPropertyChanged(nameof(CableStatus));
+        }
+    }
 
     private async Task InstallCable()
     {
@@ -681,24 +711,24 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         CommandManager.InvalidateRequerySuggested();
         try
         {
-            CableStatus = Tr.T("Завантажую VB-Cable з vb-audio.com…");
+            CableStatusText = Tr.L("Завантажую VB-Cable з vb-audio.com…");
             string setup = await Installers.DownloadVbCableAsync();
-            CableStatus = Tr.T("Встановлюю… Підтверди запит Windows (і встановлення драйвера, якщо спитає).");
+            CableStatusText = Tr.L("Встановлюю… Підтверди запит Windows (і встановлення драйвера, якщо спитає).");
             int? code = await Installers.RunElevatedAsync(setup, "-i -h", hidden: false);
             if (code == null)
             {
-                CableStatus = Tr.T("Встановлення скасовано. Натисни «Встановити» ще раз, коли будеш готовий.");
+                CableStatusText = Tr.L("Встановлення скасовано. Натисни «Встановити» ще раз, коли будеш готовий.");
                 return;
             }
             await Task.Delay(1500);
             RefreshDevices(force: false);
-            CableStatus = CableMissing
-                ? Tr.T("Майже готово: перезавантаж ПК, щоб Windows увімкнула VB-Cable.")
-                : Tr.T("VB-Cable встановлено.");
+            CableStatusText = CableMissing
+                ? Tr.L("Майже готово: перезавантаж ПК, щоб Windows увімкнула VB-Cable.")
+                : Tr.L("VB-Cable встановлено.");
         }
         catch (Exception ex)
         {
-            CableStatus = Tr.T("Не вдалося встановити автоматично ({0}). Можна вручну з vb-audio.com/Cable.", ex.Message);
+            CableStatusText = Tr.L("Не вдалося встановити автоматично ({0}). Можна вручну з vb-audio.com/Cable.", ex.Message);
         }
         finally
         {
@@ -731,15 +761,35 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private void MakeDefaultMic()
     {
         if (_cableCaptureId != null && !DefaultMicrophone.SetDefault(_cableCaptureId))
-            OutputError = Tr.T("Не вдалося змінити мікрофон за замовчуванням. Зроби це в «Пристроях запису» Windows.");
+            OutputErrorText = Tr.L("Не вдалося змінити мікрофон за замовчуванням. Зроби це в «Пристроях запису» Windows.");
         UpdateDefaultMicState();
     }
 
-    private string _outputHint = "";
-    public string OutputHint { get => _outputHint; private set => Set(ref _outputHint, value); }
+    private LocText? _outputHint;
+    public string OutputHint => _outputHint?.ToString() ?? "";
 
-    private string? _outputError;
-    public string? OutputError { get => _outputError; private set => Set(ref _outputError, value); }
+    /// <summary>Kept as the text's key, so it reads right after a language change.</summary>
+    private LocText? OutputHintText
+    {
+        set
+        {
+            _outputHint = value;
+            OnPropertyChanged(nameof(OutputHint));
+        }
+    }
+
+    private LocText? _outputError;
+    public string? OutputError => _outputError?.ToString();
+
+    /// <summary>Kept as the text's key, so it reads right after a language change.</summary>
+    private LocText? OutputErrorText
+    {
+        set
+        {
+            _outputError = value;
+            OnPropertyChanged(nameof(OutputError));
+        }
+    }
 
     private void ScheduleDeviceRefresh()
     {
@@ -756,7 +806,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            OutputError = Tr.T("Не вдалося отримати список аудіопристроїв: {0}", ex.Message);
+            OutputErrorText = Tr.L("Не вдалося отримати список аудіопристроїв: {0}", ex.Message);
             return;
         }
 
@@ -786,15 +836,15 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         if (!unchanged)
         {
             bool ok = _audio.SetOutputDevice(d?.Id);
-            OutputError = ok ? null : Tr.T("Не вдалося відкрити «{0}»: {1}", d?.Name, _audio.LastError);
+            OutputErrorText = ok ? null : Tr.L("Не вдалося відкрити «{0}»: {1}", d?.Name, _audio.LastError);
         }
 
         if (d == null)
-            OutputHint = Tr.T("Вибери пристрій, куди подавати звук з телефона.");
+            OutputHintText = Tr.L("Вибери пристрій, куди подавати звук з телефона.");
         else if (d.IsVirtualCable)
-            OutputHint = Tr.T("У Discord, Zoom, OBS чи Telegram вибери мікрофон «CABLE Output (VB-Audio Virtual Cable)».");
+            OutputHintText = Tr.L("У Discord, Zoom, OBS чи Telegram вибери мікрофон «CABLE Output (VB-Audio Virtual Cable)».");
         else
-            OutputHint = Tr.T("Звук іде на цей пристрій. Щоб інші програми бачили телефон як мікрофон, потрібен VB-Cable.");
+            OutputHintText = Tr.L("Звук іде на цей пристрій. Щоб інші програми бачили телефон як мікрофон, потрібен VB-Cable.");
 
         if (_monitor && !unchanged) ApplyMonitor();
     }
@@ -883,8 +933,18 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private DateTime _resetNoteUntil;
 
     /// <summary>A plain-words hint when the sound is likely to be bad (too quiet, chopped by the gate).</summary>
-    private string? _audioHint;
-    public string? AudioHint { get => _audioHint; private set => Set(ref _audioHint, value); }
+    private LocText? _audioHint;
+    public string? AudioHint => _audioHint?.ToString();
+
+    /// <summary>Kept as the text's key, so it reads right after a language change.</summary>
+    private LocText? AudioHintText
+    {
+        set
+        {
+            _audioHint = value;
+            OnPropertyChanged(nameof(AudioHint));
+        }
+    }
 
     public ICommand ResetAudioCommand { get; }
 
@@ -899,7 +959,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         if (!listening)
         {
             _peaks.Clear();
-            AudioHint = null;
+            AudioHintText = null;
             return;
         }
         _peaks.Enqueue(second);
@@ -908,13 +968,13 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
         double loudest = _peaks.Max();
         if (loudest < -55)
-            AudioHint = null; // silence or the noise suppression at work: nothing to say
+            AudioHintText = null; // silence or the noise suppression at work: nothing to say
         else if (_gateEnabled && loudest < _gateThresholdDb + 6)
-            AudioHint = Tr.T("Шумовий поріг вищий за твій голос — слова обрізаються й звучать як у робота. Посунь поріг лівіше або вимкни його.");
+            AudioHintText = Tr.L("Шумовий поріг вищий за твій голос — слова обрізаються й звучать як у робота. Посунь поріг лівіше або вимкни його.");
         else if (loudest < -32)
-            AudioHint = Tr.T("Голос дуже тихий. Додай підсилення тут або вибери на телефоні режим «Голос».");
+            AudioHintText = Tr.L("Голос дуже тихий. Додай підсилення тут або вибери на телефоні режим «Голос».");
         else
-            AudioHint = null;
+            AudioHintText = null;
     }
 
     /// <summary>Everything about the sound back to the defaults that work for most people.</summary>
@@ -931,7 +991,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         if (cable != null && _selectedDevice?.Id != cable.Id) SelectedDevice = cable;
         _audio.ClearBuffers();
         _peaks.Clear();
-        AudioHint = Tr.T("Налаштування звуку скинуто до стандартних.");
+        AudioHintText = Tr.L("Налаштування звуку скинуто до стандартних.");
         _resetNoteUntil = DateTime.UtcNow.AddSeconds(5);
     }
 
@@ -964,8 +1024,18 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private bool _adbFound;
     public bool AdbFound { get => _adbFound; private set => Set(ref _adbFound, value); }
 
-    private string _adbStatus = "";
-    public string AdbStatus { get => _adbStatus; private set => Set(ref _adbStatus, value); }
+    private LocText? _adbStatus;
+    public string AdbStatus => _adbStatus?.ToString() ?? "";
+
+    /// <summary>Kept as the text's key, so it reads right after a language change.</summary>
+    private LocText? AdbStatusText
+    {
+        set
+        {
+            _adbStatus = value;
+            OnPropertyChanged(nameof(AdbStatus));
+        }
+    }
 
     private bool _autoUsb;
     public bool AutoUsb
@@ -984,9 +1054,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         _adbPath = Adb.Find(_s.AdbPath);
         AdbFound = _adbPath != null;
-        AdbStatus = AdbFound
-            ? Tr.T("ADB готовий. Підключи телефон кабелем.")
-            : Tr.T("ADB ще немає. Натисни «Завантажити ADB автоматично» — це кілька секунд. Потрібен лише для USB; через Wi‑Fi все працює й так.");
+        AdbStatusText = AdbFound
+            ? Tr.L("ADB готовий. Підключи телефон кабелем.")
+            : Tr.L("ADB ще немає. Натисни «Завантажити ADB автоматично» — це кілька секунд. Потрібен лише для USB; через Wi‑Fi все працює й так.");
     }
 
     private bool _adbBusy;
@@ -998,7 +1068,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         CommandManager.InvalidateRequerySuggested();
         try
         {
-            AdbStatus = Tr.T("Завантажую ADB з сайту Google (близько 7 МБ)…");
+            AdbStatusText = Tr.L("Завантажую ADB з сайту Google (близько 7 МБ)…");
             string adb = await Installers.DownloadAdbAsync();
             _s.AdbPath = adb;
             _s.Save();
@@ -1007,7 +1077,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            AdbStatus = Tr.T("Не вдалося завантажити ADB: {0}", ex.Message);
+            AdbStatusText = Tr.L("Не вдалося завантажити ADB: {0}", ex.Message);
         }
         finally
         {
@@ -1068,19 +1138,19 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 _reversedAt.Remove(gone);
 
             if (devices.Any(d => d.State == "unauthorized"))
-                AdbStatus = Tr.T("На телефоні з'явився запит — дозволь налагодження по USB для цього ПК.");
+                AdbStatusText = Tr.L("На телефоні з'явився запит — дозволь налагодження по USB для цього ПК.");
             else if (ready.Count == 0)
-                AdbStatus = devices.Count == 0
-                    ? Tr.T("Телефон по USB не знайдено. Підключи кабель і ввімкни «Налагодження по USB».")
-                    : Tr.T("Телефон знайдено, але він ще не готовий ({0}).", devices[0].State);
+                AdbStatusText = devices.Count == 0
+                    ? Tr.L("Телефон по USB не знайдено. Підключи кабель і ввімкни «Налагодження по USB».")
+                    : Tr.L("Телефон знайдено, але він ще не готовий ({0}).", devices[0].State);
             else if (_reversedAt.Count > 0)
-                AdbStatus = Tr.T("USB готовий: {0}. На телефоні вибери режим USB.", string.Join(", ", ready.Select(d => d.Model ?? d.Serial)));
+                AdbStatusText = Tr.L("USB готовий: {0}. На телефоні вибери режим USB.", string.Join(", ", ready.Select(d => d.Model ?? d.Serial)));
             else
-                AdbStatus = Tr.T("Не вдалося налаштувати переадресацію USB. Спробуй перепідключити кабель.");
+                AdbStatusText = Tr.L("Не вдалося налаштувати переадресацію USB. Спробуй перепідключити кабель.");
         }
         catch (Exception ex)
         {
-            AdbStatus = Tr.T("Помилка ADB: {0}", ex.Message);
+            AdbStatusText = Tr.L("Помилка ADB: {0}", ex.Message);
         }
         finally
         {
@@ -1101,8 +1171,18 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    private string _firewallText = Tr.T("Windows не пропускає з'єднання від телефона в цій мережі. Дозволь один раз.");
-    public string FirewallText { get => _firewallText; private set => Set(ref _firewallText, value); }
+    private LocText? _firewallText = Tr.L("Windows не пропускає з'єднання від телефона в цій мережі. Дозволь один раз.");
+    public string FirewallText => _firewallText?.ToString() ?? "";
+
+    /// <summary>Kept as the text's key, so it reads right after a language change.</summary>
+    private LocText? FirewallTextText
+    {
+        set
+        {
+            _firewallText = value;
+            OnPropertyChanged(nameof(FirewallText));
+        }
+    }
 
     private async Task CheckFirewall()
     {
@@ -1126,7 +1206,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             }
             else
             {
-                FirewallText = Tr.T("Дозвіл не надано. Натисни «Дозволити» й підтверди запит Windows.");
+                FirewallTextText = Tr.L("Дозвіл не надано. Натисни «Дозволити» й підтверди запит Windows.");
                 FirewallBlocked = true;
             }
         }

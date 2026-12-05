@@ -218,7 +218,7 @@ def cs_template(body):
 # ---------------------------------------------------------------- keys in the code
 
 CALL_KT = re.compile(r'\btr\(\s*"((?:[^"\\]|\\.)*)"')
-CALL_CS = re.compile(r'\bTr\.T\(\s*"((?:[^"\\]|\\.)*)"')
+CALL_CS = re.compile(r'\bTr\.[TL]\(\s*"((?:[^"\\]|\\.)*)"')
 LOC_XAML = re.compile(r"\{local:Loc '((?:[^'\\]|\\.)*)'\}")
 
 
@@ -273,7 +273,7 @@ def leftovers():
         s = open(f, encoding="utf-8").read()
         keep_cs = KEEP_CS.get(os.path.basename(f), set()) | KEEP_ALL
         for a, b, body, _ in literals(s, False):
-            if CYR.search(body) and not re.search(r'\bTr\.[TK]\(\s*$', s[max(0, a - 12):a]) and unescape(body) not in keep_cs:
+            if CYR.search(body) and not re.search(r'\bTr\.[TKL]\(\s*$', s[max(0, a - 12):a]) and unescape(body) not in keep_cs:
                 out.append(f"{os.path.relpath(f, ROOT)}:{s.count(chr(10), 0, a) + 1}: {body[:60]}")
     for f in xaml_files():
         s = open(f, encoding="utf-8").read()

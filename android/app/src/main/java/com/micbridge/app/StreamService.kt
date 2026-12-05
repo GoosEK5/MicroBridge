@@ -25,6 +25,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.launch
 
 /**
@@ -74,15 +75,17 @@ class StreamService : Service() {
         var lastStatus = LinkStatus.CONNECTING
         var lostPc = false
         observeJob = scope.launch {
-            combine(AppState.link, AppState.muted) { link, muted -> link to muted }
+            // the language is read as Compose state: a change rewrites the notification in the new language
+            combine(AppState.link, AppState.muted, snapshotFlow { Lang.current }) { link, muted, _ -> Triple(link, muted, Lang.current) }
                 .distinctUntilChanged { a, b ->
-                    a.first.status == b.first.status &&
+                    a.third == b.third &&
+                        a.first.status == b.first.status &&
                         a.first.pcName == b.first.pcName &&
                         a.first.viaUsb == b.first.viaUsb &&
                         a.first.inCall == b.first.inCall &&
                         a.second == b.second
                 }
-                .collect { (link, muted) ->
+                .collect { (link, muted, _) ->
                     if (engine == null) return@collect
                     notificationManager().notify(NOTIFICATION_ID, buildNotification(link, muted))
                     // You may be talking with the phone in a pocket: feel it when the PC is gone, and when it is back.
