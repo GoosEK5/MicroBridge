@@ -69,6 +69,8 @@
     <SolidColorBrush x:Key="MuteOnTextBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="OverlayBrush" Color="#8C000000" />
     <SolidColorBrush x:Key="DialogBrush" Color="#3E4637" />
+    <SolidColorBrush x:Key="MeterOffBrush" Color="#282E22" />
+    <SolidColorBrush x:Key="VoiceRingBrush" Color="#A6C46A" />
     <Thickness x:Key="CardBorderThickness">0</Thickness>
     <Thickness x:Key="ButtonBorderThickness">0</Thickness>
     <Thickness x:Key="ButtonBevelTLThickness">1,1,0,0</Thickness>
@@ -105,6 +107,9 @@
     <x:Null x:Key="HeadEffect" />
     <x:Null x:Key="NavActiveEffect" />
     <CornerRadius x:Key="BigButtonRadius">0</CornerRadius>
+    <sys:Int32 x:Key="MeterSegments">10</sys:Int32>
+    <sys:Boolean x:Key="MeterBulbs">False</sys:Boolean>
+    <CornerRadius x:Key="RingRadius">5</CornerRadius>
     <Visibility x:Key="SwitchVisibility">Visible</Visibility>
     <Visibility x:Key="CheckVisibility">Collapsed</Visibility>
     <Visibility x:Key="SideNavVisibility">Collapsed</Visibility>
@@ -120,4 +125,7 @@
     <Visibility x:Key="SummerVisibility">Collapsed</Visibility>
     <Visibility x:Key="SnowVisibility">Collapsed</Visibility>
     <Visibility x:Key="ClassicVisibility">Visible</Visibility>
+    <Visibility x:Key="SegMeterVisibility">Visible</Visibility>
+    <Visibility x:Key="SmoothMeterVisibility">Collapsed</Visibility>
+    <Visibility x:Key="VoiceRingVisibility">Collapsed</Visibility>
 </ResourceDictionary>

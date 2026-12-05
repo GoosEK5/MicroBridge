@@ -3,6 +3,8 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 using MicBridge.Services;
 using MicBridge.ViewModels;
 
@@ -20,6 +22,8 @@ public partial class MainWindow : Window
     private bool _restartAfterExit;
     private bool _cleaned;
     private string? _layoutKey;
+    private bool _wasConnected;
+    private string _lastStatus;
 
     public MainWindow(MainViewModel vm)
     {
@@ -70,6 +74,65 @@ public partial class MainWindow : Window
         // Hidden in the tray or minimized: nothing to draw, so the meter slows down.
         IsVisibleChanged += (_, _) => _vm.SetUiActive(IsVisible && WindowState != WindowState.Minimized);
         StateChanged += (_, _) => _vm.SetUiActive(IsVisible && WindowState != WindowState.Minimized);
+
+        // small animations of the theme (Controls/Motion.cs)
+        _wasConnected = vm.IsConnected;
+        _lastStatus = vm.StatusTitle;
+        _vm.PropertyChanged += (_, e) => OnMotion(e.PropertyName);
+        IsVisibleChanged += (_, _) => UpdateShine();
+        StateChanged += (_, _) => UpdateShine();
+    }
+
+    private bool OnScreen => IsVisible && WindowState != WindowState.Minimized;
+
+    private void OnMotion(string? property)
+    {
+        switch (property)
+        {
+            case nameof(MainViewModel.Page):
+                if (OnScreen) Motion.PageIn(PageHost);
+                break;
+            case nameof(MainViewModel.IsConnected):
+                bool now = _vm.IsConnected;
+                if (now && !_wasConnected && OnScreen)
+                {
+                    NoticeText.Text = "Телефон підключено";
+                    Motion.Connected(TileFx, CardFx, ScreenFx, BannerFx, StatusTitleText, Notice, 48);
+                }
+                _wasConnected = now;
+                UpdateShine();
+                break;
+            case nameof(MainViewModel.StatusTitle):
+                string title = _vm.StatusTitle;
+                if (title != _lastStatus && OnScreen)
+                {
+                    Motion.StatusChanged(StatusTitleText, StatusSubText, title, nameof(MainViewModel.StatusTitle));
+                }
+                _lastStatus = title;
+                if (_vm.IsConnected) NoticeText.Text = $"«{title}» підключено";
+                break;
+            case nameof(MainViewModel.ThemeName):
+                UpdateShine();
+                break;
+        }
+    }
+
+    /// <summary>Old blue glass: a light runs along the level bar while a phone is connected and the window is seen.</summary>
+    private void UpdateShine()
+    {
+        bool on = Motion.Enabled && Motion.Style == MotionStyle.Aero && _vm.IsConnected && OnScreen;
+        if (on == (MeterShine.Visibility == Visibility.Visible)) return;
+        MeterShine.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        if (on)
+        {
+            var run = new DoubleAnimation(-0.7, 0.7, TimeSpan.FromMilliseconds(1100)) { RepeatBehavior = RepeatBehavior.Forever };
+            Timeline.SetDesiredFrameRate(run, 30);
+            MeterShineMove.BeginAnimation(TranslateTransform.XProperty, run);
+        }
+        else
+        {
+            MeterShineMove.BeginAnimation(TranslateTransform.XProperty, null);
+        }
     }
 
     public void ShowFromTray()

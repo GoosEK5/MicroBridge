@@ -23,6 +23,8 @@
         <local:NullToVisibilityConverter x:Key="NullToVis" />
         <local:FractionToMarginConverter x:Key="FractionToMargin" />
         <local:EqualsToVisibilityConverter x:Key="PageVis" />
+        <local:LevelToRingOpacityConverter x:Key="RingOpacity" />
+        <local:LevelToRayScaleConverter x:Key="RayScale" />
 
         <!-- Set by MainWindow.xaml.cs from the window width -->
         <sys:Int32 x:Key="Cols2">2</sys:Int32>
@@ -311,8 +313,14 @@
             <Canvas Grid.Column="1" Width="110" Height="110" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,18,0"
                     IsHitTestVisible="False" Visibility="{DynamicResource SummerVisibility}">
                 <Ellipse Canvas.Left="32" Canvas.Top="32" Width="46" Height="46" Fill="#FFC93C" />
+                <!-- the rays grow when you speak -->
                 <Path Stroke="#FFB21E" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                      Data="M55,7 V20 M55,90 V103 M7,55 H20 M90,55 H103 M21,21 L30,30 M80,80 L89,89 M21,89 L30,80 M80,30 L89,21" />
+                      Data="M55,7 V20 M55,90 V103 M7,55 H20 M90,55 H103 M21,21 L30,30 M80,80 L89,89 M21,89 L30,80 M80,30 L89,21">
+                    <Path.RenderTransform>
+                        <ScaleTransform CenterX="55" CenterY="55" ScaleX="{Binding Level, Converter={StaticResource RayScale}}"
+                                        ScaleY="{Binding Level, Converter={StaticResource RayScale}}" />
+                    </Path.RenderTransform>
+                </Path>
             </Canvas>
             <Path Grid.ColumnSpan="2" Height="26" VerticalAlignment="Bottom" Stretch="Fill" Fill="#7CCFD6" IsHitTestVisible="False"
                   Visibility="{DynamicResource SummerVisibility}"
@@ -347,7 +355,7 @@
                                            TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                             <ToggleButton Grid.Column="2" Style="{StaticResource IconToggle}" IsChecked="{Binding IsMuted}"
-                                          ToolTip="{Binding MuteButtonText}">
+                                          ToolTip="{Binding MuteButtonText}" local:Press.On="True">
                                 <Path Data="{StaticResource MicGeometry}" Width="16" Height="16" Stretch="Uniform"
                                       Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" />
                             </ToggleButton>
@@ -524,6 +532,7 @@
                                     </Rectangle.Fill>
                                 </Rectangle>
                                 <Border BorderBrush="#1A1A1B" BorderThickness="1" />
+                                <Canvas x:Name="BannerFx" IsHitTestVisible="False" />
                                 <Grid VerticalAlignment="Bottom" Margin="26,0,26,22">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
@@ -537,7 +546,7 @@
                                         <TextBlock Text="{Binding StatusTitle}" Foreground="White" FontSize="30" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
                                     <Button Grid.Column="1" Style="{StaticResource AccentButton}" MinWidth="260" MinHeight="64" FontSize="19"
-                                            VerticalAlignment="Bottom" Margin="16,0,0,0"
+                                            VerticalAlignment="Bottom" Margin="16,0,0,0" local:Press.On="True"
                                             Content="{Binding MuteButtonText}" Command="{Binding ToggleMuteCommand}" />
                                 </Grid>
                             </Grid>
@@ -551,12 +560,23 @@
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <Border Style="{StaticResource IconTile}" Width="48" Height="48">
-                                            <Path Style="{StaticResource TileIcon}" Width="24" Height="24" Data="{StaticResource IconPhone}" />
-                                        </Border>
+                                        <!-- the old-glass glint runs over the whole card (Motion.cs) -->
+                                        <Canvas x:Name="CardFx" Grid.ColumnSpan="3" ClipToBounds="True" IsHitTestVisible="False" Panel.ZIndex="2" />
+                                        <Grid Width="48" Height="48" VerticalAlignment="Center">
+                                            <!-- main themes: a ring that brightens with the voice -->
+                                            <Border Margin="-5" BorderThickness="2" CornerRadius="{DynamicResource RingRadius}"
+                                                    BorderBrush="{DynamicResource VoiceRingBrush}" Visibility="{DynamicResource VoiceRingVisibility}"
+                                                    Opacity="{Binding Level, Converter={StaticResource RingOpacity}}" IsHitTestVisible="False" />
+                                            <Border Style="{StaticResource IconTile}" Width="48" Height="48">
+                                                <Path Style="{StaticResource TileIcon}" Width="24" Height="24" Data="{StaticResource IconPhone}" />
+                                            </Border>
+                                            <!-- rings, snowflakes: start at the centre of the icon -->
+                                            <Canvas x:Name="TileFx" Width="0" Height="0" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                    IsHitTestVisible="False" Panel.ZIndex="3" />
+                                        </Grid>
                                         <StackPanel Grid.Column="1" Margin="14,0" VerticalAlignment="Center">
-                                            <TextBlock Style="{StaticResource H2}" Text="{Binding StatusTitle}" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Style="{StaticResource Body}" Margin="0,2,0,0" Text="{Binding StatusSubtitle}" />
+                                            <TextBlock x:Name="StatusTitleText" Style="{StaticResource H2}" Text="{Binding StatusTitle}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock x:Name="StatusSubText" Style="{StaticResource Body}" Margin="0,2,0,0" Text="{Binding StatusSubtitle}" />
                                             <TextBlock Margin="0,2,0,0" FontSize="{DynamicResource BodySize}" Text="{Binding PhoneBattery}"
                                                        Visibility="{Binding PhoneBattery, Converter={StaticResource NullToVis}}">
                                                 <TextBlock.Style>
@@ -637,12 +657,31 @@
                                 <StackPanel>
                                     <local:CapsText Style="{StaticResource Section}" Caption="Рівень голосу" Upper="{DynamicResource SectionUpper}" />
                                     <Grid x:Name="Meter" Height="14">
-                                        <Border Background="{DynamicResource MeterTrackBrush}" CornerRadius="{DynamicResource ToggleRadius}" />
-                                        <Border Background="{DynamicResource LiveBrush}" CornerRadius="{DynamicResource ToggleRadius}" RenderTransformOrigin="0,0.5">
+                                        <Border Background="{DynamicResource MeterTrackBrush}" CornerRadius="{DynamicResource ToggleRadius}"
+                                                Visibility="{DynamicResource SmoothMeterVisibility}" />
+                                        <Border Background="{DynamicResource LiveBrush}" CornerRadius="{DynamicResource ToggleRadius}" RenderTransformOrigin="0,0.5"
+                                                Visibility="{DynamicResource SmoothMeterVisibility}">
                                             <Border.RenderTransform>
                                                 <ScaleTransform ScaleX="{Binding Level}" />
                                             </Border.RenderTransform>
                                         </Border>
+                                        <!-- old themes: segments; Christmas: a garland -->
+                                        <local:SegmentMeter Level="{Binding Level}" Count="{DynamicResource MeterSegments}" Bulbs="{DynamicResource MeterBulbs}"
+                                                            OnBrush="{DynamicResource LiveBrush}" OffBrush="{DynamicResource MeterOffBrush}"
+                                                            Visibility="{DynamicResource SegMeterVisibility}" />
+                                        <!-- old blue glass: a light running along the bar while the voice comes in -->
+                                        <Rectangle x:Name="MeterShine" RadiusX="7" RadiusY="7" IsHitTestVisible="False" Visibility="Collapsed">
+                                            <Rectangle.Fill>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                    <LinearGradientBrush.RelativeTransform>
+                                                        <TranslateTransform x:Name="MeterShineMove" X="-0.7" />
+                                                    </LinearGradientBrush.RelativeTransform>
+                                                    <GradientStop Color="#00FFFFFF" Offset="0.38" />
+                                                    <GradientStop Color="#99FFFFFF" Offset="0.5" />
+                                                    <GradientStop Color="#00FFFFFF" Offset="0.62" />
+                                                </LinearGradientBrush>
+                                            </Rectangle.Fill>
+                                        </Rectangle>
                                         <Border Width="2" HorizontalAlignment="Left" Background="{DynamicResource TextPrimaryBrush}" Opacity="0.8"
                                                 Visibility="{Binding GateEnabled, Converter={StaticResource BoolToVis}}">
                                             <Border.Margin>
@@ -710,7 +749,7 @@
 
                             <!-- big mute button -->
                             <ToggleButton Style="{StaticResource MuteToggle}" Margin="0,0,0,18" IsChecked="{Binding IsMuted}"
-                                          Visibility="{DynamicResource NotBannerVisibility}">
+                                          Visibility="{DynamicResource NotBannerVisibility}" local:Press.On="True">
                                 <StackPanel Orientation="Horizontal">
                                     <Path Data="{StaticResource MicGeometry}" Width="18" Height="18" Stretch="Uniform" VerticalAlignment="Center"
                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" />
@@ -1144,6 +1183,20 @@
 
             <!-- Christmas snow over everything -->
             <local:SnowCanvas Grid.ColumnSpan="2" Visibility="{DynamicResource SnowVisibility}" />
+
+            <!-- amber: the scan line when a phone connects (Motion.cs) -->
+            <Canvas x:Name="ScreenFx" Grid.Column="1" ClipToBounds="True" IsHitTestVisible="False" />
+
+            <!-- navy: "connected" slides up for a moment, like a friend coming online -->
+            <Border x:Name="Notice" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,20"
+                    Background="#2A475E" BorderBrush="#5BA32B" BorderThickness="3,0,0,0" Padding="14,10" MinWidth="240"
+                    Visibility="Collapsed" IsHitTestVisible="False">
+                <StackPanel Orientation="Horizontal">
+                    <Path Data="{StaticResource IconPhone}" Stroke="#66C0F4" StrokeThickness="2" Width="18" Height="18" Stretch="Uniform"
+                          VerticalAlignment="Center" />
+                    <TextBlock x:Name="NoticeText" Margin="10,0,0,0" Foreground="#C7D5E0" FontSize="14" VerticalAlignment="Center" />
+                </StackPanel>
+            </Border>
         </Grid>
 
         <!-- ======================================================= classic: status bar -->

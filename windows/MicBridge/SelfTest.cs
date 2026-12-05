@@ -51,6 +51,7 @@ internal static class SelfTest
                 code = 1;
             }
 
+            Motion.TestMode = true; // still pictures; the connect shots below freeze each effect a third of the way
             ThemeManager.Apply(ThemeManager.Default);
             var vm = new MainViewModel(new AppSettings());
             vm.PrepareForTest();
@@ -86,6 +87,15 @@ internal static class SelfTest
                 vm.AskSyncForTest("summer");
                 Snap(window, folder, $"{theme.Id}-9-dialog");
                 vm.SyncCancelCommand.Execute(null);
+
+                // the moment a phone connects, in this theme's way (Motion.cs)
+                vm.Page = "home";
+                Motion.FreezeAt = 0.33;
+                vm.ConnectForTest(true);
+                Snap(window, folder, $"{theme.Id}-10-connect");
+                Motion.FinishFrozen();
+                Motion.FreezeAt = null;
+                vm.ConnectForTest(false);
             }
 
             // a narrow window: icons-only menu, one column

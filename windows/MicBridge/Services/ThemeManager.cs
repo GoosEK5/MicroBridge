@@ -91,9 +91,13 @@ public static class ThemeManager
         return All.First(t => t.Id == n);
     }
 
+    /// <summary>The theme shown now (its id).</summary>
+    public static string CurrentId { get; private set; } = Default;
+
     public static void Apply(string? id)
     {
         ThemeInfo theme = Get(id);
+        CurrentId = theme.Id;
         var dictionary = new ResourceDictionary
         {
             Source = new Uri($"pack://application:,,,/Themes/{theme.File}.xaml", UriKind.Absolute),

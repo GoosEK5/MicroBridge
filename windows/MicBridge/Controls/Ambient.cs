@@ -42,7 +42,9 @@ public abstract class AmbientElement : FrameworkElement
 
     private void UpdateRunning()
     {
-        bool run = IsVisible && IsLoaded && _window?.WindowState != WindowState.Minimized;
+        // Windows' "Show animations" off: drawn once and standing still
+        bool run = SystemParameters.ClientAreaAnimation && IsVisible && IsLoaded && _window?.WindowState != WindowState.Minimized;
+        if (!run && IsVisible) InvalidateVisual();
         if (run)
         {
             _timer.Start();

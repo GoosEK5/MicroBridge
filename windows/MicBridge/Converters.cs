@@ -52,3 +52,21 @@ public sealed class EqualsToVisibilityConverter : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
         throw new NotSupportedException();
 }
+
+/// <summary>Voice level to the opacity of the ring around the status icon (main themes): faint, brighter when loud.</summary>
+public sealed class LevelToRingOpacityConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        value is double l && l > 0.01 ? 0.15 + 0.65 * Math.Min(1, l) : 0.0;
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
+}
+
+/// <summary>Voice level to the size of the summer sun's rays: they grow when you speak.</summary>
+public sealed class LevelToRayScaleConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        value is double l ? 1 + 0.35 * Math.Min(1, l) : 1.0;
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
+}

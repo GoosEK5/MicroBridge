@@ -508,6 +508,21 @@ def tokens(t):
 
     V.setdefault('BigButtonRadius', V['ButtonRadius'])
 
+    # ------------------------------------------------------------ motion (Controls/Motion.cs)
+    # the voice meter: smooth bar, segments (old themes) or a garland (Christmas)
+    tid = t['file']
+    segments = {'Amber': 12, 'Olive': 10, 'Pixel': 10, 'Christmas': 16}.get(tid, 0)
+    V['MeterSegments'] = ('sys:Int32', str(segments))
+    V['MeterBulbs'] = ('sys:Boolean', 'True' if tid == 'Christmas' else 'False')
+    off = {'Amber': '#26FFA000', 'Olive': '#282E22', 'Pixel': '#48494A', 'Christmas': '#24FFFFFF'}.get(tid)
+    B['MeterOffBrush'] = solid(off) if off else B['MeterTrackBrush']
+    vis['SegMeterVisibility'] = segments > 0
+    vis['SmoothMeterVisibility'] = segments == 0
+    # main themes: a ring around the status icon that brightens with the voice
+    vis['VoiceRingVisibility'] = tid in ('Dark', 'Light', 'Indigo', 'Glass')
+    B['VoiceRingBrush'] = solid('#E6FFFFFF') if tid == 'Glass' else solid(t['live'])
+    V['RingRadius'] = ('CornerRadius', str(int(V['SmallRadius'][1]) + 5))
+
     for name, on in vis.items():
         V[name] = ('Visibility', 'Visible' if on else 'Collapsed')
     return B, V

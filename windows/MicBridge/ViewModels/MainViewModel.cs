@@ -1255,6 +1255,16 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         UpdateConnectionTexts();
     }
 
+    /// <summary>For the self-test: a phone connects (or leaves) and talks at a fixed level.</summary>
+    internal void ConnectForTest(bool on)
+    {
+        _phoneName = on ? "Pixel 8" : "";
+        _connAddress = "192.168.0.23";
+        IsConnected = on;
+        Level = on ? 0.62 : 0;
+        UpdateConnectionTexts();
+    }
+
     internal void ResetWelcomeForTest()
     {
         _welcomeSkipped = false;
