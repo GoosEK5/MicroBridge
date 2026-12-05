@@ -108,6 +108,7 @@
     <sys:Double x:Key="NavHeight">44</sys:Double>
     <DropShadowEffect x:Key="HeadEffect" Color="#FFA000" BlurRadius="12" ShadowDepth="0" Opacity="0.75" />
     <DropShadowEffect x:Key="NavActiveEffect" Color="#FFA000" BlurRadius="14" ShadowDepth="0" Opacity="0.75" />
+    <CornerRadius x:Key="BigButtonRadius">0</CornerRadius>
     <Visibility x:Key="SwitchVisibility">Visible</Visibility>
     <Visibility x:Key="CheckVisibility">Collapsed</Visibility>
     <Visibility x:Key="SideNavVisibility">Visible</Visibility>

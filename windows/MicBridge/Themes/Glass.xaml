@@ -119,7 +119,7 @@
     <Thickness x:Key="SideBorderThickness">1</Thickness>
     <CornerRadius x:Key="SideRadius">22</CornerRadius>
     <CornerRadius x:Key="CardRadius">24</CornerRadius>
-    <CornerRadius x:Key="ButtonRadius">999</CornerRadius>
+    <CornerRadius x:Key="ButtonRadius">20</CornerRadius>
     <CornerRadius x:Key="SmallRadius">12</CornerRadius>
     <CornerRadius x:Key="NavRadius">22</CornerRadius>
     <CornerRadius x:Key="ToggleRadius">12</CornerRadius>
@@ -141,6 +141,7 @@
     <sys:Double x:Key="NavHeight">44</sys:Double>
     <x:Null x:Key="HeadEffect" />
     <x:Null x:Key="NavActiveEffect" />
+    <CornerRadius x:Key="BigButtonRadius">29</CornerRadius>
     <Visibility x:Key="SwitchVisibility">Visible</Visibility>
     <Visibility x:Key="CheckVisibility">Collapsed</Visibility>
     <Visibility x:Key="SideNavVisibility">Visible</Visibility>

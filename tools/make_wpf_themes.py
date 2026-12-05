@@ -252,7 +252,9 @@ def tokens(t):
         B['SecondaryTextBrush'] = solid('#FFFFFF')
         B['SecondaryBorderBrush'] = vgrad((0, '#A6FFFFFF'), (0.45, '#1FFFFFFF'), (1, '#47FFFFFF'))
         V['ButtonBorderThickness'] = thick('1')
-        V['ButtonRadius'] = ('CornerRadius', '999')
+        # half the button height: a true capsule (a huge radius makes WPF draw an oval)
+        V['ButtonRadius'] = ('CornerRadius', '20')
+        V['BigButtonRadius'] = ('CornerRadius', '29')
         B['TileBrush'] = solid('#29FFFFFF')
         B['TileTextBrush'] = solid('#FFFFFF')
         B['TileBorderBrush'] = vgrad((0, '#A6FFFFFF'), (0.45, '#1FFFFFFF'), (1, '#47FFFFFF'))
@@ -503,6 +505,8 @@ def tokens(t):
         B['PanelBrush'] = solid('#313233')
         vis['BannerVisibility'] = True
         vis['NotBannerVisibility'] = False
+
+    V.setdefault('BigButtonRadius', V['ButtonRadius'])
 
     for name, on in vis.items():
         V[name] = ('Visibility', 'Visible' if on else 'Collapsed')

@@ -342,12 +342,12 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
-                    <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource ButtonRadius}"
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource BigButtonRadius}"
                             BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
                         <Border BorderBrush="{Binding (local:Bevel.TopLeft), RelativeSource={RelativeSource TemplatedParent}}" BorderThickness="{DynamicResource ButtonBevelTLThickness}"
-                                CornerRadius="{DynamicResource ButtonRadius}">
+                                CornerRadius="{DynamicResource BigButtonRadius}">
                             <Border BorderBrush="{Binding (local:Bevel.BottomRight), RelativeSource={RelativeSource TemplatedParent}}" BorderThickness="{DynamicResource ButtonBevelBRThickness}"
-                                    CornerRadius="{DynamicResource ButtonRadius}" Padding="18,10">
+                                    CornerRadius="{DynamicResource BigButtonRadius}" Padding="18,10">
                                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                         </Border>

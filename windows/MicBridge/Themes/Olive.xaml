@@ -104,6 +104,7 @@
     <sys:Double x:Key="NavHeight">44</sys:Double>
     <x:Null x:Key="HeadEffect" />
     <x:Null x:Key="NavActiveEffect" />
+    <CornerRadius x:Key="BigButtonRadius">0</CornerRadius>
     <Visibility x:Key="SwitchVisibility">Visible</Visibility>
     <Visibility x:Key="CheckVisibility">Collapsed</Visibility>
     <Visibility x:Key="SideNavVisibility">Collapsed</Visibility>
