@@ -108,7 +108,7 @@ fun SettingsTab(
         Group("Вигляд") {
             ListRow("Тема", Icons.Rounded.PaletteIcon, onClick = { onOpen(Sub.THEMES) }) { Value(theme.title) }
             RowDivider()
-            ListRow("Мова", Icons.Rounded.Language) { Value("Українська") }
+            ListRow("Мова", Icons.Rounded.Language, subtitle = "Інші мови — згодом") { Value("Українська", arrow = false) }
         }
         Group("Програма") {
             ListRow("Оновлення", Icons.Rounded.SystemUpdate, onClick = onCheckUpdates) { Value("Перевірити") }
@@ -138,11 +138,11 @@ private fun Group(title: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Value(text: String) {
+private fun Value(text: String, arrow: Boolean = true) {
     val p = Palette.Current
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (text.isNotEmpty()) Text(text, color = p.textSecondary, fontSize = 14.sp)
-        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = p.textSecondary, modifier = Modifier.size(20.dp))
+        if (arrow) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = p.textSecondary, modifier = Modifier.size(20.dp))
     }
 }
 

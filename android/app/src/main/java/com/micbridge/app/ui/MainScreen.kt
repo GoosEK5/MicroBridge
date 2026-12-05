@@ -348,7 +348,7 @@ private fun BottomBar(tab: Tab, sub: Sub, onSelect: (Tab) -> Unit) {
 @Composable
 private fun NavRail(tab: Tab, sub: Sub, onSelect: (Tab) -> Unit) {
     Column(
-        navBackground().fillMaxHeight().width(96.dp).padding(vertical = 12.dp, horizontal = 6.dp),
+        navBackground().fillMaxHeight().width(112.dp).padding(vertical = 12.dp, horizontal = 4.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         for (item in navItems) NavButton(item, active = item.tab == tab, Modifier.fillMaxWidth()) { onSelect(item.tab) }
@@ -393,8 +393,9 @@ private fun NavButton(item: NavItem, active: Boolean, modifier: Modifier, onClic
             color = color,
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
-            letterSpacing = if (p.look == Look.HUD) 1.2.sp else 0.sp,
+            letterSpacing = if (p.look == Look.HUD) 0.6.sp else 0.sp,
             maxLines = 1,
+            softWrap = false,
             overflow = TextOverflow.Ellipsis,
             style = if (p.look == Look.HUD && active) LocalTextStyle.current.copy(shadow = Shadow(Color(0xE6FFA000), blurRadius = 12f)) else LocalTextStyle.current,
         )
