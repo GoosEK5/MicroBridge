@@ -34,8 +34,11 @@ public static class Motion
     /// <summary>Self-test: every effect started now shows this moment and stays until <see cref="FinishFrozen"/>.</summary>
     internal static double? FreezeAt { get; set; }
 
+    /// <summary>Self-test: animations on whatever Windows says, to click through the app as a person would.</summary>
+    internal static bool ForceOn { get; set; }
+
     /// <summary>Off when Windows' "Show animations" is off: then the app stands still too.</summary>
-    public static bool Enabled => FreezeAt.HasValue || (!TestMode && SystemParameters.ClientAreaAnimation);
+    public static bool Enabled => FreezeAt.HasValue || ForceOn || (!TestMode && SystemParameters.ClientAreaAnimation);
 
     public static MotionStyle Style => ThemeManager.CurrentId switch
     {

@@ -1,8 +1,11 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -98,6 +101,9 @@ internal static class SelfTest
                 vm.ConnectForTest(false);
             }
 
+            // clicking the menu with the animations on, as a person does (2.5.0 broke this on PC)
+            if (!NavCheck(window, vm, folder, log)) code = 1;
+
             // a narrow window: icons-only menu, one column
             vm.PickThemeCommand.Execute("dark");
             window.Width = 620;
@@ -123,6 +129,86 @@ internal static class SelfTest
         }
         File.WriteAllText(Path.Combine(folder, "selftest.txt"), (code == 0 ? "OK\n" : "FAILED\n") + log);
         Environment.Exit(code);
+    }
+
+    /// <summary>
+    /// Clicks every menu item in a few themes with the animations running and checks that the page really
+    /// changes and ends fully visible. Every exception thrown meanwhile is written down, even the ones WPF
+    /// swallows (a failing binding update does not show an error).
+    /// </summary>
+    private static bool NavCheck(MainWindow window, MainViewModel vm, string folder, StringBuilder log)
+    {
+        bool ok = true;
+        var thrown = new StringBuilder();
+        EventHandler<System.Runtime.ExceptionServices.FirstChanceExceptionEventArgs> spy = (_, e) =>
+            thrown.AppendLine($"  {e.Exception.GetType().Name}: {e.Exception.Message}\n    {e.Exception.StackTrace?.Replace("\n", "\n    ")}");
+        Motion.TestMode = false;
+        Motion.ForceOn = true;
+        AppDomain.CurrentDomain.FirstChanceException += spy;
+        try
+        {
+            foreach (string theme in new[] { "dark", "glass", "xmas", "aero", "amber", "navy", "pixel" })
+            {
+                vm.PickThemeCommand.Execute(theme);
+                vm.Page = "home";
+                Wait(400);
+                foreach (NavItem item in vm.NavItems.Skip(1).Append(vm.NavItems[0]))
+                {
+                    thrown.Clear();
+                    Click(window, item);
+                    Wait(500);
+                    double opacity = window.PageHost.Opacity;
+                    string selected = (window.NavList.SelectedItem as NavItem)?.Id ?? "-";
+                    bool good = vm.Page == item.Id && selected == item.Id && opacity > 0.99;
+                    if (!good || thrown.Length > 0)
+                    {
+                        log.AppendLine($"NAV {theme} → {item.Id}: page={vm.Page} menu={selected} opacity={opacity:0.00} {(good ? "" : "FAILED")}");
+                        if (thrown.Length > 0) log.Append(thrown);
+                    }
+                    if (!good)
+                    {
+                        ok = false;
+                        Snap(window, folder, $"navfail-{theme}-{item.Id}");
+                    }
+                }
+            }
+        }
+        finally
+        {
+            AppDomain.CurrentDomain.FirstChanceException -= spy;
+            Motion.ForceOn = false;
+            Motion.TestMode = true;
+        }
+        log.AppendLine(ok ? "menu clicks: OK" : "menu clicks: FAILED");
+        return ok;
+    }
+
+    /// <summary>A left click on a menu item, the way the mouse delivers it.</summary>
+    private static void Click(MainWindow window, NavItem item)
+    {
+        if (window.NavList.ItemContainerGenerator.ContainerFromItem(item) is not ListBoxItem box)
+        {
+            window.NavList.SelectedItem = item;
+            return;
+        }
+        int time = Environment.TickCount;
+        box.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, time, MouseButton.Left) { RoutedEvent = UIElement.PreviewMouseLeftButtonDownEvent });
+        box.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, time, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonDownEvent });
+        box.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, time, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent });
+    }
+
+    /// <summary>Lets the app run (render, animate, handle input) for a while.</summary>
+    private static void Wait(int ms)
+    {
+        var frame = new DispatcherFrame();
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            frame.Continue = false;
+        };
+        timer.Start();
+        Dispatcher.PushFrame(frame);
     }
 
     private static void Snap(Window window, string folder, string name)
