@@ -1,8 +1,12 @@
 package com.micbridge.app.ui
 
+import android.app.StatusBarManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.Icon
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -35,6 +39,7 @@ import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Palette as PaletteIcon
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.RadioButton
@@ -65,6 +70,8 @@ import com.micbridge.app.AppSettings
 import com.micbridge.app.AppState
 import com.micbridge.app.AppTheme
 import com.micbridge.app.MicSource
+import com.micbridge.app.MicTileService
+import com.micbridge.app.R
 import com.micbridge.app.Updates
 
 @Composable
@@ -82,6 +89,8 @@ fun SettingsTab(
     var autoGain by remember { mutableStateOf(settings.autoGain) }
     var autoBlack by remember { mutableStateOf(settings.autoBlackScreen) }
     var askUninstall by remember { mutableStateOf(false) }
+    var tileMessage by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
     if (askUninstall) UninstallDialog(onDismiss = { askUninstall = false })
 
     ScreenColumn {
@@ -121,6 +130,13 @@ fun SettingsTab(
             ListRow("Мова", Icons.Rounded.Language, subtitle = "Інші мови — згодом") { Value("Українська", arrow = false) }
         }
         Group("Програма") {
+            ListRow(
+                "Плитка в шторці",
+                Icons.Rounded.Widgets,
+                onClick = { tileMessage = addQuickTile(context) { tileMessage = it } },
+                subtitle = tileMessage ?: "Вмикай мікрофон зі шторки, не відкриваючи застосунок",
+            ) { Value("Додати") }
+            RowDivider()
             ListRow("Оновлення", Icons.Rounded.SystemUpdate, onClick = onCheckUpdates) { Value("Перевірити") }
             RowDivider()
             ListRow("Допомога й питання", Icons.AutoMirrored.Rounded.HelpOutline, onClick = { onOpen(Sub.HELP) }) { Value("") }
@@ -173,6 +189,38 @@ fun SubHeader(title: String, onBack: () -> Unit) {
         Text("Налаштування", color = linkColor(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
     }
     Heading(title)
+}
+
+// ------------------------------------------------------------------ quick settings tile
+
+/**
+ * Android 13+ asks "Add the MicBridge tile?" right away; older versions need it added by hand.
+ * Returns the text to show at once; [onResult] may update it after the user answers.
+ */
+private fun addQuickTile(context: Context, onResult: (String) -> Unit): String {
+    val how = "Потягни шторку вниз двічі, натисни олівець і перетягни «MicBridge» до плиток."
+    if (Build.VERSION.SDK_INT < 33) return how
+    return try {
+        val bar = context.getSystemService(StatusBarManager::class.java)
+        bar.requestAddTileService(
+            ComponentName(context, MicTileService::class.java),
+            "MicBridge",
+            Icon.createWithResource(context, R.drawable.ic_tile_mic),
+            context.mainExecutor,
+        ) { result ->
+            onResult(
+                when (result) {
+                    StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> "Готово: плитка «MicBridge» уже в шторці"
+                    StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> "Плитка вже є в шторці"
+                    StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_NOT_ADDED -> "Не додано. $how"
+                    else -> how
+                },
+            )
+        }
+        "Підтверди на екрані, що з'явиться"
+    } catch (e: Exception) {
+        how
+    }
 }
 
 // ------------------------------------------------------------------ uninstall
@@ -379,6 +427,11 @@ val Faq: List<Pair<String, List<String>>> = listOf(
         "Телефон і ПК мають бути в одній мережі (не гостьовій).",
         "У MicBridge на ПК → Під'єднання перевір, що брандмауер пропускає програму.",
         "Або введи адресу ПК вручну у «Комп'ютерах».",
+    ),
+    "Як увімкнути мікрофон, не відкриваючи застосунок" to listOf(
+        "У Налаштуваннях натисни «Плитка в шторці» → «Додати» (або додай плитку «MicBridge» у шторку вручну).",
+        "Потягни шторку й натисни «MicBridge» — мікрофон увімкнеться для останнього ПК.",
+        "Ще один дотик вимикає; довге натискання відкриває застосунок.",
     ),
     "Як змінити тему одразу на обох" to listOf(
         "Під'єднай телефон до ПК і вибери тему на будь-якому з них.",

@@ -46,6 +46,8 @@ class StreamEngine(private val context: Context) {
     @Volatile private var lastReplyAt = 0L
     @Volatile private var notPaired = false
     @Volatile private var lastSentMute = false
+    /** The PC rebuilds lost packets from a backup in the next one (its PONG says so). */
+    @Volatile private var pcRebuildsLoss = false
 
     fun start() {
         if (running) return
@@ -71,7 +73,9 @@ class StreamEngine(private val context: Context) {
     private fun captureLoop() {
         Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
         val frame = ShortArray(Protocol.FRAME_SAMPLES)
-        val packet = ByteArray(Protocol.AUDIO_HEADER + Protocol.FRAME_SAMPLES * 2)
+        val packet = ByteArray(Protocol.AUDIO_HEADER + 2 + Protocol.BACKUP_BYTES + Protocol.FRAME_SAMPLES * 2)
+        val backup = ByteArray(Protocol.BACKUP_BYTES)
+        var backupLength = 0
         var recorder: Recorder? = null
         var configVersion = -1
         var seq = 0
@@ -149,8 +153,17 @@ class StreamEngine(private val context: Context) {
                                 }
                                 val muted = AppState.muted.value
                                 if (muted) Arrays.fill(frame, 0, n, 0.toShort())
+                                // Wi‑Fi loses packets now and then; a cable (TCP) never does
+                                val withBackup = pcRebuildsLoss && t !is TcpTransport
                                 Protocol.writeAudioHeader(packet, seq++, if (muted) Protocol.FLAG_MUTED else 0)
                                 var o = Protocol.AUDIO_HEADER
+                                if (withBackup) {
+                                    packet[1] = Protocol.T_AUDIO_RED
+                                    packet[o] = backupLength.toByte()
+                                    packet[o + 1] = (backupLength shr 8).toByte()
+                                    System.arraycopy(backup, 0, packet, o + 2, backupLength)
+                                    o += 2 + backupLength
+                                }
                                 for (i in 0 until n) {
                                     val s = frame[i].toInt()
                                     packet[o] = s.toByte()
@@ -158,6 +171,11 @@ class StreamEngine(private val context: Context) {
                                     o += 2
                                 }
                                 l.seal(packet, o)?.let { t.send(it) }
+                                // this frame becomes the backup in the next packet: half rate, μ-law
+                                backupLength = minOf(n / 2, Protocol.BACKUP_BYTES)
+                                for (i in 0 until backupLength) {
+                                    backup[i] = Protocol.linearToMuLaw((frame[2 * i] + frame[2 * i + 1]) / 2)
+                                }
 
                                 // shared mute: tell the PC when it changes here (sent a few times over UDP)
                                 if (muted != lastSentMute) {
@@ -285,6 +303,7 @@ class StreamEngine(private val context: Context) {
             }
 
             pcName = target.name
+            pcRebuildsLoss = false // until this PC says otherwise
             lastReplyAt = 0L
             notPaired = false
             lastSentMute = AppState.muted.value
@@ -337,6 +356,7 @@ class StreamEngine(private val context: Context) {
                 when (val im = Protocol.parse(inner, inner.size)) {
                     is Protocol.Welcome -> if (im.pcName.isNotBlank()) pcName = im.pcName
                     is Protocol.Pong -> {
+                        pcRebuildsLoss = im.pcFlags and Protocol.PC_FLAG_REDUNDANCY != 0
                         val ping = ((System.nanoTime() - im.sentAtNanos) / 1_000_000L).toInt()
                         AppState.updateLink { if (running) it.copy(pingMs = ping) else it }
                     }

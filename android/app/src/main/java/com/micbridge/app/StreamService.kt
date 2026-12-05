@@ -63,6 +63,7 @@ class StreamService : Service() {
         }
         acquireLocks()
         engine = StreamEngine(applicationContext).also { it.start() }
+        MicTileService.refresh(this)
 
         observeJob = scope.launch {
             combine(AppState.link, AppState.muted) { link, muted -> link to muted }
@@ -87,6 +88,7 @@ class StreamService : Service() {
         engine = null
         releaseLocks()
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        MicTileService.refresh(this)
         stopSelf()
     }
 

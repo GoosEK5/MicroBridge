@@ -43,6 +43,14 @@ internal static class SelfTest
 
         try
         {
+            // the backup-frame decoder must match the phone's encoder (ProtocolTest.kt checks the other side)
+            if (MicBridge.Net.Protocol.MuLawToLinear(0x80) != 32124 || MicBridge.Net.Protocol.MuLawToLinear(0x00) != -32124 ||
+                MicBridge.Net.Protocol.MuLawToLinear(0xFF) != 0 || MicBridge.Net.Protocol.DecodeBackup(new byte[240]).Length != 960)
+            {
+                log.AppendLine("FAILED: μ-law decoder");
+                code = 1;
+            }
+
             ThemeManager.Apply(ThemeManager.Default);
             var vm = new MainViewModel(new AppSettings());
             vm.PrepareForTest();

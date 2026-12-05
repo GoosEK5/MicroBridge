@@ -40,6 +40,16 @@ public static class Protocol
     /// <summary>A shared setting inside SECURE: [key length][key][value], e.g. theme = glass.</summary>
     public const byte TPref = 16;
 
+    /// <summary>
+    /// Audio with a backup of the previous frame, so the PC can rebuild one lost packet:
+    /// [magic][17][seq u32][flags][backup length u16 LE][backup: μ-law, half rate][PCM16 LE].
+    /// The phone sends it only after the PC says it understands it (PcFlagRedundancy in PONG).
+    /// </summary>
+    public const byte TAudioRed = 17;
+
+    /// <summary>PONG flag: this PC can rebuild lost packets from TAudioRed.</summary>
+    public const byte PcFlagRedundancy = 2;
+
     public const byte RejectNotPaired = 1;
     public const byte RejectNoSession = 2;
     public const byte RejectPairingRequired = 3;
@@ -135,6 +145,35 @@ public static class Protocol
         p.Length > 8 ? Encoding.UTF8.GetString(p.Slice(8)).Trim() : "";
 
     public static uint AudioSeq(ReadOnlySpan<byte> p) => BinaryPrimitives.ReadUInt32BigEndian(p.Slice(2, 4));
+
+    /// <summary>
+    /// Turns the backup in a TAudioRed packet (μ-law at 24 kHz) back into PCM16 at 48 kHz.
+    /// It only stands in for one lost 10 ms piece, so phone-call quality is plenty.
+    /// </summary>
+    public static byte[] DecodeBackup(ReadOnlySpan<byte> mulaw)
+    {
+        int n = mulaw.Length;
+        var pcm = new byte[n * 4];
+        for (int i = 0; i < n; i++)
+        {
+            int a = MuLawToLinear(mulaw[i]);
+            int b = i + 1 < n ? MuLawToLinear(mulaw[i + 1]) : a;
+            BinaryPrimitives.WriteInt16LittleEndian(pcm.AsSpan(i * 4), (short)a);
+            BinaryPrimitives.WriteInt16LittleEndian(pcm.AsSpan(i * 4 + 2), (short)((a + b) / 2));
+        }
+        return pcm;
+    }
+
+    /// <summary>G.711 μ-law to linear 16-bit.</summary>
+    public static int MuLawToLinear(byte u)
+    {
+        int v = ~u & 0xFF;
+        int sign = v & 0x80;
+        int exponent = (v >> 4) & 0x07;
+        int mantissa = v & 0x0F;
+        int sample = (((mantissa << 3) + 0x84) << exponent) - 0x84;
+        return sign != 0 ? -sample : sample;
+    }
 
     private static byte[] Utf8(string s, int max)
     {

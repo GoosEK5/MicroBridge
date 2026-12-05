@@ -38,6 +38,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private int _statsTick;
     private long _prevReceived;
     private long _prevLost;
+    private long _prevRecovered;
     private volatile bool _phoneMutedFlag;
     private string _connAddress = "";
 
@@ -293,6 +294,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             _server.ResetStats();
             _prevReceived = 0;
             _prevLost = 0;
+            _prevRecovered = 0;
         }
         IsConnected = true;
         IsUsbConnection = info.IsUsb;
@@ -383,17 +385,21 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             {
                 long rec = _server.PacketsReceived;
                 long lost = _server.PacketsLost;
+                long recovered = _server.PacketsRecovered;
                 long dRec = rec - _prevReceived;
                 long dLost = lost - _prevLost;
+                long dRecovered = recovered - _prevRecovered;
                 _prevReceived = rec;
                 _prevLost = lost;
+                _prevRecovered = recovered;
                 double lossPct = dRec + dLost > 0 ? 100.0 * dLost / (dRec + dLost) : 0;
                 int bufTarget = _audio.Buffer.TargetMs;
                 HudBuffer = Math.Max(bufTarget, _audio.Buffer.BufferedMs).ToString();
                 HudLoss = lossPct.ToString("0");
+                string rescued = dRecovered > 0 ? $"  ·  відновлено {dRecovered}" : "";
                 StatsText = bufTarget > _bufferMs + 7
-                    ? $"Буфер {bufTarget} мс — збільшено автоматично, бо мережа нестабільна  ·  втрати {lossPct:0.#}%"
-                    : $"Буфер {_audio.Buffer.BufferedMs} мс  ·  втрати {lossPct:0.#}%";
+                    ? $"Буфер {bufTarget} мс — збільшено автоматично, бо мережа нестабільна  ·  втрати {lossPct:0.#}%{rescued}"
+                    : $"Буфер {_audio.Buffer.BufferedMs} мс  ·  втрати {lossPct:0.#}%{rescued}";
             }
         }
     }
@@ -1473,7 +1479,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         new FaqItem("Велика затримка", new[]
         {
             "По кабелю затримка найменша.",
-            "У Wi‑Fi стань ближче до роутера або під'єднай ПК до роутера кабелем.",
+            "У Wi‑Fi стань ближче до роутера або під'єднай ПК до роутера кабелем. Окремі загублені шматки звуку MicBridge відновлює сам («відновлено» на головній).",
             "У MicBridge → Звук можна зменшити буфер (якщо звук не переривається).",
         }),
         new FaqItem("Телефон не бачить комп'ютер у Wi‑Fi", new[]
@@ -1481,6 +1487,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             "Телефон і ПК мають бути в одній мережі (не гостьовій).",
             "У MicBridge → Під'єднання натисни «Дозволити в брандмауері».",
             "Або введи на телефоні адресу ПК вручну — вона є на сторінці «Під'єднання».",
+        }),
+        new FaqItem("Як увімкнути мікрофон, не відкриваючи застосунок на телефоні", new[]
+        {
+            "На телефоні: Налаштування → «Плитка в шторці» → «Додати».",
+            "Потягни шторку й натисни «MicBridge» — мікрофон увімкнеться для останнього ПК.",
+            "Ще один дотик вимикає; довге натискання відкриває застосунок.",
         }),
         new FaqItem("Як змінити тему одразу на обох", new[]
         {

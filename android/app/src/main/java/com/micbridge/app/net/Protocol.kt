@@ -22,6 +22,16 @@ object Protocol {
     const val FLAG_MUTED = 1
     const val PC_FLAG_MUTED = 1
 
+    /**
+     * Audio with a backup of the previous frame, so the PC can rebuild one lost packet:
+     * [magic][17][seq u32][flags][backup length u16 LE][backup: μ-law, half rate][PCM16 LE].
+     * Sent only to a PC that sets PC_FLAG_REDUNDANCY in its PONG (older PCs know only T_AUDIO).
+     * The backup is small on purpose: two full frames would not fit in one Wi‑Fi packet.
+     */
+    const val T_AUDIO_RED: Byte = 17
+    const val PC_FLAG_REDUNDANCY = 2
+    const val BACKUP_BYTES = FRAME_SAMPLES / 2
+
     // inner packets (sent inside SECURE)
     const val T_DISCOVER: Byte = 1
     const val T_DISCOVER_REPLY: Byte = 2
@@ -85,6 +95,23 @@ object Protocol {
         val k = utf8(key, 32)
         val v = utf8(value, 64)
         return ByteBuffer.allocate(3 + k.size + v.size).put(MAGIC).put(T_PREF).put(k.size.toByte()).put(k).put(v).array()
+    }
+
+    /** G.711 μ-law of a 16-bit sample. */
+    fun linearToMuLaw(sample: Int): Byte {
+        var s = sample
+        val sign = if (s < 0) 0x80 else 0
+        if (s < 0) s = -s
+        if (s > 32635) s = 32635
+        s += 0x84
+        var exponent = 7
+        var mask = 0x4000
+        while (exponent > 0 && s and mask == 0) {
+            exponent--
+            mask = mask shr 1
+        }
+        val mantissa = (s shr (exponent + 3)) and 0x0F
+        return (sign or (exponent shl 4) or mantissa).inv().toByte()
     }
 
     fun writeAudioHeader(buf: ByteArray, seq: Int, flags: Int) {

@@ -92,6 +92,7 @@ public sealed class NetServer : IDisposable
     private bool _hasSeq;
     private long _received;
     private long _lost;
+    private long _recovered;
 
     public event Action<ClientInfo>? Connected;
     public event Action? Disconnected;
@@ -166,6 +167,8 @@ public sealed class NetServer : IDisposable
 
     public long PacketsReceived => Interlocked.Read(ref _received);
     public long PacketsLost => Interlocked.Read(ref _lost);
+    /// <summary>Lost packets rebuilt from the backup in the next one (not counted as lost).</summary>
+    public long PacketsRecovered => Interlocked.Read(ref _recovered);
 
     public void Start()
     {
@@ -208,6 +211,7 @@ public sealed class NetServer : IDisposable
     {
         Interlocked.Exchange(ref _received, 0);
         Interlocked.Exchange(ref _lost, 0);
+        Interlocked.Exchange(ref _recovered, 0);
     }
 
     // ------------------------------------------------------------------ loops
@@ -425,15 +429,35 @@ public sealed class NetServer : IDisposable
 
             case Protocol.TPing:
                 if (!IsActiveOrClaim(ch)) break;
-                ch.Send(Protocol.Pong(p, PcMuted ? (byte)1 : (byte)0));
+                ch.Send(Protocol.Pong(p, (byte)((PcMuted ? 1 : 0) | Protocol.PcFlagRedundancy)));
                 if (p.Length >= 12) BatteryReceived?.Invoke(p[10], p[11] != 0);
                 break;
 
             case Protocol.TAudio:
                 if (p.Length <= Protocol.AudioHeader || !IsActiveOrClaim(ch)) break;
-                if (!AcceptSequence(Protocol.AudioSeq(p))) break;
+                if (SequenceGap(Protocol.AudioSeq(p)) < 0) break;
                 AudioReceived?.Invoke(p.Slice(Protocol.AudioHeader), (p[6] & Protocol.FlagMuted) != 0);
                 break;
+
+            case Protocol.TAudioRed:
+            {
+                if (p.Length <= Protocol.AudioHeader + 2 || !IsActiveOrClaim(ch)) break;
+                int backupLength = p[Protocol.AudioHeader] | (p[Protocol.AudioHeader + 1] << 8);
+                int pcmStart = Protocol.AudioHeader + 2 + backupLength;
+                if (pcmStart >= p.Length) break;
+                int gap = SequenceGap(Protocol.AudioSeq(p));
+                if (gap < 0) break;
+                bool phoneMuted = (p[6] & Protocol.FlagMuted) != 0;
+                if (gap == 1 && backupLength > 0)
+                {
+                    // exactly the previous packet went missing: its backup rides in this one
+                    Interlocked.Decrement(ref _lost);
+                    Interlocked.Increment(ref _recovered);
+                    AudioReceived?.Invoke(Protocol.DecodeBackup(p.Slice(Protocol.AudioHeader + 2, backupLength)), phoneMuted);
+                }
+                AudioReceived?.Invoke(p.Slice(pcmStart), phoneMuted);
+                break;
+            }
 
             case Protocol.TMute:
                 if (p.Length >= 3 && IsActiveOrClaim(ch)) MuteReceived?.Invoke(p[2] != 0);
@@ -540,21 +564,30 @@ public sealed class NetServer : IDisposable
     }
 
     /// <summary>Counts lost packets and drops late or duplicate ones.</summary>
-    private bool AcceptSequence(uint seq)
+    /// <summary>
+    /// How many audio packets are missing before this one: 0 when it is the next in order,
+    /// -1 when it is late or a duplicate (dropped).
+    /// </summary>
+    private int SequenceGap(uint seq)
     {
+        int gap = 0;
         lock (_gate)
         {
             if (_hasSeq)
             {
                 int diff = unchecked((int)(seq - _expectedSeq));
-                if (diff < 0 && diff > -1000) return false; // late or duplicate
-                if (diff > 0 && diff < 1000) Interlocked.Add(ref _lost, diff);
+                if (diff < 0 && diff > -1000) return -1; // late or duplicate
+                if (diff > 0 && diff < 1000)
+                {
+                    Interlocked.Add(ref _lost, diff);
+                    gap = diff;
+                }
             }
             _expectedSeq = seq + 1;
             _hasSeq = true;
         }
         Interlocked.Increment(ref _received);
-        return true;
+        return gap;
     }
 
     private void CheckTimeout()
