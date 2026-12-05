@@ -19,6 +19,8 @@ val codenameLiteral = appCodename.map { if (it.code < 128) it.toString() else "\
 android {
     // Opus (Concentus, pure Java, BSD): see third_party/concentus
     sourceSets["main"].java.srcDir("../third_party/concentus/src")
+    // translations, shared with the Windows app: i18n/strings.json at the top of the repository
+    sourceSets["main"].assets.srcDir("../../i18n")
     namespace = "com.micbridge.app"
     compileSdk = 35
 

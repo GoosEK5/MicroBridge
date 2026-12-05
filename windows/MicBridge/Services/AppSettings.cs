@@ -22,7 +22,9 @@ public sealed class AppSettings
     public bool TrayHintShown { get; set; }
     /// <summary>Theme id, shared with the phone (dark, light, xmas, summer, indigo, glass, aero, amber, olive, navy, pixel).</summary>
     public string Theme { get; set; } = "dark";
-    /// <summary>Theme changed while a phone is connected: "Ask", "Both" or "Local".</summary>
+    /// <summary>Language: uk, en, es, zh, or "system" (the Windows display language).</summary>
+    public string Language { get; set; } = "system";
+    /// <summary>Theme or language changed while a phone is connected: "Ask", "Both" or "Local".</summary>
     public string ThemeSync { get; set; } = "Ask";
     public double? WindowLeft { get; set; }
     public double? WindowTop { get; set; }

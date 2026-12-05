@@ -124,7 +124,25 @@ class ScreenshotTest {
         }
     }
 
-    private fun drawAll(prefix: String, themes: List<AppTheme>) {
+    /** 3.0: the app in English, Spanish and Chinese. */
+    @Test
+    @Config(qualifiers = "w393dp-h852dp-xxhdpi")
+    fun languages() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        Lang.refresh(context) // loads i18n/strings.json from the assets
+        try {
+            drawAll(
+                "lang",
+                listOf(AppTheme.DARK),
+                languages = listOf("en", "es", "zh"),
+                only = setOf("0-welcome", "1-mic", "2-computers", "3-settings", "5-help", "6-ask"),
+            )
+        } finally {
+            Lang.forTest("uk")
+        }
+    }
+
+    private fun drawAll(prefix: String, themes: List<AppTheme>, languages: List<String> = listOf("uk"), only: Set<String>? = null) {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val settings = AppSettings(context)
         var theme by mutableStateOf(AppTheme.DARK)
@@ -154,14 +172,19 @@ class ScreenshotTest {
             }
         }
 
-        for (t in themes) {
-            for (s in shots) {
-                prepare(settings, s)
-                theme = t
-                shot = s
-                version++
-                compose.mainClock.advanceTimeBy(1200)
-                compose.onRoot().captureRoboImage("build/shots/$prefix-${t.id}-${s.name}.png")
+        for (language in languages) {
+            Lang.forTest(language)
+            val tag = if (language == "uk") "" else "-$language"
+            for (t in themes) {
+                for (s in shots) {
+                    if (only != null && s.name !in only) continue
+                    prepare(settings, s)
+                    theme = t
+                    shot = s
+                    version++
+                    compose.mainClock.advanceTimeBy(1200)
+                    compose.onRoot().captureRoboImage("build/shots/$prefix$tag-${t.id}-${s.name}.png")
+                }
             }
         }
     }

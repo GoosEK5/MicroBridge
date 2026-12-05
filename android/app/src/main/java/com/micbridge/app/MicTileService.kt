@@ -25,6 +25,7 @@ class MicTileService : TileService() {
     private var watch: Job? = null
 
     override fun onStartListening() {
+        Lang.refresh(this)
         super.onStartListening()
         val s = CoroutineScope(SupervisorJob() + Dispatchers.Main)
         scope = s
@@ -73,11 +74,11 @@ class MicTileService : TileService() {
         tile.label = "MicBridge"
         tile.icon = Icon.createWithResource(this, R.drawable.ic_tile_mic)
         tile.subtitle = when {
-            !link.streaming -> "Вимкнено"
-            link.inCall -> "Дзвінок — пауза"
-            muted -> "Звук вимкнено"
-            link.status == LinkStatus.CONNECTED -> link.pcName ?: "Тебе чути"
-            else -> "Шукаю ПК…"
+            !link.streaming -> tr("Вимкнено")
+            link.inCall -> tr("Дзвінок — пауза")
+            muted -> tr("Звук вимкнено")
+            link.status == LinkStatus.CONNECTED -> link.pcName ?: tr("Тебе чути")
+            else -> tr("Шукаю ПК…")
         }
         tile.contentDescription = "MicBridge: " + tile.subtitle
         tile.updateTile()

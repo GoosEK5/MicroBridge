@@ -96,6 +96,7 @@ import com.micbridge.app.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import com.micbridge.app.tr
 
 /** A scrolling column of limited width, centred on wide screens. */
 @Composable
@@ -135,7 +136,7 @@ fun MicTab(
                 UpdateCard(update, onUpdateAction, onPostponeUpdate)
                 Welcome(onScanQr, onEnterCode)
             } else {
-                PcChip(settings.targetPc()?.name ?: "Вибери комп'ютер", link, onOpenComputers)
+                PcChip(settings.targetPc()?.name ?: tr("Вибери комп'ютер"), link, onOpenComputers)
                 UpdateCard(update, onUpdateAction, onPostponeUpdate)
 
                 val toggle = { if (link.streaming) onStop() else onStart() }
@@ -149,13 +150,13 @@ fun MicTab(
                 } else if (link.streaming) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         SecondaryButton(
-                            if (muted) "Увімкнути звук" else "Вимкнути звук",
+                            if (muted) tr("Увімкнути звук") else tr("Вимкнути звук"),
                             onClick = { AppState.toggleMute() },
                             modifier = Modifier.weight(1f),
                             icon = Icons.Rounded.MicOff,
                             height = 60.dp,
                         )
-                        SecondaryButton("Чорний екран", onClick = onBlackScreen, modifier = Modifier.weight(1f), icon = Icons.Rounded.DarkMode, height = 60.dp)
+                        SecondaryButton(tr("Чорний екран"), onClick = onBlackScreen, modifier = Modifier.weight(1f), icon = Icons.Rounded.DarkMode, height = 60.dp)
                     }
                 }
             }
@@ -163,7 +164,7 @@ fun MicTab(
         // effects over the whole screen: the scan line of the amber theme, the notice of the navy one
         if (p.motion == Motion.HUD) ScanLine(connectFx)
         if (p.motion == Motion.STEAM) {
-            ConnectNotice(connectFx, settings.targetPc()?.name ?: link.pcName ?: "Комп'ютер", Modifier.align(Alignment.BottomCenter))
+            ConnectNotice(connectFx, settings.targetPc()?.name ?: link.pcName ?: tr("Комп'ютер"), Modifier.align(Alignment.BottomCenter))
         }
     }
 }
@@ -187,23 +188,23 @@ private fun Welcome(onScanQr: () -> Unit, onEnterCode: () -> Unit) {
         }
         IconTile(Icons.Rounded.Computer, 64.dp)
     }
-    Heading("Під'єднай телефон до комп'ютера", size = 26.sp, center = true, modifier = Modifier.fillMaxWidth())
+    Heading(tr("Під'єднай телефон до комп'ютера"), size = 26.sp, center = true, modifier = Modifier.fillMaxWidth())
     Text(
-        "Один раз — далі телефон знаходитиме комп'ютер сам.",
+        tr("Один раз — далі телефон знаходитиме комп'ютер сам."),
         color = p.textSecondary, fontSize = 15.sp, lineHeight = 22.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
     )
     Card(padding = 18.dp) {
         Steps(
             listOf(
-                "Відкрий MicBridge на комп'ютері" to "Ще немає? Завантаж з github.com/GoosEK5/MicroBridge",
-                "На екрані з'явиться QR-код" to "Він одразу на головній сторінці програми",
-                "Натисни кнопку нижче й наведи камеру" to "Готово — телефон запам'ятає цей комп'ютер",
+                tr("Відкрий MicBridge на комп'ютері") to tr("Ще немає? Завантаж з github.com/GoosEK5/MicroBridge"),
+                tr("На екрані з'явиться QR-код") to tr("Він одразу на головній сторінці програми"),
+                tr("Натисни кнопку нижче й наведи камеру") to tr("Готово — телефон запам'ятає цей комп'ютер"),
             ),
         )
     }
-    PrimaryButton("Сканувати QR-код", onClick = onScanQr, modifier = Modifier.fillMaxWidth(), icon = Icons.Rounded.QrCodeScanner, height = 56.dp, fontSize = 17.sp)
+    PrimaryButton(tr("Сканувати QR-код"), onClick = onScanQr, modifier = Modifier.fillMaxWidth(), icon = Icons.Rounded.QrCodeScanner, height = 56.dp, fontSize = 17.sp)
     TextButton(onClick = onEnterCode, modifier = Modifier.fillMaxWidth()) {
-        Text("Ввести код вручну", color = if (p.look == Look.GLASS) Color.White else p.accent, fontWeight = FontWeight.SemiBold)
+        Text(tr("Ввести код вручну"), color = if (p.look == Look.GLASS) Color.White else p.accent, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -255,17 +256,17 @@ private fun PcChip(name: String, link: LinkState, onClick: () -> Unit) {
         Text(name, color = p.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         Spacer(Modifier.width(10.dp))
         Box(Modifier.size(8.dp).clip(CircleShape).background(dot))
-        Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Змінити комп'ютер", tint = p.textSecondary, modifier = Modifier.size(20.dp))
+        Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = tr("Змінити комп'ютер"), tint = p.textSecondary, modifier = Modifier.size(20.dp))
     }
 }
 
 private fun statusTexts(link: LinkState, muted: Boolean): Pair<String, String> = when {
-    !link.streaming -> "Натисни, щоб почати" to "Звук піде на комп'ютер, щойно він відповість"
-    link.inCall -> "Дзвінок — мікрофон на паузі" to "Після дзвінка звук повернеться сам"
+    !link.streaming -> tr("Натисни, щоб почати") to tr("Звук піде на комп'ютер, щойно він відповість")
+    link.inCall -> tr("Дзвінок — мікрофон на паузі") to tr("Після дзвінка звук повернеться сам")
     link.status == LinkStatus.CONNECTED ->
-        (if (muted) "Звук вимкнено" else "Тебе чути на комп'ютері") to
-            ((if (link.viaUsb) "USB" else "Wi‑Fi") + (link.pingMs?.let { " · затримка $it мс" } ?: ""))
-    else -> "Під'єднуюся…" to (link.hint ?: "Шукаю MicBridge на комп'ютері")
+        (if (muted) tr("Звук вимкнено") else tr("Тебе чути на комп'ютері")) to
+            ((if (link.viaUsb) "USB" else "Wi‑Fi") + (link.pingMs?.let { tr(" · затримка {0} мс", it) } ?: ""))
+    else -> tr("Під'єднуюся…") to (link.hint ?: tr("Шукаю MicBridge на комп'ютері"))
 }
 
 @Composable
@@ -502,7 +503,7 @@ private fun MicButton(
         Box(m.clickable(role = Role.Button, onClick = tap), contentAlignment = Alignment.Center) {
             Icon(
                 if (active && muted) Icons.Rounded.MicOff else Icons.Rounded.Mic,
-                contentDescription = if (active) "Зупинити трансляцію" else "Почати трансляцію",
+                contentDescription = if (active) tr("Зупинити трансляцію") else tr("Почати трансляцію"),
                 tint = iconTint,
                 modifier = Modifier.size(diameter * 0.26f),
             )
@@ -544,9 +545,9 @@ private fun BannerHero(link: LinkState, muted: Boolean, level: Float, connectFx:
     // the button drops by a few pixels when pressed, like a block button
     Box(Modifier.graphicsLayer { pressTransform(Motion.BLOCKS, press.value) }) {
         if (link.streaming) {
-            SecondaryButton("Зупинити", onClick = tap, modifier = Modifier.fillMaxWidth(), height = 64.dp, fontSize = 20.sp)
+            SecondaryButton(tr("Зупинити"), onClick = tap, modifier = Modifier.fillMaxWidth(), height = 64.dp, fontSize = 20.sp)
         } else {
-            PrimaryButton("Почати трансляцію", onClick = tap, modifier = Modifier.fillMaxWidth(), height = 64.dp, fontSize = 20.sp)
+            PrimaryButton(tr("Почати трансляцію"), onClick = tap, modifier = Modifier.fillMaxWidth(), height = 64.dp, fontSize = 20.sp)
         }
     }
 }
@@ -582,7 +583,7 @@ private fun ConnectNotice(connectFx: Animatable<Float, AnimationVector1D>, name:
         ) {
             Icon(Icons.Rounded.Computer, contentDescription = null, tint = Color(0xFF66C0F4), modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(10.dp))
-            Text("«$name» підключено", color = Color(0xFFC7D5E0), fontSize = 14.sp)
+            Text(tr("«{0}» підключено", name), color = Color(0xFFC7D5E0), fontSize = 14.sp)
         }
     }
 }
@@ -603,14 +604,14 @@ private fun HudReadouts(link: LinkState) {
     val glow = LocalTextStyle.current.copy(shadow = Shadow(Color(0xA6FFA000), blurRadius = 14f))
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.BatteryFull, contentDescription = "Заряд", tint = Color(0xFFFFA000), modifier = Modifier.size(28.dp))
+            Icon(Icons.Rounded.BatteryFull, contentDescription = tr("Заряд"), tint = Color(0xFFFFA000), modifier = Modifier.size(28.dp))
             Spacer(Modifier.width(8.dp))
             Text(if (battery >= 0) "$battery" else "--", color = Color(0xFFFFA000), fontSize = 38.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, style = glow)
         }
         Row(verticalAlignment = Alignment.Bottom) {
             Text(link.pingMs?.toString() ?: "--", color = Color(0xFFFFA000), fontSize = 38.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, style = glow)
             Spacer(Modifier.width(6.dp))
-            Text("МС", color = Color(0xFFFFA000), fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, modifier = Modifier.padding(bottom = 6.dp))
+            Text(tr("МС"), color = Color(0xFFFFA000), fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, modifier = Modifier.padding(bottom = 6.dp))
         }
     }
 }
@@ -619,9 +620,9 @@ private fun HudReadouts(link: LinkState) {
 @Composable
 private fun HudMenu(streaming: Boolean, muted: Boolean, onBlackScreen: () -> Unit, onComputers: () -> Unit) {
     val items = buildList {
-        if (streaming) add(HudItem(if (muted) "Увімкнути звук" else "Вимкнути звук", if (muted) "тебе знову чутимуть" else "тебе не чути на ПК") { AppState.toggleMute() })
-        if (streaming) add(HudItem("Чорний екран", "економить батарею", onBlackScreen))
-        add(HudItem("Комп'ютери", "вибрати або додати ПК", onComputers))
+        if (streaming) add(HudItem(if (muted) tr("Увімкнути звук") else tr("Вимкнути звук"), if (muted) tr("тебе знову чутимуть") else tr("тебе не чути на ПК")) { AppState.toggleMute() })
+        if (streaming) add(HudItem(tr("Чорний екран"), tr("економить батарею"), onBlackScreen))
+        add(HudItem(tr("Комп'ютери"), tr("вибрати або додати ПК"), onComputers))
     }
     Column {
         items.forEachIndexed { i, (label, hint, action) ->

@@ -75,7 +75,7 @@ object Updates {
         conn.setRequestProperty("Accept", "application/vnd.github+json")
         conn.setRequestProperty("User-Agent", "MicBridge-Android/${BuildConfig.VERSION_NAME}")
         try {
-            if (conn.responseCode != 200) throw IOException("GitHub відповів ${conn.responseCode}")
+            if (conn.responseCode != 200) throw IOException(tr("GitHub відповів {0}", conn.responseCode))
             val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
             val tag = json.getString("tag_name")
             val code = codeOf(tag) ?: return null
@@ -114,7 +114,7 @@ object Updates {
         conn.setRequestProperty("User-Agent", "MicBridge-Android/${BuildConfig.VERSION_NAME}")
         val digest = MessageDigest.getInstance("SHA-256")
         try {
-            if (conn.responseCode != 200) throw IOException("сервер відповів ${conn.responseCode}")
+            if (conn.responseCode != 200) throw IOException(tr("сервер відповів {0}", conn.responseCode))
             val total = if (release.size > 0) release.size else conn.contentLengthLong
             var done = 0L
             conn.inputStream.use { input ->
@@ -130,7 +130,7 @@ object Updates {
                     }
                 }
             }
-            if (release.size > 0 && done != release.size) throw IOException("файл завантажився не повністю")
+            if (release.size > 0 && done != release.size) throw IOException(tr("файл завантажився не повністю"))
         } finally {
             conn.disconnect()
         }
@@ -138,7 +138,7 @@ object Updates {
         val actual = digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xFF) }
         if (release.sha256 != null && !actual.equals(release.sha256, ignoreCase = true)) {
             file.delete()
-            throw IOException("контрольна сума не збігається")
+            throw IOException(tr("контрольна сума не збігається"))
         }
         return file
     }

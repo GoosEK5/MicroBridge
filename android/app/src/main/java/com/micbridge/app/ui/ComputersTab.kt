@@ -55,6 +55,7 @@ import com.micbridge.app.LinkStatus
 import com.micbridge.app.PairedPc
 import com.micbridge.app.net.FoundPc
 import kotlinx.coroutines.delay
+import com.micbridge.app.tr
 
 @Composable
 fun ComputersTab(
@@ -88,32 +89,32 @@ fun ComputersTab(
     val unpaired = found.filter { f -> paired.none { it.id == f.pcId } }
 
     ScreenColumn {
-        Heading("Комп'ютери")
-        SectionLabel("Мої комп'ютери")
+        Heading(tr("Комп'ютери"))
+        SectionLabel(tr("Мої комп'ютери"))
         Card(padding = 0.dp) {
             Column(Modifier.padding(vertical = 6.dp)) {
                 for (pc in paired) {
                     val here = found.firstOrNull { it.pcId == pc.id }
                     val selected = pc.id == targetId
                     val (sub, subColor) = when {
-                        selected && link.status == LinkStatus.CONNECTED -> "Під'єднано · ${if (link.viaUsb) "USB" else "Wi‑Fi"}" to p.live
-                        here != null -> "У мережі · ${here.host}" to p.textSecondary
-                        else -> "Не в мережі зараз" to p.textMuted
+                        selected && link.status == LinkStatus.CONNECTED -> tr("Під'єднано · {0}", if (link.viaUsb) "USB" else "Wi‑Fi") to p.live
+                        here != null -> tr("У мережі · {0}", here.host) to p.textSecondary
+                        else -> tr("Не в мережі зараз") to p.textMuted
                     }
                     PcRow(pc.name, sub, subColor, selected, onClick = { onSelect(pc, here?.host) }) {
                         IconButton(onClick = { onForget(pc) }) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Забути ${pc.name}", tint = p.textMuted)
+                            Icon(Icons.Rounded.Close, contentDescription = tr("Забути {0}", pc.name), tint = p.textMuted)
                         }
                     }
                 }
                 for (f in unpaired) {
-                    PcRow(f.name, "${f.host} · не сполучено", p.textSecondary, false, onClick = { onPairFound(f) }) {
-                        TextButton(onClick = { onPairFound(f) }) { Text("Сполучити", color = linkColor()) }
+                    PcRow(f.name, tr("{0} · не сполучено", f.host), p.textSecondary, false, onClick = { onPairFound(f) }) {
+                        TextButton(onClick = { onPairFound(f) }) { Text(tr("Сполучити"), color = linkColor()) }
                     }
                 }
                 if (paired.isNotEmpty() || unpaired.isNotEmpty()) RowDivider()
-                ListRow("Додати комп'ютер", Icons.Rounded.Add, onClick = onScanQr, subtitle = "Сканувати QR-код")
-                ListRow("Ввести код вручну", Icons.Rounded.Computer, onClick = onEnterCode)
+                ListRow(tr("Додати комп'ютер"), Icons.Rounded.Add, onClick = onScanQr, subtitle = tr("Сканувати QR-код"))
+                ListRow(tr("Ввести код вручну"), Icons.Rounded.Computer, onClick = onEnterCode)
             }
         }
         if (mode == ConnectionMode.WIFI && found.isEmpty()) {
@@ -121,20 +122,19 @@ fun ComputersTab(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = p.accent)
                     Spacer(Modifier.width(12.dp))
-                    Text("Шукаю комп'ютери з MicBridge у цій мережі…", color = p.textSecondary, fontSize = 14.sp)
+                    Text(tr("Шукаю комп'ютери з MicBridge у цій мережі…"), color = p.textSecondary, fontSize = 14.sp)
                 }
                 if (searchingLong) {
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        "Поки не бачу ПК. Перевір, що MicBridge відкрито на комп'ютері, а телефон і ПК в одній мережі Wi‑Fi. " +
-                            "Можна й ввести адресу ПК вручну.",
+                        tr("Поки не бачу ПК. Перевір, що MicBridge відкрито на комп'ютері, а телефон і ПК в одній мережі Wi‑Fi. Можна й ввести адресу ПК вручну."),
                         color = p.textSecondary, fontSize = 13.sp, lineHeight = 19.sp,
                     )
                 }
             }
         }
 
-        SectionLabel("Як під'єднуватися", Modifier.padding(top = 6.dp))
+        SectionLabel(tr("Як під'єднуватися"), Modifier.padding(top = 6.dp))
         Row(
             Modifier
                 .fillMaxWidth()
@@ -144,17 +144,17 @@ fun ComputersTab(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             ModeTab("Wi‑Fi", Icons.Rounded.Wifi, mode == ConnectionMode.WIFI, Modifier.weight(1f)) { onModeChange(ConnectionMode.WIFI) }
-            ModeTab("USB-кабель", Icons.Rounded.Usb, mode == ConnectionMode.USB, Modifier.weight(1f)) { onModeChange(ConnectionMode.USB) }
+            ModeTab(tr("USB-кабель"), Icons.Rounded.Usb, mode == ConnectionMode.USB, Modifier.weight(1f)) { onModeChange(ConnectionMode.USB) }
         }
         Card {
             if (mode == ConnectionMode.WIFI) {
                 Text(
-                    "Телефон і комп'ютер в одній мережі Wi‑Fi. Нічого налаштовувати не треба — телефон сам знайде комп'ютер.",
+                    tr("Телефон і комп'ютер в одній мережі Wi‑Fi. Нічого налаштовувати не треба — телефон сам знайде комп'ютер."),
                     color = p.textSecondary, fontSize = 14.sp, lineHeight = 20.sp,
                 )
                 if (targetId != null) {
                     TextButton(onClick = { showManual = !showManual }, modifier = Modifier.padding(top = 4.dp)) {
-                        Text(if (showManual) "Сховати" else "Ввести адресу ПК вручну", color = linkColor())
+                        Text(if (showManual) tr("Сховати") else tr("Ввести адресу ПК вручну"), color = linkColor())
                     }
                     if (showManual) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -178,7 +178,7 @@ fun ComputersTab(
                     }
                 }
             } else {
-                Text("Найменша затримка. Один раз потрібне «Налагодження по USB» на телефоні.", color = p.textSecondary, fontSize = 14.sp, lineHeight = 20.sp)
+                Text(tr("Найменша затримка. Один раз потрібне «Налагодження по USB» на телефоні."), color = p.textSecondary, fontSize = 14.sp, lineHeight = 20.sp)
                 Spacer(Modifier.height(10.dp))
                 val ok = link.viaUsb && link.status == LinkStatus.CONNECTED
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -186,9 +186,9 @@ fun ComputersTab(
                     Spacer(Modifier.width(8.dp))
                     Text(
                         when {
-                            ok -> "Кабель працює"
-                            !link.streaming -> "Натисни мікрофон, і телефон спробує кабель"
-                            else -> link.hint ?: "Кабель ще не працює"
+                            ok -> tr("Кабель працює")
+                            !link.streaming -> tr("Натисни мікрофон, і телефон спробує кабель")
+                            else -> link.hint ?: tr("Кабель ще не працює")
                         },
                         color = if (ok) p.live else p.warn, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
                     )
@@ -196,12 +196,12 @@ fun ComputersTab(
                 Spacer(Modifier.height(10.dp))
                 Steps(
                     listOf(
-                        "Увімкни «Налагодження по USB»" to "Налаштування → Про телефон → 7 разів торкнись «Номер збірки», потім «Для розробників».",
-                        "На ПК натисни «Завантажити ADB»" to "Розділ «Під'єднання» в MicBridge, лише перший раз.",
-                        "Під'єднай кабель і дозволь" to "Постав «Завжди дозволяти» й натисни «Дозволити».",
+                        tr("Увімкни «Налагодження по USB»") to tr("Налаштування → Про телефон → 7 разів торкнись «Номер збірки», потім «Для розробників»."),
+                        tr("На ПК натисни «Завантажити ADB»") to tr("Розділ «Під'єднання» в MicBridge, лише перший раз."),
+                        tr("Під'єднай кабель і дозволь") to tr("Постав «Завжди дозволяти» й натисни «Дозволити»."),
                     ),
                 )
-                TextButton(onClick = onHelp) { Text("Детальніше в «Допомозі»", color = linkColor()) }
+                TextButton(onClick = onHelp) { Text(tr("Детальніше в «Допомозі»"), color = linkColor()) }
             }
         }
     }
@@ -243,7 +243,7 @@ private fun PcRow(
             Text(name, color = p.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(subtitle, color = subtitleColor, fontSize = 13.sp)
         }
-        if (selected) Icon(Icons.Rounded.CheckCircle, contentDescription = "Вибрано", tint = linkColor(), modifier = Modifier.size(22.dp))
+        if (selected) Icon(Icons.Rounded.CheckCircle, contentDescription = tr("Вибрано"), tint = linkColor(), modifier = Modifier.size(22.dp))
         trailing()
     }
 }

@@ -59,18 +59,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _warnWhenMicLost = settings.WarnWhenMicLost;
         _startMinimized = settings.StartMinimized;
         _autostart = SystemIntegration.IsAutostartEnabled();
+        // the language first: every text below is made in it
+        Translator.Instance.Apply(settings.Language);
+        Translator.Instance.Changed += OnLanguageChanged;
         _theme = ThemeManager.Normalize(settings.Theme);
         ThemeOptions = ThemeManager.All.Select(t => new ThemeOption(t) { IsSelected = t.Id == _theme }).ToList();
-        NavItems = new[]
-        {
-            new NavItem("home", "Головна", "стан телефона й звуку", Icon("M3,11 L12,3 L21,11 M5,9.5 L5,21 L19,21 L19,9.5")),
-            new NavItem("phones", "Телефони", "сполучити й керувати", Icon("M7,2 H17 A2,2 0 0 1 19,4 V20 A2,2 0 0 1 17,22 H7 A2,2 0 0 1 5,20 V4 A2,2 0 0 1 7,2 Z M11,18 H13")),
-            new NavItem("sound", "Звук", "обробка голосу", Icon("M4,21 V14 M4,10 V3 M12,21 V12 M12,8 V3 M20,21 V16 M20,12 V3 M1,14 H7 M9,8 H15 M17,16 H23")),
-            new NavItem("conn", "Під'єднання", "Wi‑Fi і кабель", Icon("M10,13 A5,5 0 0 0 17.5,13.5 L20.5,10.5 A5,5 0 0 0 13.5,3.5 L11.8,5.2 M14,11 A5,5 0 0 0 6.5,10.5 L3.5,13.5 A5,5 0 0 0 10.5,20.5 L12.2,18.8")),
-            new NavItem("look", "Вигляд", "теми й мова", Icon("M12,22 A10,10 0 1 1 22,12 C22,14.8 19.8,16 17.5,16 H15 A2,2 0 0 0 13.5,19.3 A2,2 0 0 1 12,22 Z M7.5,10.5 L7.51,10.5 M12,7.5 L12.01,7.5 M16.5,10.5 L16.51,10.5")),
-            new NavItem("app", "Програма", "запуск і оновлення", Icon("M3,5 H21 V19 H3 Z M3,9 H21")),
-            new NavItem("help", "Допомога", "відповіді на питання", Icon("M12,2 A10,10 0 1 1 11.99,2 Z M9.1,9 A3,3 0 0 1 14.9,10 C14.9,12 11.9,13 11.9,13 M12,17 L12.01,17")),
-        };
+        NavItems = BuildNavItems();
         GoCommand = new ParamCommand(id =>
         {
             if (NavItems.Any(n => n.Id == id)) Page = id;
@@ -78,7 +72,11 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         PickThemeCommand = new ParamCommand(PickTheme);
         SyncBothCommand = new RelayCommand(() => AnswerSync(both: true));
         SyncLocalCommand = new RelayCommand(() => AnswerSync(both: false));
-        SyncCancelCommand = new RelayCommand(() => SetPendingTheme(null));
+        SyncCancelCommand = new RelayCommand(() =>
+        {
+            SetPendingTheme(null);
+            SetPendingLanguage(null);
+        });
         OpenUninstallCommand = new RelayCommand(OpenUninstall);
         ConfirmUninstallCommand = new RelayCommand(async () => await RunUninstall(retry: false));
         RetryUninstallCommand = new RelayCommand(async () => await RunUninstall(retry: true));
@@ -98,7 +96,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _audio.SetBufferMs((int)_bufferMs);
         _audio.OutputFailed += msg => _ui.InvokeAsync(() =>
         {
-            OutputError = "Пристрій виводу зупинився: " + msg;
+            OutputError = Tr.T("Пристрій виводу зупинився: {0}", msg);
             ScheduleDeviceRefresh();
         });
 
@@ -118,8 +116,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             BuildQr();
             ShowPairing = true;
             PairingBanner = oldKey
-                ? $"«{phone}» має старий ключ. Відскануй цей QR-код телефоном ще раз."
-                : $"«{phone}» хоче підключитися — відскануй цей QR-код телефоном.";
+                ? Tr.T("«{0}» має старий ключ. Відскануй цей QR-код телефоном ще раз.", phone)
+                : Tr.T("«{0}» хоче підключитися — відскануй цей QR-код телефоном.", phone);
             if (!ShowWelcome) Page = "phones"; // the first-run page already shows the QR code
             Attention?.Invoke();
         });
@@ -209,7 +207,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            ServerError = $"Не вдалося відкрити порт {Protocol.Port}: {ex.Message}";
+            ServerError = Tr.T("Не вдалося відкрити порт {0}: {1}", Protocol.Port, ex.Message);
         }
 
         RefreshDevices(force: true);
@@ -279,8 +277,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public event Action? TrayStateChanged;
 
     public string TrayText => IsMuted
-        ? "MicBridge — мікрофон вимкнено"
-        : IsConnected ? $"MicBridge — {StatusTitle}" : "MicBridge — чекаю на телефон";
+        ? Tr.T("MicBridge — мікрофон вимкнено")
+        : IsConnected ? $"MicBridge — {StatusTitle}" : Tr.T("MicBridge — чекаю на телефон");
 
     private void OnAudio(ReadOnlySpan<byte> pcm, byte flags)
     {
@@ -320,7 +318,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         if (_lostUnexpectedly)
         {
             _lostUnexpectedly = false;
-            if (_warnWhenMicLost) Notify?.Invoke("Телефон знову на зв'язку — тебе чути.");
+            if (_warnWhenMicLost) Notify?.Invoke(Tr.T("Телефон знову на зв'язку — тебе чути."));
         }
     }
 
@@ -349,7 +347,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         // a flapping network must not turn into a stream of notifications
         if ((DateTime.UtcNow - _lastLostWarning).TotalSeconds < 30) return;
         _lastLostWarning = DateTime.UtcNow;
-        Notify?.Invoke("Телефон відключився — тебе зараз не чути. MicBridge під'єднає його сам, щойно телефон з'явиться.");
+        Notify?.Invoke(Tr.T("Телефон відключився — тебе зараз не чути. MicBridge під'єднає його сам, щойно телефон з'явиться."));
         try { System.Media.SystemSounds.Exclamation.Play(); }
         catch (Exception) { /* no sound device */ }
     }
@@ -363,7 +361,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         {
             if (!Set(ref _phoneInCall, value)) return;
             if (value && _warnWhenMicLost && !IsMuted)
-                Notify?.Invoke("На телефоні дзвінок — мікрофон на паузі. Після дзвінка звук повернеться сам.");
+                Notify?.Invoke(Tr.T("На телефоні дзвінок — мікрофон на паузі. Після дзвінка звук повернеться сам."));
             UpdateConnectionTexts();
             RaiseSummary();
         }
@@ -392,17 +390,17 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         if (IsConnected)
         {
-            StatusTitle = string.IsNullOrWhiteSpace(_phoneName) ? "Телефон підключено" : _phoneName;
+            StatusTitle = string.IsNullOrWhiteSpace(_phoneName) ? Tr.T("Телефон підключено") : _phoneName;
             StatusSubtitle = PhoneInCall
-                ? "На телефоні дзвінок — мікрофон на паузі, після дзвінка звук повернеться сам"
-                : (IsUsbConnection ? "Підключено через USB" : $"Підключено через Wi‑Fi · {_connAddress}") +
-                  (_connSecure ? " · зашифровано" : "");
+                ? Tr.T("На телефоні дзвінок — мікрофон на паузі, після дзвінка звук повернеться сам")
+                : (IsUsbConnection ? Tr.T("Підключено через USB") : Tr.T("Підключено через Wi‑Fi · {0}", _connAddress)) +
+                  (_connSecure ? Tr.T(" · зашифровано") : "");
             ConnectionBadge = IsUsbConnection ? "USB" : "Wi‑Fi";
         }
         else
         {
-            StatusTitle = "Чекаю на телефон";
-            StatusSubtitle = "Відкрий MicBridge на телефоні й натисни на мікрофон";
+            StatusTitle = Tr.T("Чекаю на телефон");
+            StatusSubtitle = Tr.T("Відкрий MicBridge на телефоні й натисни на мікрофон");
             ConnectionBadge = "";
             StatsText = "";
             HudBuffer = "--";
@@ -475,10 +473,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 int bufTarget = _audio.Buffer.TargetMs;
                 HudBuffer = Math.Max(bufTarget, _audio.Buffer.BufferedMs).ToString();
                 HudLoss = lossPct.ToString("0");
-                string rescued = dRecovered > 0 ? $"  ·  відновлено {dRecovered}" : "";
+                string rescued = dRecovered > 0 ? Tr.T("  ·  відновлено {0}", dRecovered) : "";
                 StatsText = bufTarget > _bufferMs + 7
-                    ? $"Буфер {bufTarget} мс — збільшено автоматично, бо мережа нестабільна  ·  втрати {lossPct:0.#}%{rescued}"
-                    : $"Буфер {_audio.Buffer.BufferedMs} мс  ·  втрати {lossPct:0.#}%{rescued}";
+                    ? Tr.T("Буфер {0} мс — збільшено автоматично, бо мережа нестабільна  ·  втрати {1:0.#}%{2}", bufTarget, lossPct, rescued)
+                    : Tr.T("Буфер {0} мс  ·  втрати {1:0.#}%{2}", _audio.Buffer.BufferedMs, lossPct, rescued);
             }
         }
     }
@@ -510,7 +508,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    public string PairingButtonText => ShowPairing ? "Сховати QR-код" : "Показати QR-код";
+    public string PairingButtonText => ShowPairing ? Tr.T("Сховати QR-код") : Tr.T("Показати QR-код");
 
     private string? _pairingBanner;
     public string? PairingBanner { get => _pairingBanner; private set => Set(ref _pairingBanner, value); }
@@ -551,8 +549,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private void ResetPairing()
     {
         MessageBoxResult answer = MessageBox.Show(
-            "Буде створено новий ключ. Усі телефони доведеться сполучити заново, а підключений зараз відключиться.\n\nПродовжити?",
-            "Скинути ключ сполучення", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            Tr.T("Буде створено новий ключ. Усі телефони доведеться сполучити заново, а підключений зараз відключиться.\n\nПродовжити?"),
+            Tr.T("Скинути ключ сполучення"), MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (answer != MessageBoxResult.Yes) return;
         _key = PairingKey.Generate();
         _s.PairingCode = _key.Code;
@@ -583,7 +581,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             HudBattery = "--";
             return;
         }
-        PhoneBattery = $"Батарея телефона: {level} %" + (charging ? " · заряджається" : "");
+        PhoneBattery = Tr.T("Батарея телефона: {0} %", level) + (charging ? Tr.T(" · заряджається") : "");
         _batteryLevel = level;
         HudBattery = level.ToString();
         RaiseSummary();
@@ -592,7 +590,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         if (low && !_lowBatteryWarned)
         {
             _lowBatteryWarned = true;
-            Notify?.Invoke($"Телефон розряджається: {level} %. Підключи зарядку, щоб трансляція не обірвалася.");
+            Notify?.Invoke(Tr.T("Телефон розряджається: {0} %. Підключи зарядку, щоб трансляція не обірвалася.", level));
         }
         if (!low && level > 20) _lowBatteryWarned = false;
     }
@@ -616,7 +614,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public string? NoiseSuppressionNote => NoiseSuppressionAvailable
         ? null
-        : "Недоступно в цій збірці: немає бібліотеки RNNoise (її додає збірка на GitHub).";
+        : Tr.T("Недоступно в цій збірці: немає бібліотеки RNNoise (її додає збірка на GitHub).");
 
     // ================================================================== mute
 
@@ -637,7 +635,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    public string MuteButtonText => IsMuted ? "Увімкнути мікрофон" : "Вимкнути мікрофон";
+    public string MuteButtonText => IsMuted ? Tr.T("Увімкнути мікрофон") : Tr.T("Вимкнути мікрофон");
 
     private string _hotkeyHint = "Ctrl+Alt+M";
     /// <summary>Shown on the mute button; says so when another program already uses the shortcut.</summary>
@@ -673,7 +671,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public bool SetupNeeded => CableMissing || FirewallBlocked;
 
     private bool _cableBusy;
-    private string _cableStatus = "Безкоштовний драйвер: через нього Discord, Zoom та інші програми бачать телефон як мікрофон.";
+    private string _cableStatus = Tr.T("Безкоштовний драйвер: через нього Discord, Zoom та інші програми бачать телефон як мікрофон.");
     public string CableStatus { get => _cableStatus; private set => Set(ref _cableStatus, value); }
 
     private async Task InstallCable()
@@ -683,24 +681,24 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         CommandManager.InvalidateRequerySuggested();
         try
         {
-            CableStatus = "Завантажую VB-Cable з vb-audio.com…";
+            CableStatus = Tr.T("Завантажую VB-Cable з vb-audio.com…");
             string setup = await Installers.DownloadVbCableAsync();
-            CableStatus = "Встановлюю… Підтверди запит Windows (і встановлення драйвера, якщо спитає).";
+            CableStatus = Tr.T("Встановлюю… Підтверди запит Windows (і встановлення драйвера, якщо спитає).");
             int? code = await Installers.RunElevatedAsync(setup, "-i -h", hidden: false);
             if (code == null)
             {
-                CableStatus = "Встановлення скасовано. Натисни «Встановити» ще раз, коли будеш готовий.";
+                CableStatus = Tr.T("Встановлення скасовано. Натисни «Встановити» ще раз, коли будеш готовий.");
                 return;
             }
             await Task.Delay(1500);
             RefreshDevices(force: false);
             CableStatus = CableMissing
-                ? "Майже готово: перезавантаж ПК, щоб Windows увімкнула VB-Cable."
-                : "VB-Cable встановлено.";
+                ? Tr.T("Майже готово: перезавантаж ПК, щоб Windows увімкнула VB-Cable.")
+                : Tr.T("VB-Cable встановлено.");
         }
         catch (Exception ex)
         {
-            CableStatus = "Не вдалося встановити автоматично (" + ex.Message + "). Можна вручну з vb-audio.com/Cable.";
+            CableStatus = Tr.T("Не вдалося встановити автоматично ({0}). Можна вручну з vb-audio.com/Cable.", ex.Message);
         }
         finally
         {
@@ -733,7 +731,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private void MakeDefaultMic()
     {
         if (_cableCaptureId != null && !DefaultMicrophone.SetDefault(_cableCaptureId))
-            OutputError = "Не вдалося змінити мікрофон за замовчуванням. Зроби це в «Пристроях запису» Windows.";
+            OutputError = Tr.T("Не вдалося змінити мікрофон за замовчуванням. Зроби це в «Пристроях запису» Windows.");
         UpdateDefaultMicState();
     }
 
@@ -758,7 +756,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            OutputError = "Не вдалося отримати список аудіопристроїв: " + ex.Message;
+            OutputError = Tr.T("Не вдалося отримати список аудіопристроїв: {0}", ex.Message);
             return;
         }
 
@@ -788,15 +786,15 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         if (!unchanged)
         {
             bool ok = _audio.SetOutputDevice(d?.Id);
-            OutputError = ok ? null : $"Не вдалося відкрити «{d?.Name}»: {_audio.LastError}";
+            OutputError = ok ? null : Tr.T("Не вдалося відкрити «{0}»: {1}", d?.Name, _audio.LastError);
         }
 
         if (d == null)
-            OutputHint = "Вибери пристрій, куди подавати звук з телефона.";
+            OutputHint = Tr.T("Вибери пристрій, куди подавати звук з телефона.");
         else if (d.IsVirtualCable)
-            OutputHint = "У Discord, Zoom, OBS чи Telegram вибери мікрофон «CABLE Output (VB-Audio Virtual Cable)».";
+            OutputHint = Tr.T("У Discord, Zoom, OBS чи Telegram вибери мікрофон «CABLE Output (VB-Audio Virtual Cable)».");
         else
-            OutputHint = "Звук іде на цей пристрій. Щоб інші програми бачили телефон як мікрофон, потрібен VB-Cable.";
+            OutputHint = Tr.T("Звук іде на цей пристрій. Щоб інші програми бачили телефон як мікрофон, потрібен VB-Cable.");
 
         if (_monitor && !unchanged) ApplyMonitor();
     }
@@ -817,7 +815,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    public string GainText => GainDb > 0 ? $"+{GainDb:0} дБ" : $"{GainDb:0} дБ";
+    public string GainText => GainDb > 0 ? Tr.T("+{0:0} дБ", GainDb) : Tr.T("{0:0} дБ", GainDb);
 
     private bool _highPass;
     public bool HighPass
@@ -860,7 +858,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    public string GateThresholdText => $"{GateThresholdDb:0} дБ";
+    public string GateThresholdText => Tr.T("{0:0} дБ", GateThresholdDb);
 
     private double _bufferMs;
     public double BufferMs
@@ -876,7 +874,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    public string BufferText => $"{BufferMs:0} мс";
+    public string BufferText => Tr.T("{0:0} мс", BufferMs);
 
     // ================================================================== sound health
 
@@ -912,9 +910,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         if (loudest < -55)
             AudioHint = null; // silence or the noise suppression at work: nothing to say
         else if (_gateEnabled && loudest < _gateThresholdDb + 6)
-            AudioHint = "Шумовий поріг вищий за твій голос — слова обрізаються й звучать як у робота. Посунь поріг лівіше або вимкни його.";
+            AudioHint = Tr.T("Шумовий поріг вищий за твій голос — слова обрізаються й звучать як у робота. Посунь поріг лівіше або вимкни його.");
         else if (loudest < -32)
-            AudioHint = "Голос дуже тихий. Додай підсилення тут або вибери на телефоні режим «Голос».";
+            AudioHint = Tr.T("Голос дуже тихий. Додай підсилення тут або вибери на телефоні режим «Голос».");
         else
             AudioHint = null;
     }
@@ -933,7 +931,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         if (cable != null && _selectedDevice?.Id != cable.Id) SelectedDevice = cable;
         _audio.ClearBuffers();
         _peaks.Clear();
-        AudioHint = "Налаштування звуку скинуто до стандартних.";
+        AudioHint = Tr.T("Налаштування звуку скинуто до стандартних.");
         _resetNoteUntil = DateTime.UtcNow.AddSeconds(5);
     }
 
@@ -957,7 +955,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         bool ok = _audio.SetMonitor(_monitor);
         MonitorNote = _monitor && !ok
-            ? "Не вдалося увімкнути: динаміки за замовчуванням збігаються з вибраним виходом або недоступні."
+            ? Tr.T("Не вдалося увімкнути: динаміки за замовчуванням збігаються з вибраним виходом або недоступні.")
             : null;
     }
 
@@ -987,8 +985,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _adbPath = Adb.Find(_s.AdbPath);
         AdbFound = _adbPath != null;
         AdbStatus = AdbFound
-            ? "ADB готовий. Підключи телефон кабелем."
-            : "ADB ще немає. Натисни «Завантажити ADB автоматично» — це кілька секунд. Потрібен лише для USB; через Wi‑Fi все працює й так.";
+            ? Tr.T("ADB готовий. Підключи телефон кабелем.")
+            : Tr.T("ADB ще немає. Натисни «Завантажити ADB автоматично» — це кілька секунд. Потрібен лише для USB; через Wi‑Fi все працює й так.");
     }
 
     private bool _adbBusy;
@@ -1000,7 +998,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         CommandManager.InvalidateRequerySuggested();
         try
         {
-            AdbStatus = "Завантажую ADB з сайту Google (близько 7 МБ)…";
+            AdbStatus = Tr.T("Завантажую ADB з сайту Google (близько 7 МБ)…");
             string adb = await Installers.DownloadAdbAsync();
             _s.AdbPath = adb;
             _s.Save();
@@ -1009,7 +1007,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            AdbStatus = "Не вдалося завантажити ADB: " + ex.Message;
+            AdbStatus = Tr.T("Не вдалося завантажити ADB: {0}", ex.Message);
         }
         finally
         {
@@ -1022,8 +1020,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
-            Title = "Де лежить adb.exe?",
-            Filter = "adb.exe|adb.exe|Програми (*.exe)|*.exe",
+            Title = Tr.T("Де лежить adb.exe?"),
+            Filter = Tr.T("adb.exe|adb.exe|Програми (*.exe)|*.exe"),
         };
         if (dialog.ShowDialog() != true) return;
         _s.AdbPath = dialog.FileName;
@@ -1070,19 +1068,19 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 _reversedAt.Remove(gone);
 
             if (devices.Any(d => d.State == "unauthorized"))
-                AdbStatus = "На телефоні з'явився запит — дозволь налагодження по USB для цього ПК.";
+                AdbStatus = Tr.T("На телефоні з'явився запит — дозволь налагодження по USB для цього ПК.");
             else if (ready.Count == 0)
                 AdbStatus = devices.Count == 0
-                    ? "Телефон по USB не знайдено. Підключи кабель і ввімкни «Налагодження по USB»."
-                    : $"Телефон знайдено, але він ще не готовий ({devices[0].State}).";
+                    ? Tr.T("Телефон по USB не знайдено. Підключи кабель і ввімкни «Налагодження по USB».")
+                    : Tr.T("Телефон знайдено, але він ще не готовий ({0}).", devices[0].State);
             else if (_reversedAt.Count > 0)
-                AdbStatus = $"USB готовий: {string.Join(", ", ready.Select(d => d.Model ?? d.Serial))}. На телефоні вибери режим USB.";
+                AdbStatus = Tr.T("USB готовий: {0}. На телефоні вибери режим USB.", string.Join(", ", ready.Select(d => d.Model ?? d.Serial)));
             else
-                AdbStatus = "Не вдалося налаштувати переадресацію USB. Спробуй перепідключити кабель.";
+                AdbStatus = Tr.T("Не вдалося налаштувати переадресацію USB. Спробуй перепідключити кабель.");
         }
         catch (Exception ex)
         {
-            AdbStatus = "Помилка ADB: " + ex.Message;
+            AdbStatus = Tr.T("Помилка ADB: {0}", ex.Message);
         }
         finally
         {
@@ -1103,7 +1101,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    private string _firewallText = "Windows не пропускає з'єднання від телефона в цій мережі. Дозволь один раз.";
+    private string _firewallText = Tr.T("Windows не пропускає з'єднання від телефона в цій мережі. Дозволь один раз.");
     public string FirewallText { get => _firewallText; private set => Set(ref _firewallText, value); }
 
     private async Task CheckFirewall()
@@ -1128,7 +1126,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             }
             else
             {
-                FirewallText = "Дозвіл не надано. Натисни «Дозволити» й підтверди запит Windows.";
+                FirewallText = Tr.T("Дозвіл не надано. Натисни «Дозволити» й підтверди запит Windows.");
                 FirewallBlocked = true;
             }
         }
@@ -1195,7 +1193,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public ICommand SyncLocalCommand { get; }
     public ICommand SyncCancelCommand { get; }
 
-    public string ThemeName => ThemeManager.Get(_theme).Name;
+    public string ThemeName => Tr.T(ThemeManager.Get(_theme).Name);
 
     /// <summary>Theme changed while a phone is connected: 0 ask, 1 change on both, 2 only here.</summary>
     public int ThemeSyncIndex
@@ -1209,11 +1207,89 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    public bool SyncDialogVisible => _pendingTheme != null;
+    public bool SyncDialogVisible => _pendingTheme != null || _pendingLanguage != null;
 
-    public string SyncDialogText => _pendingTheme == null ? "" :
-        $"«{(string.IsNullOrWhiteSpace(_phoneName) ? "Телефон" : _phoneName)}» зараз під'єднаний. " +
-        $"Тему «{ThemeManager.Get(_pendingTheme).Name}» можна поставити лише тут або одразу на обох.";
+    public string SyncDialogTitle => _pendingLanguage != null ? Tr.T("Змінити мову й на телефоні?") : Tr.T("Змінити тему й на телефоні?");
+
+    public string SyncDialogText
+    {
+        get
+        {
+            string phone = string.IsNullOrWhiteSpace(_phoneName) ? Tr.T("Телефон") : _phoneName;
+            if (_pendingLanguage != null)
+                return Tr.T("«{0}» зараз під'єднаний. Мову «{1}» можна поставити лише тут або одразу на обох.", phone, Translator.NameOf(_pendingLanguage));
+            if (_pendingTheme != null)
+                return Tr.T("«{0}» зараз під'єднаний. Тему «{1}» можна поставити лише тут або одразу на обох.", phone, Tr.T(ThemeManager.Get(_pendingTheme).Name));
+            return "";
+        }
+    }
+
+    // ------------------------------------------------------------------ language (3.0)
+
+    private string? _pendingLanguage;
+
+    /// <summary>The picker: "as in Windows" first, then each language in its own name.</summary>
+    public IReadOnlyList<LanguageOption> LanguageOptions =>
+        new[] { new LanguageOption(Translator.System, Translator.NameOf(Translator.System)) }
+            .Concat(Translator.All.Select(l => new LanguageOption(l.Tag, l.Name)))
+            .ToList();
+
+    public string LanguageChoice
+    {
+        get => _s.Language;
+        set => PickLanguage(value);
+    }
+
+    private void PickLanguage(string? choice)
+    {
+        choice ??= Translator.System;
+        if (choice == _s.Language) return;
+        bool phoneCanFollow = IsConnected && _connSecure;
+        if (!phoneCanFollow || _s.ThemeSync == "Local") ApplyLanguage(choice, sendToPhone: false);
+        else if (_s.ThemeSync == "Both") ApplyLanguage(choice, sendToPhone: true);
+        else
+        {
+            SyncRemember = false;
+            SetPendingLanguage(choice);
+        }
+    }
+
+    private void SetPendingLanguage(string? choice)
+    {
+        _pendingLanguage = choice;
+        OnPropertyChanged(nameof(SyncDialogVisible));
+        OnPropertyChanged(nameof(SyncDialogTitle));
+        OnPropertyChanged(nameof(SyncDialogText));
+        OnPropertyChanged(nameof(LanguageChoice)); // the picker goes back until the question is answered
+    }
+
+    private void ApplyLanguage(string choice, bool sendToPhone)
+    {
+        _s.Language = choice;
+        ScheduleSave();
+        Translator.Instance.Apply(choice);
+        OnPropertyChanged(nameof(LanguageChoice));
+        if (sendToPhone && !_server.SendPref("lang", Translator.Instance.Current))
+            Notify?.Invoke(Tr.T("Мову змінено лише на ПК: телефон зараз не на зв'язку."));
+    }
+
+    /// <summary>Every text follows the new language: the menu, the status lines, the help and all bindings.</summary>
+    private void OnLanguageChanged()
+    {
+        string page = _page;
+        NavItems = BuildNavItems();
+        _page = page;
+        UpdateConnectionTexts();
+        RaiseSummary();
+        OnPropertyChanged(string.Empty);
+    }
+
+    /// <summary>For the self-test: the app in another language.</summary>
+    internal void LanguageForTest(string language)
+    {
+        _s.Language = language;
+        Translator.Instance.Apply(language);
+    }
 
     public bool SyncRemember { get => _syncRemember; set => Set(ref _syncRemember, value); }
 
@@ -1234,14 +1310,17 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private void AnswerSync(bool both)
     {
         string? id = _pendingTheme;
+        string? language = _pendingLanguage;
         SetPendingTheme(null);
-        if (id == null) return;
+        SetPendingLanguage(null);
+        if (id == null && language == null) return;
         if (SyncRemember)
         {
             _s.ThemeSync = both ? "Both" : "Local";
             OnPropertyChanged(nameof(ThemeSyncIndex));
         }
-        ApplyTheme(id, sendToPhone: both);
+        if (id != null) ApplyTheme(id, sendToPhone: both);
+        if (language != null) ApplyLanguage(language, sendToPhone: both);
     }
 
     /// <summary>For the build's self-test: show the "both devices?" question without a phone.</summary>
@@ -1275,6 +1354,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         _pendingTheme = id;
         OnPropertyChanged(nameof(SyncDialogVisible));
+        OnPropertyChanged(nameof(SyncDialogTitle));
         OnPropertyChanged(nameof(SyncDialogText));
     }
 
@@ -1287,12 +1367,21 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         foreach (ThemeOption o in ThemeOptions) o.IsSelected = o.Id == id;
         OnPropertyChanged(nameof(ThemeName));
         if (sendToPhone && !_server.SendPref("theme", id))
-            Notify?.Invoke("Тему змінено лише на ПК: телефон зараз не на зв'язку.");
+            Notify?.Invoke(Tr.T("Тему змінено лише на ПК: телефон зараз не на зв'язку."));
     }
 
     /// <summary>The phone changed something with "на обох": do the same here, without asking again.</summary>
     private void OnPrefFromPhone(string key, string value)
     {
+        if (key == "lang")
+        {
+            if (Translator.All.Any(l => l.Tag == value) && value != Translator.Instance.Current)
+            {
+                SetPendingLanguage(null);
+                ApplyLanguage(value, sendToPhone: false);
+            }
+            return;
+        }
         if (key != "theme" || !ThemeManager.All.Any(t => t.Id == value) || value == _theme) return;
         SetPendingTheme(null);
         ApplyTheme(value, sendToPhone: false);
@@ -1384,7 +1473,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             _plan = new UninstallPlan(UninstallCable && !CableMissing, UninstallAdb && Uninstaller.HasOwnAdb, UninstallSettings);
             AppSettings.Frozen = _plan.Settings; // nothing is written back into a folder being removed
             UninstallStage = "working";
-            UninstallStatus = "Вимикаю звук і з'єднання…";
+            UninstallStatus = Tr.T("Вимикаю звук і з'єднання…");
             StopForUninstall();
 
             if (_plan.Cable)
@@ -1392,7 +1481,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 _cableSetup = Uninstaller.FindInstalledCableSetup();
                 if (_cableSetup == null)
                 {
-                    UninstallStatus = "Завантажую програму видалення VB-Cable з vb-audio.com…";
+                    UninstallStatus = Tr.T("Завантажую програму видалення VB-Cable з vb-audio.com…");
                     try { _cableSetup = await Installers.DownloadVbCableAsync(); }
                     catch (Exception) { _cableSetup = null; }
                 }
@@ -1404,13 +1493,13 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         if (needAdmin)
         {
             UninstallStatus = _cableSetup != null
-                ? "Видаляю VB-Cable і дозвіл у брандмауері. Підтверди запит Windows…"
-                : "Прибираю дозвіл у брандмауері. Підтверди запит Windows…";
+                ? Tr.T("Видаляю VB-Cable і дозвіл у брандмауері. Підтверди запит Windows…")
+                : Tr.T("Прибираю дозвіл у брандмауері. Підтверди запит Windows…");
             if (!await Uninstaller.RemoveSystemPartsAsync(_cableSetup))
             {
-                UninstallStatus = "Windows не отримала згоди адміністратора, тому " +
-                                  (_cableSetup != null ? "VB-Cable і дозвіл у брандмауері лишилися." : "дозвіл у брандмауері лишився.") +
-                                  " Можна спробувати ще раз або видалити решту без цього.";
+                UninstallStatus = _cableSetup != null
+                    ? Tr.T("Windows не отримала згоди адміністратора, тому VB-Cable і дозвіл у брандмауері лишилися. Можна спробувати ще раз або видалити решту без цього.")
+                    : Tr.T("Windows не отримала згоди адміністратора, тому дозвіл у брандмауері лишився. Можна спробувати ще раз або видалити решту без цього.");
                 UninstallStage = "declined";
                 return;
             }
@@ -1422,24 +1511,24 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         if (_plan == null) return;
         UninstallStage = "working";
-        UninstallStatus = "Прибираю файли…";
+        UninstallStatus = Tr.T("Прибираю файли…");
         UninstallPlan plan = _plan;
         await Task.Run(() => Uninstaller.RemoveUserParts(plan));
 
-        var notes = new StringBuilder("Готово: MicBridge видалено з цього ПК.");
+        var notes = new StringBuilder(Tr.T("Готово: MicBridge видалено з цього ПК."));
         if (plan.Cable)
         {
             bool cableLeft;
             try { cableLeft = AudioEngine.ListOutputs().Any(d => d.Name.Contains("CABLE Input", StringComparison.OrdinalIgnoreCase)); }
             catch (Exception) { cableLeft = false; }
             if (!adminDone || _cableSetup == null)
-                notes.Append("\n\nVB-Cable лишився. Його можна видалити в Параметрах Windows → Програми.");
+                notes.Append(Tr.T("\n\nVB-Cable лишився. Його можна видалити в Параметрах Windows → Програми."));
             else if (cableLeft)
-                notes.Append("\n\nVB-Cable зникне після перезавантаження ПК.");
+                notes.Append(Tr.T("\n\nVB-Cable зникне після перезавантаження ПК."));
         }
         if (!Uninstaller.ScheduleFinalCleanup(plan))
-            notes.Append($"\n\nФайл програми лежить у папці, куди потрібні права адміністратора; видали його вручну: {SystemIntegration.ExePath}");
-        notes.Append("\n\nНа телефоні MicBridge видаляється окремо: Налаштування → Видалити MicBridge.");
+            notes.Append(Tr.T("\n\nФайл програми лежить у папці, куди потрібні права адміністратора; видали його вручну: {0}", SystemIntegration.ExePath));
+        notes.Append(Tr.T("\n\nНа телефоні MicBridge видаляється окремо: Налаштування → Видалити MicBridge."));
         UninstallStatus = notes.ToString();
         UninstallStage = "done";
     }
@@ -1471,7 +1560,18 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         return g;
     }
 
-    public IReadOnlyList<NavItem> NavItems { get; }
+    public IReadOnlyList<NavItem> NavItems { get; private set; }
+
+    private static NavItem[] BuildNavItems() => new[]
+    {
+        new NavItem("home", Tr.T("Головна"), Tr.T("стан телефона й звуку"), Icon("M3,11 L12,3 L21,11 M5,9.5 L5,21 L19,21 L19,9.5")),
+        new NavItem("phones", Tr.T("Телефони"), Tr.T("сполучити й керувати"), Icon("M7,2 H17 A2,2 0 0 1 19,4 V20 A2,2 0 0 1 17,22 H7 A2,2 0 0 1 5,20 V4 A2,2 0 0 1 7,2 Z M11,18 H13")),
+        new NavItem("sound", Tr.T("Звук"), Tr.T("обробка голосу"), Icon("M4,21 V14 M4,10 V3 M12,21 V12 M12,8 V3 M20,21 V16 M20,12 V3 M1,14 H7 M9,8 H15 M17,16 H23")),
+        new NavItem("conn", Tr.T("Під'єднання"), Tr.T("Wi‑Fi і кабель"), Icon("M10,13 A5,5 0 0 0 17.5,13.5 L20.5,10.5 A5,5 0 0 0 13.5,3.5 L11.8,5.2 M14,11 A5,5 0 0 0 6.5,10.5 L3.5,13.5 A5,5 0 0 0 10.5,20.5 L12.2,18.8")),
+        new NavItem("look", Tr.T("Вигляд"), Tr.T("теми й мова"), Icon("M12,22 A10,10 0 1 1 22,12 C22,14.8 19.8,16 17.5,16 H15 A2,2 0 0 0 13.5,19.3 A2,2 0 0 1 12,22 Z M7.5,10.5 L7.51,10.5 M12,7.5 L12.01,7.5 M16.5,10.5 L16.51,10.5")),
+        new NavItem("app", Tr.T("Програма"), Tr.T("запуск і оновлення"), Icon("M3,5 H21 V19 H3 Z M3,9 H21")),
+        new NavItem("help", Tr.T("Допомога"), Tr.T("відповіді на питання"), Icon("M12,2 A10,10 0 1 1 11.99,2 Z M9.1,9 A3,3 0 0 1 14.9,10 C14.9,12 11.9,13 11.9,13 M12,17 L12.01,17")),
+    };
     public ICommand GoCommand { get; }
     public ICommand SkipWelcomeCommand { get; }
 
@@ -1497,7 +1597,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    public string PageTitle => NavItems.FirstOrDefault(n => n.Id == _page)?.Label ?? "Головна";
+    public string PageTitle => NavItems.FirstOrDefault(n => n.Id == _page)?.Label ?? Tr.T("Головна");
 
     private bool _welcomeSkipped;
 
@@ -1507,25 +1607,25 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     private int _batteryLevel = -1;
 
-    public string PhonePanelName => IsConnected ? StatusTitle : "Телефон";
+    public string PhonePanelName => IsConnected ? StatusTitle : Tr.T("Телефон");
 
     public string PhonePanelSub
     {
         get
         {
-            if (IsMuted) return "Звук вимкнено";
-            if (!IsConnected) return ShowWelcome ? "Не сполучено · скануй QR" : "Не під'єднано";
-            if (PhoneInCall) return "Дзвінок — пауза";
+            if (IsMuted) return Tr.T("Звук вимкнено");
+            if (!IsConnected) return ShowWelcome ? Tr.T("Не сполучено · скануй QR") : Tr.T("Не під'єднано");
+            if (PhoneInCall) return Tr.T("Дзвінок — пауза");
             string how = IsUsbConnection ? "USB" : "Wi‑Fi";
             return _batteryLevel >= 0 ? $"{how} · {_batteryLevel} %" : how;
         }
     }
 
-    public string StatusPill => IsMuted ? "Звук вимкнено"
-        : !IsConnected ? "Чекаю"
-        : PhoneInCall ? "Дзвінок на телефоні"
-        : PhoneMuted ? "Вимкнено на телефоні"
-        : "Тебе чути";
+    public string StatusPill => IsMuted ? Tr.T("Звук вимкнено")
+        : !IsConnected ? Tr.T("Чекаю")
+        : PhoneInCall ? Tr.T("Дзвінок на телефоні")
+        : PhoneMuted ? Tr.T("Вимкнено на телефоні")
+        : Tr.T("Тебе чути");
 
     private string _hudBattery = "--";
     public string HudBattery { get => _hudBattery; private set => Set(ref _hudBattery, value); }
@@ -1536,7 +1636,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private string _hudLoss = "--";
     public string HudLoss { get => _hudLoss; private set => Set(ref _hudLoss, value); }
 
-    public string OutputDeviceName => SelectedDevice?.Name ?? "Пристрій не вибрано";
+    public string OutputDeviceName => SelectedDevice?.Name ?? Tr.T("Пристрій не вибрано");
 
     private void RaiseSummary()
     {
@@ -1548,68 +1648,68 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>Short answers, the same as on the phone. Pictures come later.</summary>
-    public IReadOnlyList<FaqItem> Faq { get; } = new[]
+    public IReadOnlyList<FaqItem> Faq => new[]
     {
-        new FaqItem("Як під'єднати телефон уперше", new[]
+        new FaqItem(Tr.T("Як під'єднати телефон уперше"), new[]
         {
-            "Відкрий MicBridge на ПК — на головній буде QR-код.",
-            "На телефоні натисни «Сканувати QR-код» і наведи камеру.",
-            "Готово: далі телефон знаходить ПК сам.",
+            Tr.T("Відкрий MicBridge на ПК — на головній буде QR-код."),
+            Tr.T("На телефоні натисни «Сканувати QR-код» і наведи камеру."),
+            Tr.T("Готово: далі телефон знаходить ПК сам."),
         }),
-        new FaqItem("Мене не чути в Discord, Zoom чи Telegram", new[]
+        new FaqItem(Tr.T("Мене не чути в Discord, Zoom чи Telegram"), new[]
         {
-            "У програмі, де тебе не чути, відкрий налаштування голосу.",
-            "Вибери мікрофон «CABLE Output (VB-Audio Virtual Cable)».",
-            "Або натисни в MicBridge → Звук «Зробити телефон мікрофоном Windows за замовчуванням».",
+            Tr.T("У програмі, де тебе не чути, відкрий налаштування голосу."),
+            Tr.T("Вибери мікрофон «CABLE Output (VB-Audio Virtual Cable)»."),
+            Tr.T("Або натисни в MicBridge → Звук «Зробити телефон мікрофоном Windows за замовчуванням»."),
         }),
-        new FaqItem("Голос тихий або звучить як у робота", new[]
+        new FaqItem(Tr.T("Голос тихий або звучить як у робота"), new[]
         {
-            "У MicBridge → Звук натисни «Скинути налаштування звуку».",
-            "У Discord вимкни його власне шумозаглушення — MicBridge уже прибирає шум.",
-            "Говори в навушниках, щоб телефон не чув динаміків.",
+            Tr.T("У MicBridge → Звук натисни «Скинути налаштування звуку»."),
+            Tr.T("У Discord вимкни його власне шумозаглушення — MicBridge уже прибирає шум."),
+            Tr.T("Говори в навушниках, щоб телефон не чув динаміків."),
         }),
-        new FaqItem("Як під'єднати по USB-кабелю", new[]
+        new FaqItem(Tr.T("Як під'єднати по USB-кабелю"), new[]
         {
-            "На телефоні: Налаштування → Про телефон → 7 разів торкнись «Номер збірки», потім у «Для розробників» увімкни «Налагодження по USB».",
-            "У MicBridge → Під'єднання натисни «Завантажити ADB» (лише перший раз).",
-            "Під'єднай кабель, на телефоні постав «Завжди дозволяти» й натисни «Дозволити».",
-            "На телефоні в «Комп'ютерах» вибери «USB-кабель» і натисни мікрофон.",
+            Tr.T("На телефоні: Налаштування → Про телефон → 7 разів торкнись «Номер збірки», потім у «Для розробників» увімкни «Налагодження по USB»."),
+            Tr.T("У MicBridge → Під'єднання натисни «Завантажити ADB» (лише перший раз)."),
+            Tr.T("Під'єднай кабель, на телефоні постав «Завжди дозволяти» й натисни «Дозволити»."),
+            Tr.T("На телефоні в «Комп'ютерах» вибери «USB-кабель» і натисни мікрофон."),
         }),
-        new FaqItem("Велика затримка", new[]
+        new FaqItem(Tr.T("Велика затримка"), new[]
         {
-            "По кабелю затримка найменша.",
-            "У Wi‑Fi стань ближче до роутера або під'єднай ПК до роутера кабелем. Окремі загублені шматки звуку MicBridge відновлює сам («відновлено» на головній).",
-            "У MicBridge → Звук можна зменшити буфер (якщо звук не переривається).",
+            Tr.T("По кабелю затримка найменша."),
+            Tr.T("У Wi‑Fi стань ближче до роутера або під'єднай ПК до роутера кабелем. Окремі загублені шматки звуку MicBridge відновлює сам («відновлено» на головній)."),
+            Tr.T("У MicBridge → Звук можна зменшити буфер (якщо звук не переривається)."),
         }),
-        new FaqItem("Телефон не бачить комп'ютер у Wi‑Fi", new[]
+        new FaqItem(Tr.T("Телефон не бачить комп'ютер у Wi‑Fi"), new[]
         {
-            "Телефон і ПК мають бути в одній мережі (не гостьовій).",
-            "У MicBridge → Під'єднання натисни «Дозволити в брандмауері».",
-            "Або введи на телефоні адресу ПК вручну — вона є на сторінці «Під'єднання».",
+            Tr.T("Телефон і ПК мають бути в одній мережі (не гостьовій)."),
+            Tr.T("У MicBridge → Під'єднання натисни «Дозволити в брандмауері»."),
+            Tr.T("Або введи на телефоні адресу ПК вручну — вона є на сторінці «Під'єднання»."),
         }),
-        new FaqItem("Як увімкнути мікрофон, не відкриваючи застосунок на телефоні", new[]
+        new FaqItem(Tr.T("Як увімкнути мікрофон, не відкриваючи застосунок на телефоні"), new[]
         {
-            "На телефоні: Налаштування → «Плитка в шторці» → «Додати».",
-            "Потягни шторку й натисни «MicBridge» — мікрофон увімкнеться для останнього ПК.",
-            "Ще один дотик вимикає; довге натискання відкриває застосунок.",
+            Tr.T("На телефоні: Налаштування → «Плитка в шторці» → «Додати»."),
+            Tr.T("Потягни шторку й натисни «MicBridge» — мікрофон увімкнеться для останнього ПК."),
+            Tr.T("Ще один дотик вимикає; довге натискання відкриває застосунок."),
         }),
-        new FaqItem("Що буде, якщо мені подзвонять", new[]
+        new FaqItem(Tr.T("Що буде, якщо мені подзвонять"), new[]
         {
-            "Поки телефон дзвонить і поки триває розмова (звичайна чи в Telegram), MicBridge ставить мікрофон на паузу: на ПК тиша, мелодію й розмову там не чути.",
-            "ПК показує «Дзвінок на телефоні» і надсилає сповіщення.",
-            "Після дзвінка звук повертається сам, нічого натискати не треба.",
+            Tr.T("Поки телефон дзвонить і поки триває розмова (звичайна чи в Telegram), MicBridge ставить мікрофон на паузу: на ПК тиша, мелодію й розмову там не чути."),
+            Tr.T("ПК показує «Дзвінок на телефоні» і надсилає сповіщення."),
+            Tr.T("Після дзвінка звук повертається сам, нічого натискати не треба."),
         }),
-        new FaqItem("Як змінити тему одразу на обох", new[]
+        new FaqItem(Tr.T("Як змінити тему одразу на обох"), new[]
         {
-            "Під'єднай телефон і вибери тему на ПК або на телефоні.",
-            "MicBridge запитає «На обох?» — натисни «На обох».",
-            "Галочка «Запам'ятати вибір» прибирає це питання; змінити вибір можна в «Вигляді».",
+            Tr.T("Під'єднай телефон і вибери тему на ПК або на телефоні."),
+            Tr.T("MicBridge запитає «На обох?» — натисни «На обох»."),
+            Tr.T("Галочка «Запам'ятати вибір» прибирає це питання; змінити вибір можна в «Вигляді»."),
         }),
-        new FaqItem("Як вимкнути анімації", new[]
+        new FaqItem(Tr.T("Як вимкнути анімації"), new[]
         {
-            "MicBridge слухається Windows: Параметри → Спеціальні можливості → Візуальні ефекти → вимкни «Ефекти анімації».",
-            "Після цього програма не рухається зовсім — ні переходи, ні сніг, ні кольори фону.",
-            "На телефоні: Налаштування → Спеціальні можливості → «Прибрати анімацію».",
+            Tr.T("MicBridge слухається Windows: Параметри → Спеціальні можливості → Візуальні ефекти → вимкни «Ефекти анімації»."),
+            Tr.T("Після цього програма не рухається зовсім — ні переходи, ні сніг, ні кольори фону."),
+            Tr.T("На телефоні: Налаштування → Спеціальні можливості → «Прибрати анімацію»."),
         }),
     };
 
@@ -1645,22 +1745,22 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public string UpdateTitle => _updatePhase switch
     {
-        UpdatePhase.Checking => "Шукаю оновлення…",
-        UpdatePhase.UpToDate => "У тебе найновіша версія",
-        UpdatePhase.Available when _release!.IsMajor => "Велике оновлення — " + _release.Display,
-        UpdatePhase.Available => "Оновлення " + _release!.Display,
-        UpdatePhase.Downloading => "Завантажую " + _release!.Display + "…",
-        UpdatePhase.Ready => _release!.Display + " готове до встановлення",
-        UpdatePhase.Installing => "Встановлюю " + _release!.Display + "…",
-        UpdatePhase.Failed => "Оновлення не вдалося",
-        UpdatePhase.Updated => "MicBridge оновлено — " + AppVersion.Display,
+        UpdatePhase.Checking => Tr.T("Шукаю оновлення…"),
+        UpdatePhase.UpToDate => Tr.T("У тебе найновіша версія"),
+        UpdatePhase.Available when _release!.IsMajor => Tr.T("Велике оновлення — {0}", _release.Display),
+        UpdatePhase.Available => Tr.T("Оновлення {0}", _release!.Display),
+        UpdatePhase.Downloading => Tr.T("Завантажую {0}…", _release!.Display),
+        UpdatePhase.Ready => Tr.T("{0} готове до встановлення", _release!.Display),
+        UpdatePhase.Installing => Tr.T("Встановлюю {0}…", _release!.Display),
+        UpdatePhase.Failed => Tr.T("Оновлення не вдалося"),
+        UpdatePhase.Updated => Tr.T("MicBridge оновлено — {0}", AppVersion.Display),
         _ => "",
     };
 
     public string? UpdateSubtitle => _updatePhase switch
     {
         UpdatePhase.UpToDate => VersionText,
-        UpdatePhase.Ready => "MicBridge перезапуститься за пару секунд, телефон підключиться сам. Або «Пізніше» — оновлення встановиться, коли вийдеш з програми.",
+        UpdatePhase.Ready => Tr.T("MicBridge перезапуститься за пару секунд, телефон підключиться сам. Або «Пізніше» — оновлення встановиться, коли вийдеш з програми."),
         UpdatePhase.Failed => _updateError,
         _ => null,
     };
@@ -1673,13 +1773,13 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public string? UpdateActionText => _updatePhase switch
     {
-        UpdatePhase.Available => "Оновити",
-        UpdatePhase.Ready => "Перезапустити й оновити",
-        UpdatePhase.Failed => "Спробувати ще",
+        UpdatePhase.Available => Tr.T("Оновити"),
+        UpdatePhase.Ready => Tr.T("Перезапустити й оновити"),
+        UpdatePhase.Failed => Tr.T("Спробувати ще"),
         _ => null,
     };
 
-    public string UpdateDismissText => UpdateActionText == null ? "Добре" : "Пізніше";
+    public string UpdateDismissText => UpdateActionText == null ? Tr.T("Добре") : Tr.T("Пізніше");
 
     /// <summary>The downloaded exe that should replace this one when MicBridge quits, if any.</summary>
     public string? PendingUpdateFile => _updatePhase == UpdatePhase.Installing || _uninstalling ? null : _updateFile;
@@ -1740,7 +1840,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            _updateError = "Не вдалося перевірити: " + ex.Message;
+            _updateError = Tr.T("Не вдалося перевірити: {0}", ex.Message);
             SetUpdatePhase(manual ? UpdatePhase.Failed : UpdatePhase.None);
         }
     }
@@ -1756,12 +1856,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             _s.UpdateNotes = UpdateNotesText;
             ScheduleSave();
             SetUpdatePhase(quiet ? UpdatePhase.None : UpdatePhase.Ready);
-            if (!quiet && notify) Notify?.Invoke($"Оновлення {_release.Display} готове. Відкрий MicBridge, щоб встановити.");
+            if (!quiet && notify) Notify?.Invoke(Tr.T("Оновлення {0} готове. Відкрий MicBridge, щоб встановити.", _release.Display));
         }
         catch (Exception ex)
         {
             _updateFile = null;
-            _updateError = "Не вдалося завантажити: " + ex.Message;
+            _updateError = Tr.T("Не вдалося завантажити: {0}", ex.Message);
             SetUpdatePhase(quiet ? UpdatePhase.None : UpdatePhase.Failed);
         }
     }
@@ -1783,13 +1883,13 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 }
                 catch (Exception ex)
                 {
-                    _updateError = "Не вдалося замінити програму: " + ex.Message;
+                    _updateError = Tr.T("Не вдалося замінити програму: {0}", ex.Message);
                     SetUpdatePhase(UpdatePhase.Failed);
                     return;
                 }
                 if (!ok)
                 {
-                    _updateError = "Windows не дозволила замінити файл програми. Спробуй ще раз або завантаж нову версію з GitHub.";
+                    _updateError = Tr.T("Windows не дозволила замінити файл програми. Спробуй ще раз або завантаж нову версію з GitHub.");
                     SetUpdatePhase(UpdatePhase.Failed);
                     return;
                 }

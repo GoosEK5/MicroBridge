@@ -41,6 +41,7 @@ class StreamService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        Lang.refresh(this) // the notification speaks the app's language even if the app was never opened
         when (intent?.action) {
             ACTION_STOP -> stopStreaming()
             // A tap on a stale notification after the app was killed: nothing to mute, just go away.
@@ -159,8 +160,8 @@ class StreamService : Service() {
     // ---------------------------------------------------------------- notification
 
     private fun createChannel() {
-        val channel = NotificationChannel(CHANNEL_ID, "Трансляція мікрофона", NotificationManager.IMPORTANCE_LOW).apply {
-            description = "Показується, поки телефон працює як мікрофон"
+        val channel = NotificationChannel(CHANNEL_ID, tr("Трансляція мікрофона"), NotificationManager.IMPORTANCE_LOW).apply {
+            description = tr("Показується, поки телефон працює як мікрофон")
             setShowBadge(false)
         }
         notificationManager().createNotificationChannel(channel)
@@ -197,15 +198,15 @@ class StreamService : Service() {
         )
 
         val title = when {
-            link.inCall -> "Дзвінок — мікрофон на паузі"
-            muted -> "Мікрофон вимкнено"
-            link.status == LinkStatus.CONNECTED -> "Транслюю на ${link.pcName ?: "ПК"}"
-            else -> "Підключаюся до ПК…"
+            link.inCall -> tr("Дзвінок — мікрофон на паузі")
+            muted -> tr("Мікрофон вимкнено")
+            link.status == LinkStatus.CONNECTED -> tr("Транслюю на {0}", link.pcName ?: tr("ПК"))
+            else -> tr("Підключаюся до ПК…")
         }
         val text = when {
-            link.inCall -> "Після дзвінка звук повернеться сам"
-            link.status == LinkStatus.CONNECTED -> if (link.viaUsb) "Через USB" else "Через Wi‑Fi"
-            else -> link.hint ?: "Шукаю MicBridge на комп'ютері"
+            link.inCall -> tr("Після дзвінка звук повернеться сам")
+            link.status == LinkStatus.CONNECTED -> if (link.viaUsb) tr("Через USB") else tr("Через Wi‑Fi")
+            else -> link.hint ?: tr("Шукаю MicBridge на комп'ютері")
         }
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
@@ -218,8 +219,8 @@ class StreamService : Service() {
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setContentIntent(open)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .addAction(0, if (muted) "Увімкнути звук" else "Вимкнути звук", mute)
-            .addAction(0, "Зупинити", stop)
+            .addAction(0, if (muted) tr("Увімкнути звук") else tr("Вимкнути звук"), mute)
+            .addAction(0, tr("Зупинити"), stop)
             .build()
     }
 

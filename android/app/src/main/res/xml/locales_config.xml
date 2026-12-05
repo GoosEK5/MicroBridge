@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The languages MicBridge speaks; Android 13+ lists them in Settings → Apps → MicBridge → Language. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="uk" />
+    <locale android:name="en" />
+    <locale android:name="es" />
+    <locale android:name="zh-CN" />
+</locale-config>

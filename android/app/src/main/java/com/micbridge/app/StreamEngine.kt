@@ -161,7 +161,7 @@ class StreamEngine(private val context: Context) {
                             recorderOpenedAt = SystemClock.elapsedRealtime()
                             if (recorder == null) {
                                 AppState.updateLink {
-                                    if (running) it.copy(hint = "Не вдалося відкрити мікрофон. Можливо, його зайняла інша програма.") else it
+                                    if (running) it.copy(hint = tr("Не вдалося відкрити мікрофон. Можливо, його зайняла інша програма.")) else it
                                 }
                                 sleep(1000)
                                 continue
@@ -284,7 +284,7 @@ class StreamEngine(private val context: Context) {
                     }
                 } catch (e: Exception) {
                     // e.g. the microphone was taken away: reopen it instead of giving up
-                    AppState.updateLink { if (running) it.copy(hint = "Помилка запису: ${e.message}. Пробую ще раз…") else it }
+                    AppState.updateLink { if (running) it.copy(hint = tr("Помилка запису: {0}. Пробую ще раз…", e.message)) else it }
                     try {
                         recorder?.release()
                     } catch (ex: Exception) {
@@ -328,12 +328,12 @@ class StreamEngine(private val context: Context) {
             var pc = settings.targetPc()
 
             if (mode == ConnectionMode.WIFI && pc?.key == null) {
-                setWaiting("", false, "Спершу сполучи телефон з ПК: відскануй QR-код у програмі MicBridge на комп'ютері.")
+                setWaiting("", false, tr("Спершу сполучи телефон з ПК: відскануй QR-код у програмі MicBridge на комп'ютері."))
                 sleepUntilChanged(version, 1000)
                 continue
             }
             if (mode == ConnectionMode.WIFI && host.isBlank()) {
-                setWaiting("", false, "Шукаю ${pc?.name ?: "ПК"} у мережі…")
+                setWaiting("", false, tr("Шукаю {0} у мережі…", pc?.name ?: tr("ПК")))
                 sleepUntilChanged(version, 500)
                 continue
             }
@@ -348,11 +348,10 @@ class StreamEngine(private val context: Context) {
                 if (mode == ConnectionMode.USB) {
                     setWaiting(
                         "USB", true,
-                        "Кабель ще не працює. Перевір: на ПК відкрито MicBridge і в ньому написано «USB готовий»; " +
-                            "на телефоні увімкнено «Налагодження по USB» і дозволено цей ПК.",
+                        tr("Кабель ще не працює. Перевір: на ПК відкрито MicBridge і в ньому написано «USB готовий»; на телефоні увімкнено «Налагодження по USB» і дозволено цей ПК."),
                     )
                 } else {
-                    setWaiting(host, false, "Не вдалося зв'язатися з $host")
+                    setWaiting(host, false, tr("Не вдалося зв'язатися з {0}", host))
                 }
                 sleepUntilChanged(version, 1000)
                 continue
@@ -418,7 +417,7 @@ class StreamEngine(private val context: Context) {
                 if (l.state != SecureLink.State.HELLO_SENT) return
                 val auth = l.onWelcome(m)
                 if (auth == null) {
-                    AppState.updateLink { if (running) it.copy(hint = "Цей ПК не пройшов перевірку. Відскануй його QR-код ще раз.") else it }
+                    AppState.updateLink { if (running) it.copy(hint = tr("Цей ПК не пройшов перевірку. Відскануй його QR-код ще раз.")) else it }
                     return
                 }
                 if (m.pcName.isNotBlank()) pcName = m.pcName
@@ -494,9 +493,9 @@ class StreamEngine(private val context: Context) {
             if (chosen == null) {
                 setWaiting(
                     "USB", true,
-                    if (paired.isEmpty()) "Спершу сполучи телефон з ПК: відскануй QR-код у програмі MicBridge на комп'ютері."
-                    else if (!answered) "Кабель під'єднано, але MicBridge на ПК не відповідає. Відкрий програму на ПК."
-                    else "Вибери ПК у режимі Wi‑Fi або онови MicBridge на ПК.",
+                    if (paired.isEmpty()) tr("Спершу сполучи телефон з ПК: відскануй QR-код у програмі MicBridge на комп'ютері.")
+                    else if (!answered) tr("Кабель під'єднано, але MicBridge на ПК не відповідає. Відкрий програму на ПК.")
+                    else tr("Вибери ПК у режимі Wi‑Fi або онови MicBridge на ПК."),
                 )
             }
             return chosen
@@ -509,8 +508,8 @@ class StreamEngine(private val context: Context) {
             } catch (e: Exception) {
                 // the hint below still explains what to do
             }
-            val name = reply?.name?.ifBlank { null } ?: "Цей ПК"
-            setWaiting("USB", true, "$name ще не сполучений з телефоном. На ПК з'явився QR-код — натисни «Сканувати QR» і наведи камеру.")
+            val name = reply?.name?.ifBlank { null } ?: tr("Цей ПК")
+            setWaiting("USB", true, tr("{0} ще не сполучений з телефоном. На ПК з'явився QR-код — натисни «Сканувати QR» і наведи камеру.", name))
             return null
         }
         if (settings.selectedPcId != match.id) settings.selectedPcId = match.id
@@ -530,7 +529,7 @@ class StreamEngine(private val context: Context) {
                 cur.copy(
                     streaming = true,
                     status = LinkStatus.CONNECTED,
-                    pcName = name ?: "ПК",
+                    pcName = name ?: tr("ПК"),
                     target = t.description,
                     viaUsb = t.isUsb,
                     hint = null,
@@ -543,9 +542,9 @@ class StreamEngine(private val context: Context) {
                     viaUsb = t.isUsb,
                     pingMs = null,
                     hint = when {
-                        rejected -> "ПК не впізнав цей телефон: мабуть, на ПК скинули ключ. Відскануй QR-код ще раз."
-                        t.isUsb -> "USB-з'єднання є, чекаю відповіді від MicBridge на ПК"
-                        else -> "${name ?: "ПК"} (${t.description}) не відповідає. Перевір, що MicBridge на ПК запущено і в ньому немає жовтого блоку «Ще кілька кліків»."
+                        rejected -> tr("ПК не впізнав цей телефон: мабуть, на ПК скинули ключ. Відскануй QR-код ще раз.")
+                        t.isUsb -> tr("USB-з'єднання є, чекаю відповіді від MicBridge на ПК")
+                        else -> tr("{0} ({1}) не відповідає. Перевір, що MicBridge на ПК запущено і в ньому немає жовтого блоку «Ще кілька кліків».", name ?: tr("ПК"), t.description)
                     },
                 )
             }

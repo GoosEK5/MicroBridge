@@ -74,6 +74,9 @@ import com.micbridge.app.MicSource
 import com.micbridge.app.MicTileService
 import com.micbridge.app.R
 import com.micbridge.app.Updates
+import com.micbridge.app.Lang
+import com.micbridge.app.tr
+import com.micbridge.app.ATTRIBUTION
 
 @Composable
 fun SettingsTab(
@@ -96,13 +99,13 @@ fun SettingsTab(
     if (askUninstall) UninstallDialog(onDismiss = { askUninstall = false })
 
     ScreenColumn {
-        Heading("Налаштування")
+        Heading(tr("Налаштування"))
         UpdateCard(update, onUpdateAction, onPostponeUpdate)
 
-        Group("Звук") {
-            ListRow("Режим мікрофона", Icons.Rounded.Mic, onClick = { onOpen(Sub.MIC_MODE) }) { Value(settings.micSource.title) }
+        Group(tr("Звук")) {
+            ListRow(tr("Режим мікрофона"), Icons.Rounded.Mic, onClick = { onOpen(Sub.MIC_MODE) }) { Value(settings.micSource.title) }
             RowDivider()
-            ListRow("Шумозаглушення телефона", Icons.Rounded.GraphicEq) {
+            ListRow(tr("Шумозаглушення телефона"), Icons.Rounded.GraphicEq) {
                 ThemedToggle(noiseSuppression) {
                     noiseSuppression = it
                     settings.noiseSuppression = it
@@ -110,7 +113,7 @@ fun SettingsTab(
                 }
             }
             RowDivider()
-            ListRow("Автопідсилення", Icons.Rounded.Tune) {
+            ListRow(tr("Автопідсилення"), Icons.Rounded.Tune) {
                 ThemedToggle(autoGain) {
                     autoGain = it
                     settings.autoGain = it
@@ -118,19 +121,19 @@ fun SettingsTab(
                 }
             }
         }
-        Group("Екран") {
-            ListRow("Чорний екран сам через 5 с", Icons.Rounded.DarkMode, subtitle = "Економить батарею; двічі торкнись, щоб вийти") {
+        Group(tr("Екран")) {
+            ListRow(tr("Чорний екран сам через 5 с"), Icons.Rounded.DarkMode, subtitle = tr("Економить батарею; двічі торкнись, щоб вийти")) {
                 ThemedToggle(autoBlack) {
                     autoBlack = it
                     settings.autoBlackScreen = it
                 }
             }
         }
-        Group("Зв'язок") {
+        Group(tr("Зв'язок")) {
             ListRow(
-                "Вібрувати, якщо ПК зник",
+                tr("Вібрувати, якщо ПК зник"),
                 Icons.Rounded.Vibration,
-                subtitle = "Двічі — зв'язок обірвався, раз — знову є. Під час дзвінків мікрофон сам стає на паузу",
+                subtitle = tr("Двічі — зв'язок обірвався, раз — знову є. Під час дзвінків мікрофон сам стає на паузу"),
             ) {
                 ThemedToggle(warnPcLost) {
                     warnPcLost = it
@@ -138,31 +141,31 @@ fun SettingsTab(
                 }
             }
         }
-        Group("Вигляд") {
-            ListRow("Тема", Icons.Rounded.PaletteIcon, onClick = { onOpen(Sub.THEMES) }) { Value(theme.title) }
+        Group(tr("Вигляд")) {
+            ListRow(tr("Тема"), Icons.Rounded.PaletteIcon, onClick = { onOpen(Sub.THEMES) }) { Value(theme.title) }
             RowDivider()
-            ListRow("Мова", Icons.Rounded.Language, subtitle = "Інші мови — згодом") { Value("Українська", arrow = false) }
+            ListRow(tr("Мова"), Icons.Rounded.Language, onClick = { onOpen(Sub.LANGUAGE) }) { Value(Lang.nameOf(Lang.chosen(LocalContext.current))) }
         }
-        Group("Програма") {
+        Group(tr("Програма")) {
             ListRow(
-                "Плитка в шторці",
+                tr("Плитка в шторці"),
                 Icons.Rounded.Widgets,
                 onClick = { tileMessage = addQuickTile(context) { tileMessage = it } },
-                subtitle = tileMessage ?: "Вмикай мікрофон зі шторки, не відкриваючи застосунок",
-            ) { Value("Додати") }
+                subtitle = tileMessage ?: tr("Вмикай мікрофон зі шторки, не відкриваючи застосунок"),
+            ) { Value(tr("Додати")) }
             RowDivider()
-            ListRow("Оновлення", Icons.Rounded.SystemUpdate, onClick = onCheckUpdates) { Value("Перевірити") }
+            ListRow(tr("Оновлення"), Icons.Rounded.SystemUpdate, onClick = onCheckUpdates) { Value(tr("Перевірити")) }
             RowDivider()
-            ListRow("Допомога й питання", Icons.AutoMirrored.Rounded.HelpOutline, onClick = { onOpen(Sub.HELP) }) { Value("") }
+            ListRow(tr("Допомога й питання"), Icons.AutoMirrored.Rounded.HelpOutline, onClick = { onOpen(Sub.HELP) }) { Value("") }
             RowDivider()
-            ListRow("Видалити MicBridge", Icons.Rounded.DeleteOutline, onClick = { askUninstall = true }, titleColor = p.danger)
+            ListRow(tr("Видалити MicBridge"), Icons.Rounded.DeleteOutline, onClick = { askUninstall = true }, titleColor = p.danger)
         }
         Text(
-            "Підсилення, шумовий поріг і фільтр гулу — у програмі на ПК.",
+            tr("Підсилення, шумовий поріг і фільтр гулу — у програмі на ПК."),
             color = p.textSecondary, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(horizontal = 4.dp),
         )
         Text(
-            "MicBridge ${Updates.current}\nСтворено з допомогою Claude (Anthropic)",
+            "MicBridge ${Updates.current}\n$ATTRIBUTION",
             color = p.textMuted, fontSize = 12.sp, lineHeight = 18.sp, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
         )
@@ -198,9 +201,9 @@ fun SubHeader(title: String, onBack: () -> Unit) {
             .padding(end = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Назад", tint = linkColor(), modifier = Modifier.size(22.dp))
+        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr("Назад"), tint = linkColor(), modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(6.dp))
-        Text("Налаштування", color = linkColor(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        Text(tr("Налаштування"), color = linkColor(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
     }
     Heading(title)
 }
@@ -212,7 +215,7 @@ fun SubHeader(title: String, onBack: () -> Unit) {
  * Returns the text to show at once; [onResult] may update it after the user answers.
  */
 private fun addQuickTile(context: Context, onResult: (String) -> Unit): String {
-    val how = "Потягни шторку вниз двічі, натисни олівець і перетягни «MicBridge» до плиток."
+    val how = tr("Потягни шторку вниз двічі, натисни олівець і перетягни «MicBridge» до плиток.")
     if (Build.VERSION.SDK_INT < 33) return how
     return try {
         val bar = context.getSystemService(StatusBarManager::class.java)
@@ -224,14 +227,14 @@ private fun addQuickTile(context: Context, onResult: (String) -> Unit): String {
         ) { result ->
             onResult(
                 when (result) {
-                    StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> "Готово: плитка «MicBridge» уже в шторці"
-                    StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> "Плитка вже є в шторці"
-                    StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_NOT_ADDED -> "Не додано. $how"
+                    StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> tr("Готово: плитка «MicBridge» уже в шторці")
+                    StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> tr("Плитка вже є в шторці")
+                    StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_NOT_ADDED -> tr("Не додано. {0}", how)
                     else -> how
                 },
             )
         }
-        "Підтверди на екрані, що з'явиться"
+        tr("Підтверди на екрані, що з'явиться")
     } catch (e: Exception) {
         how
     }
@@ -255,23 +258,23 @@ private fun UninstallDialog(onDismiss: () -> Unit) {
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Видалити MicBridge?") },
+        title = { Text(tr("Видалити MicBridge?")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    "Телефон попросить підтвердити. Разом з програмою зникнуть налаштування, сполучені комп'ютери й завантажені оновлення.",
+                    tr("Телефон попросить підтвердити. Разом з програмою зникнуть налаштування, сполучені комп'ютери й завантажені оновлення."),
                     color = Palette.TextSecondary, fontSize = 14.sp, lineHeight = 20.sp,
                 )
                 Text(
-                    "На ПК MicBridge видаляється окремо: Програма → Видалити MicBridge.",
+                    tr("На ПК MicBridge видаляється окремо: Програма → Видалити MicBridge."),
                     color = Palette.TextSecondary, fontSize = 14.sp, lineHeight = 20.sp,
                 )
                 if (usbDebugging) {
                     Text(
-                        "«Налагодження по USB» зараз увімкнене. Якщо вмикав його лише для MicBridge — краще вимкни.",
+                        tr("«Налагодження по USB» зараз увімкнене. Якщо вмикав його лише для MicBridge — краще вимкни."),
                         color = Palette.TextSecondary, fontSize = 14.sp, lineHeight = 20.sp,
                     )
-                    TextButton(onClick = { openDeveloperSettings(context) }) { Text("Відкрити «Для розробників»") }
+                    TextButton(onClick = { openDeveloperSettings(context) }) { Text(tr("Відкрити «Для розробників»")) }
                 }
             }
         },
@@ -279,9 +282,9 @@ private fun UninstallDialog(onDismiss: () -> Unit) {
             TextButton(onClick = {
                 onDismiss()
                 uninstallSelf(context)
-            }) { Text("Видалити", color = Palette.Current.danger) }
+            }) { Text(tr("Видалити"), color = Palette.Current.danger) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Скасувати") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Скасувати")) } },
     )
 }
 
@@ -314,7 +317,7 @@ private fun openDeveloperSettings(context: Context) {
 @Composable
 fun ThemesScreen(current: AppTheme, onBack: () -> Unit, onPick: (AppTheme) -> Unit) {
     ScreenColumn {
-        SubHeader("Тема", onBack)
+        SubHeader(tr("Тема"), onBack)
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val columns = if (maxWidth >= 520.dp) 4 else if (maxWidth >= 330.dp) 3 else 2
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -371,7 +374,7 @@ fun MicModeScreen(settings: AppSettings, onBack: () -> Unit) {
     val p = Palette.Current
     var micSource by remember { mutableStateOf(settings.micSource) }
     ScreenColumn {
-        SubHeader("Режим мікрофона", onBack)
+        SubHeader(tr("Режим мікрофона"), onBack)
         Card(padding = 0.dp) {
             Column(Modifier.padding(vertical = 4.dp)) {
                 MicSource.entries.forEachIndexed { i, source ->
@@ -402,7 +405,44 @@ fun MicModeScreen(settings: AppSettings, onBack: () -> Unit) {
             }
         }
         Text(
-            "Якщо голос тихий, спробуй «Голос». Якщо звучить як у робота — «Стандартний» і вимкни шумозаглушення тут: на ПК воно краще.",
+            tr("Якщо голос тихий, спробуй «Голос». Якщо звучить як у робота — «Стандартний» і вимкни шумозаглушення тут: на ПК воно краще."),
+            color = p.textSecondary, fontSize = 13.sp, lineHeight = 19.sp, modifier = Modifier.padding(horizontal = 4.dp),
+        )
+    }
+}
+
+// ------------------------------------------------------------------ language
+
+/** The languages, each in its own name; "as in the system" first. */
+@Composable
+fun LanguageScreen(chosen: String, onPick: (String) -> Unit, onBack: () -> Unit) {
+    val p = Palette.Current
+    ScreenColumn {
+        SubHeader(tr("Мова"), onBack)
+        Card(padding = 0.dp) {
+            Column(Modifier.padding(vertical = 4.dp)) {
+                (listOf(Lang.SYSTEM) + Lang.all.map { it.first }).forEachIndexed { i, choice ->
+                    if (i > 0) RowDivider()
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable(role = Role.RadioButton) { onPick(choice) }
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(
+                            selected = choice == chosen,
+                            onClick = null,
+                            colors = RadioButtonDefaults.colors(selectedColor = linkColor(), unselectedColor = p.textSecondary),
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        Text(Lang.nameOf(choice), color = p.textPrimary, fontWeight = FontWeight.Medium)
+                    }
+                }
+            }
+        }
+        Text(
+            tr("Переклад зроблено з української. Якщо щось звучить дивно, напиши про це на GitHub — виправимо."),
             color = p.textSecondary, fontSize = 13.sp, lineHeight = 19.sp, modifier = Modifier.padding(horizontal = 4.dp),
         )
     }
@@ -411,56 +451,56 @@ fun MicModeScreen(settings: AppSettings, onBack: () -> Unit) {
 // ------------------------------------------------------------------ help
 
 /** Short answers; the Windows app shows the same ones. Pictures come later. */
-val Faq: List<Pair<String, List<String>>> = listOf(
-    "Як під'єднати телефон уперше" to listOf(
-        "Відкрий MicBridge на ПК — на головній буде QR-код.",
-        "На телефоні натисни «Сканувати QR-код» і наведи камеру.",
-        "Готово: далі телефон знаходить ПК сам.",
+val Faq: List<Pair<String, List<String>>> get() = listOf(
+    tr("Як під'єднати телефон уперше") to listOf(
+        tr("Відкрий MicBridge на ПК — на головній буде QR-код."),
+        tr("На телефоні натисни «Сканувати QR-код» і наведи камеру."),
+        tr("Готово: далі телефон знаходить ПК сам."),
     ),
-    "Мене не чути в Discord, Zoom чи Telegram" to listOf(
-        "У програмі, де тебе не чути, відкрий налаштування голосу.",
-        "Вибери мікрофон «CABLE Output (VB-Audio Virtual Cable)».",
-        "Або натисни в MicBridge на ПК «Зробити мікрофоном за замовчуванням».",
+    tr("Мене не чути в Discord, Zoom чи Telegram") to listOf(
+        tr("У програмі, де тебе не чути, відкрий налаштування голосу."),
+        tr("Вибери мікрофон «CABLE Output (VB-Audio Virtual Cable)»."),
+        tr("Або натисни в MicBridge на ПК «Зробити мікрофоном за замовчуванням»."),
     ),
-    "Голос тихий або звучить як у робота" to listOf(
-        "У MicBridge на ПК → Звук натисни «Скинути налаштування звуку».",
-        "У Discord вимкни його власне шумозаглушення — MicBridge уже прибирає шум.",
-        "Говори в навушниках, щоб телефон не чув динаміків.",
+    tr("Голос тихий або звучить як у робота") to listOf(
+        tr("У MicBridge на ПК → Звук натисни «Скинути налаштування звуку»."),
+        tr("У Discord вимкни його власне шумозаглушення — MicBridge уже прибирає шум."),
+        tr("Говори в навушниках, щоб телефон не чув динаміків."),
     ),
-    "Як під'єднати по USB-кабелю" to listOf(
-        "На телефоні: Налаштування → Про телефон → 7 разів торкнись «Номер збірки», потім у «Для розробників» увімкни «Налагодження по USB».",
-        "У MicBridge на ПК → Під'єднання натисни «Завантажити ADB» (лише перший раз).",
-        "Під'єднай кабель, постав «Завжди дозволяти» й натисни «Дозволити».",
-        "На телефоні у «Комп'ютерах» вибери «USB-кабель» і натисни мікрофон.",
+    tr("Як під'єднати по USB-кабелю") to listOf(
+        tr("На телефоні: Налаштування → Про телефон → 7 разів торкнись «Номер збірки», потім у «Для розробників» увімкни «Налагодження по USB»."),
+        tr("У MicBridge на ПК → Під'єднання натисни «Завантажити ADB» (лише перший раз)."),
+        tr("Під'єднай кабель, постав «Завжди дозволяти» й натисни «Дозволити»."),
+        tr("На телефоні у «Комп'ютерах» вибери «USB-кабель» і натисни мікрофон."),
     ),
-    "Велика затримка" to listOf(
-        "По кабелю затримка найменша.",
-        "У Wi‑Fi стань ближче до роутера або під'єднай ПК до роутера кабелем.",
+    tr("Велика затримка") to listOf(
+        tr("По кабелю затримка найменша."),
+        tr("У Wi‑Fi стань ближче до роутера або під'єднай ПК до роутера кабелем."),
     ),
-    "Телефон не бачить комп'ютер у Wi‑Fi" to listOf(
-        "Телефон і ПК мають бути в одній мережі (не гостьовій).",
-        "У MicBridge на ПК → Під'єднання перевір, що брандмауер пропускає програму.",
-        "Або введи адресу ПК вручну у «Комп'ютерах».",
+    tr("Телефон не бачить комп'ютер у Wi‑Fi") to listOf(
+        tr("Телефон і ПК мають бути в одній мережі (не гостьовій)."),
+        tr("У MicBridge на ПК → Під'єднання перевір, що брандмауер пропускає програму."),
+        tr("Або введи адресу ПК вручну у «Комп'ютерах»."),
     ),
-    "Як увімкнути мікрофон, не відкриваючи застосунок" to listOf(
-        "У Налаштуваннях натисни «Плитка в шторці» → «Додати» (або додай плитку «MicBridge» у шторку вручну).",
-        "Потягни шторку й натисни «MicBridge» — мікрофон увімкнеться для останнього ПК.",
-        "Ще один дотик вимикає; довге натискання відкриває застосунок.",
+    tr("Як увімкнути мікрофон, не відкриваючи застосунок") to listOf(
+        tr("У Налаштуваннях натисни «Плитка в шторці» → «Додати» (або додай плитку «MicBridge» у шторку вручну)."),
+        tr("Потягни шторку й натисни «MicBridge» — мікрофон увімкнеться для останнього ПК."),
+        tr("Ще один дотик вимикає; довге натискання відкриває застосунок."),
     ),
-    "Що буде, якщо мені подзвонять" to listOf(
-        "Поки телефон дзвонить і поки триває розмова (звичайна чи в Telegram), MicBridge ставить мікрофон на паузу: на комп'ютері тиша, мелодію й розмову там не чути.",
-        "Комп'ютер показує «Дзвінок на телефоні».",
-        "Після дзвінка звук повертається сам, нічого натискати не треба.",
+    tr("Що буде, якщо мені подзвонять") to listOf(
+        tr("Поки телефон дзвонить і поки триває розмова (звичайна чи в Telegram), MicBridge ставить мікрофон на паузу: на комп'ютері тиша, мелодію й розмову там не чути."),
+        tr("Комп'ютер показує «Дзвінок на телефоні»."),
+        tr("Після дзвінка звук повертається сам, нічого натискати не треба."),
     ),
-    "Як змінити тему одразу на обох" to listOf(
-        "Під'єднай телефон до ПК і вибери тему на будь-якому з них.",
-        "MicBridge запитає «На обох?» — натисни «На обох».",
-        "Галочка «Запам'ятати вибір» прибирає це питання надалі.",
+    tr("Як змінити тему одразу на обох") to listOf(
+        tr("Під'єднай телефон до ПК і вибери тему на будь-якому з них."),
+        tr("MicBridge запитає «На обох?» — натисни «На обох»."),
+        tr("Галочка «Запам'ятати вибір» прибирає це питання надалі."),
     ),
-    "Як вимкнути анімації" to listOf(
-        "MicBridge слухається телефона: Налаштування → Спеціальні можливості → «Прибрати анімацію».",
-        "Після цього програма не рухається зовсім — ні переходи, ні сніг, ні кольори фону.",
-        "На ПК: Параметри Windows → Спеціальні можливості → Візуальні ефекти → «Ефекти анімації».",
+    tr("Як вимкнути анімації") to listOf(
+        tr("MicBridge слухається телефона: Налаштування → Спеціальні можливості → «Прибрати анімацію»."),
+        tr("Після цього програма не рухається зовсім — ні переходи, ні сніг, ні кольори фону."),
+        tr("На ПК: Параметри Windows → Спеціальні можливості → Візуальні ефекти → «Ефекти анімації»."),
     ),
 )
 
@@ -469,8 +509,8 @@ fun HelpScreen(onBack: () -> Unit) {
     val p = Palette.Current
     var open by remember { mutableIntStateOf(-1) }
     ScreenColumn {
-        SubHeader("Допомога", onBack)
-        Text("Короткі відповіді. Натисни питання, щоб розгорнути.", color = p.textSecondary, fontSize = 14.sp)
+        SubHeader(tr("Допомога"), onBack)
+        Text(tr("Короткі відповіді. Натисни питання, щоб розгорнути."), color = p.textSecondary, fontSize = 14.sp)
         Faq.forEachIndexed { i, (question, steps) ->
             Card(padding = 0.dp) {
                 Row(

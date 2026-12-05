@@ -576,7 +576,7 @@ public sealed class NetServer : IDisposable
             string key = ch.IsUsb ? "usb" : ch.Address;
             if (!string.IsNullOrWhiteSpace(name)) _names[key] = name;
             else if (_names.TryGetValue(key, out string? known)) name = known;
-            string display = string.IsNullOrWhiteSpace(name) ? "Телефон" : name;
+            string display = string.IsNullOrWhiteSpace(name) ? Tr.T("Телефон") : name;
 
             bool same = _active != null && Equals(_active, ch);
             _lastSeen = Environment.TickCount64;

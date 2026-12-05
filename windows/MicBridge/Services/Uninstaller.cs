@@ -50,7 +50,7 @@ public static class Uninstaller
             key.SetValue("InstallLocation", Path.GetDirectoryName(exe) ?? "");
             key.SetValue("UninstallString", $"\"{exe}\" --uninstall");
             key.SetValue("URLInfoAbout", "https://github.com/GoosEK5/MicroBridge");
-            key.SetValue("Comments", "Телефон як мікрофон для ПК. Створено з допомогою Claude (Anthropic).");
+            key.SetValue("Comments", Tr.T("Телефон як мікрофон для ПК.") + " " + "Створено з допомогою Claude (Anthropic).");
             key.SetValue("NoModify", 1, RegistryValueKind.DWord);
             key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
             long kb = File.Exists(exe) ? new FileInfo(exe).Length / 1024 : 0;

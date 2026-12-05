@@ -9,49 +9,57 @@ import org.json.JSONObject
 enum class ConnectionMode { WIFI, USB }
 
 /** The id is shared with the Windows app (theme sync); the enum name is what is stored here. */
-enum class AppTheme(val id: String, val title: String, val tag: String) {
-    DARK("dark", "Темна", "класика"),
-    LIGHT("light", "Світла", "класика"),
-    CHRISTMAS("xmas", "Різдвяна", "святкова"),
-    SUMMER("summer", "Літо", "сонце й море"),
-    INDIGO("indigo", "Індиго", "нічний чат"),
-    GLASS("glass", "Прозора", "скло й рух"),
-    AERO("aero", "Семірка", "блакитне скло"),
-    AMBER("amber", "Бурштин", "ретро-меню"),
-    OLIVE("olive", "Олива", "класичний лаунчер"),
-    NAVY("navy", "Сапфір", "сучасний лаунчер"),
-    PIXEL("pixel", "Кубічна", "блоковий лаунчер"),
+enum class AppTheme(val id: String, private val titleKey: String, private val tagKey: String) {
+    DARK("dark", K("Темна"), K("класика")),
+    LIGHT("light", K("Світла"), K("класика")),
+    CHRISTMAS("xmas", K("Різдвяна"), K("святкова")),
+    SUMMER("summer", K("Літо"), K("сонце й море")),
+    INDIGO("indigo", K("Індиго"), K("нічний чат")),
+    GLASS("glass", K("Прозора"), K("скло й рух")),
+    AERO("aero", K("Семірка"), K("блакитне скло")),
+    AMBER("amber", K("Бурштин"), K("ретро-меню")),
+    OLIVE("olive", K("Олива"), K("класичний лаунчер")),
+    NAVY("navy", K("Сапфір"), K("сучасний лаунчер")),
+    PIXEL("pixel", K("Кубічна"), K("блоковий лаунчер")),
     ;
+
+    /** Shown in the current language (the Ukrainian name is the key). */
+    val title: String get() = tr(titleKey)
+    val tag: String get() = tr(tagKey)
 
     companion object {
         fun fromId(id: String): AppTheme? = entries.firstOrNull { it.id == id || it.name.equals(id, ignoreCase = true) }
     }
 }
 
-/** What to do with a theme (later: language) changed while a PC is connected. */
+/** What to do with a theme or language changed while a PC is connected. */
 enum class SyncChoice { ASK, BOTH, LOCAL }
 
-enum class MicSource(val androidSource: Int, val title: String, val subtitle: String) {
+enum class MicSource(val androidSource: Int, private val titleKey: String, private val subtitleKey: String) {
     VOICE(
         MediaRecorder.AudioSource.VOICE_COMMUNICATION,
-        "Голос",
-        "Обробка як у дзвінках: менше фонового шуму",
+        K("Голос"),
+        K("Обробка як у дзвінках: менше фонового шуму"),
     ),
     STANDARD(
         MediaRecorder.AudioSource.MIC,
-        "Стандартний",
-        "Звичайний запис з мінімальною обробкою",
+        K("Стандартний"),
+        K("Звичайний запис з мінімальною обробкою"),
     ),
     RAW(
         MediaRecorder.AudioSource.UNPROCESSED,
-        "Чистий сигнал",
-        "Без обробки взагалі (якщо телефон підтримує)",
+        K("Чистий сигнал"),
+        K("Без обробки взагалі (якщо телефон підтримує)"),
     ),
     CAMCORDER(
         MediaRecorder.AudioSource.CAMCORDER,
-        "Як у камері",
-        "Часто це задній мікрофон, добре для запису здалеку",
+        K("Як у камері"),
+        K("Часто це задній мікрофон, добре для запису здалеку"),
     ),
+    ;
+
+    val title: String get() = tr(titleKey)
+    val subtitle: String get() = tr(subtitleKey)
 }
 
 /** A PC this phone has paired with by scanning its QR code (or typing its code). */
@@ -163,6 +171,11 @@ class AppSettings(context: Context) {
     var theme: AppTheme
         get() = enumOr(prefs.getString("theme", null), AppTheme.DARK)
         set(value) = prefs.edit().putString("theme", value.name).apply()
+
+    /** The language: a tag (uk, en, es, zh) or Lang.SYSTEM. On Android 13+ the system setting is used instead. */
+    var language: String
+        get() = prefs.getString("language", null) ?: Lang.SYSTEM
+        set(value) = prefs.edit().putString("language", value).apply()
 
     /** Theme changed while connected: ask, or always change it on both, or only here. */
     var themeSync: SyncChoice

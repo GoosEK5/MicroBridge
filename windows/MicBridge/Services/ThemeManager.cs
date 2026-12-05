@@ -61,17 +61,17 @@ public static class ThemeManager
     /// <summary>All themes in the order the picker shows them. Ids match the phone (AppTheme.id).</summary>
     public static readonly IReadOnlyList<ThemeInfo> All = new[]
     {
-        new ThemeInfo("dark", "Dark", "Темна", "класика", "#0E1014", "#F2F4F8", "#8B7CFF", "#3DDC97", false),
-        new ThemeInfo("light", "Light", "Світла", "класика", "#F0F2F6", "#151821", "#5B4BD6", "#087A50", false),
-        new ThemeInfo("xmas", "Christmas", "Різдвяна", "святкова", "#0B1A14", "#F6F2E7", "#F2C14E", "#5EE6A0", false),
-        new ThemeInfo("summer", "Summer", "Літо", "сонце й море", "#FFF7EA", "#2B2118", "#0A7C86", "#1F8A4C", false),
-        new ThemeInfo("indigo", "Indigo", "Індиго", "нічний чат", "#2B2D33", "#F2F3F5", "#5160E6", "#2BAA60", false),
-        new ThemeInfo("glass", "Glass", "Прозора", "скло й рух", "#05070D", "#FFFFFF", "#0A84FF", "#30D158", false),
-        new ThemeInfo("aero", "Aero", "Семірка", "блакитне скло", "#F3F6FA", "#1E1E1E", "#2B79C2", "#06B025", false),
-        new ThemeInfo("amber", "Amber", "Бурштин", "ретро-меню", "#000000", "#F4D7A4", "#FFA000", "#FFA000", true),
-        new ThemeInfo("olive", "Olive", "Олива", "класичний лаунчер", "#4C5844", "#D8DED3", "#C4B550", "#A6C46A", true),
-        new ThemeInfo("navy", "Navy", "Сапфір", "сучасний лаунчер", "#1B2838", "#C7D5E0", "#66C0F4", "#5BA32B", true),
-        new ThemeInfo("pixel", "Pixel", "Кубічна", "блоковий лаунчер", "#262626", "#FFFFFF", "#3C8527", "#52A535", true),
+        new ThemeInfo("dark", "Dark", Tr.K("Темна"), Tr.K("класика"), "#0E1014", "#F2F4F8", "#8B7CFF", "#3DDC97", false),
+        new ThemeInfo("light", "Light", Tr.K("Світла"), Tr.K("класика"), "#F0F2F6", "#151821", "#5B4BD6", "#087A50", false),
+        new ThemeInfo("xmas", "Christmas", Tr.K("Різдвяна"), Tr.K("святкова"), "#0B1A14", "#F6F2E7", "#F2C14E", "#5EE6A0", false),
+        new ThemeInfo("summer", "Summer", Tr.K("Літо"), Tr.K("сонце й море"), "#FFF7EA", "#2B2118", "#0A7C86", "#1F8A4C", false),
+        new ThemeInfo("indigo", "Indigo", Tr.K("Індиго"), Tr.K("нічний чат"), "#2B2D33", "#F2F3F5", "#5160E6", "#2BAA60", false),
+        new ThemeInfo("glass", "Glass", Tr.K("Прозора"), Tr.K("скло й рух"), "#05070D", "#FFFFFF", "#0A84FF", "#30D158", false),
+        new ThemeInfo("aero", "Aero", Tr.K("Семірка"), Tr.K("блакитне скло"), "#F3F6FA", "#1E1E1E", "#2B79C2", "#06B025", false),
+        new ThemeInfo("amber", "Amber", Tr.K("Бурштин"), Tr.K("ретро-меню"), "#000000", "#F4D7A4", "#FFA000", "#FFA000", true),
+        new ThemeInfo("olive", "Olive", Tr.K("Олива"), Tr.K("класичний лаунчер"), "#4C5844", "#D8DED3", "#C4B550", "#A6C46A", true),
+        new ThemeInfo("navy", "Navy", Tr.K("Сапфір"), Tr.K("сучасний лаунчер"), "#1B2838", "#C7D5E0", "#66C0F4", "#5BA32B", true),
+        new ThemeInfo("pixel", "Pixel", Tr.K("Кубічна"), Tr.K("блоковий лаунчер"), "#262626", "#FFFFFF", "#3C8527", "#52A535", true),
     };
 
     /// <summary>

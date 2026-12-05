@@ -21,6 +21,8 @@
 
   <ItemGroup>
     <PackageReference Include="Concentus" Version="2.2.2" />
+    <!-- translations, shared with the phone: i18n/strings.json at the top of the repository -->
+    <EmbeddedResource Include="..\..\i18n\strings.json" LogicalName="MicBridge.strings.json" />
     <PackageReference Include="NAudio.Core" Version="2.2.1" />
     <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
     <PackageReference Include="QRCoder" Version="1.6.0" />

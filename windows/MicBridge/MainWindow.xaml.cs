@@ -46,7 +46,7 @@ public partial class MainWindow : Window
         };
 
         _hotkey.Pressed += () => _vm.IsMuted = !_vm.IsMuted;
-        if (!_hotkey.Register(this)) _vm.HotkeyHint = "Ctrl+Alt+M зайнята";
+        if (!_hotkey.Register(this)) _vm.HotkeyHint = Tr.T("Ctrl+Alt+M зайнята");
 
         ApplySavedBounds();
         SizeChanged += (_, _) => UpdateLayoutMode();
@@ -96,7 +96,7 @@ public partial class MainWindow : Window
                 bool now = _vm.IsConnected;
                 if (now && !_wasConnected && OnScreen)
                 {
-                    NoticeText.Text = "Телефон підключено";
+                    NoticeText.Text = Tr.T("Телефон підключено");
                     Motion.Connected(TileFx, CardFx, ScreenFx, BannerFx, StatusTitleText, Notice, 48);
                 }
                 _wasConnected = now;
@@ -109,7 +109,7 @@ public partial class MainWindow : Window
                     Motion.StatusChanged(StatusTitleText, StatusSubText, title, nameof(MainViewModel.StatusTitle));
                 }
                 _lastStatus = title;
-                if (_vm.IsConnected) NoticeText.Text = $"«{title}» підключено";
+                if (_vm.IsConnected) NoticeText.Text = Tr.T("«{0}» підключено", title);
                 break;
             case nameof(MainViewModel.ThemeName):
                 UpdateShine();
@@ -261,8 +261,8 @@ public partial class MainWindow : Window
         _vm.Settings.Save();
         if (!_vm.Settings.TrayHintShown)
         {
-            _tray.ShowHint("MicBridge працює далі",
-                "Програма згорнулась у трей біля годинника. Ctrl+Alt+M вмикає й вимикає мікрофон.");
+            _tray.ShowHint(Tr.T("MicBridge працює далі"),
+                Tr.T("Програма згорнулась у трей біля годинника. Ctrl+Alt+M вмикає й вимикає мікрофон."));
             _vm.Settings.TrayHintShown = true;
             _vm.Settings.Save();
         }

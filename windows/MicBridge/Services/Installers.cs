@@ -65,7 +65,7 @@ public static class Installers
             ?? setups.FirstOrDefault(f => Path.GetFileName(f).Equals("VBCABLE_Setup_x64.exe", StringComparison.OrdinalIgnoreCase))
             ?? setups.FirstOrDefault(f => Path.GetFileName(f).Contains("x64", StringComparison.OrdinalIgnoreCase))
             ?? setups.FirstOrDefault();
-        return pick ?? throw new FileNotFoundException("в архіві немає програми встановлення");
+        return pick ?? throw new FileNotFoundException(Tr.T("в архіві немає програми встановлення"));
     }
 
     /// <summary>The newest package linked from the official page, then known packages as a fallback.</summary>
@@ -103,7 +103,7 @@ public static class Installers
         await DownloadAsync("https://dl.google.com/android/repository/platform-tools-latest-windows.zip", zip);
         ZipFile.ExtractToDirectory(zip, AdbRoot, overwriteFiles: true);
         string adb = Path.Combine(AdbRoot, "platform-tools", "adb.exe");
-        return File.Exists(adb) ? adb : throw new FileNotFoundException("adb.exe не знайдено в архіві");
+        return File.Exists(adb) ? adb : throw new FileNotFoundException(Tr.T("adb.exe не знайдено в архіві"));
     }
 
     /// <summary>

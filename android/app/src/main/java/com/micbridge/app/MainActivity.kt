@@ -52,12 +52,12 @@ class MainActivity : ComponentActivity() {
                 hasPermission(Manifest.permission.RECORD_AUDIO) -> StreamService.start(this)
                 !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO) -> {
                     // "Don't ask again": the system won't show the dialog any more, so open the app's settings.
-                    Toast.makeText(this, "Дозволь доступ до мікрофона в налаштуваннях застосунку", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, tr("Дозволь доступ до мікрофона в налаштуваннях застосунку"), Toast.LENGTH_LONG).show()
                     startActivity(
                         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)),
                     )
                 }
-                else -> Toast.makeText(this, "Без доступу до мікрофона трансляція неможлива", Toast.LENGTH_LONG).show()
+                else -> Toast.makeText(this, tr("Без доступу до мікрофона трансляція неможлива"), Toast.LENGTH_LONG).show()
             }
         }
 
@@ -65,10 +65,17 @@ class MainActivity : ComponentActivity() {
         result.contents?.let { onQrScanned(it) }
     }
 
+    /** A language picked in the system settings (Android 13+) arrives here, without restarting the screen. */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        Lang.refresh(this)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         settings = AppSettings(this)
+        Lang.refresh(this)
         // An update that was already installed (or abandoned) leaves its APK behind; clear it.
         if (AppState.update.value !is UpdateState.Ready) File(cacheDir, "update").deleteRecursively()
         if (settings.lastVersionCode != BuildConfig.VERSION_CODE) {
@@ -93,6 +100,7 @@ class MainActivity : ComponentActivity() {
             val incoming by AppState.incomingPref.collectAsState()
             LaunchedEffect(incoming) {
                 val pref = incoming ?: return@LaunchedEffect
+                if (pref.key == "lang") Lang.choose(this@MainActivity, pref.value)
                 if (pref.key == "theme") {
                     AppTheme.fromId(pref.value)?.let {
                         theme = it
@@ -172,7 +180,7 @@ class MainActivity : ComponentActivity() {
     private fun scanQr() {
         val options = ScanOptions().apply {
             setDesiredBarcodeFormats(ScanOptions.QR_CODE)
-            setPrompt("Наведи камеру на QR-код у програмі MicBridge на ПК")
+            setPrompt(tr("Наведи камеру на QR-код у програмі MicBridge на ПК"))
             setBeepEnabled(false)
             setOrientationLocked(false)
         }
@@ -182,7 +190,7 @@ class MainActivity : ComponentActivity() {
     private fun onQrScanned(text: String) {
         val info = PairingInfo.parse(text)
         if (info == null) {
-            Toast.makeText(this, "Це не QR-код MicBridge", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, tr("Це не QR-код MicBridge"), Toast.LENGTH_LONG).show()
             return
         }
         settings.savePaired(PairedPc(info.key.pcIdHex, info.pcName, info.key.code, info.hosts))
@@ -191,7 +199,7 @@ class MainActivity : ComponentActivity() {
         Discovery.pickReachable(info.hosts)?.let { settings.host = it }
         AppState.bumpPairing()
         AppState.bumpConnection()
-        Toast.makeText(this, "Готово: телефон сполучено з ${info.pcName}", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, tr("Готово: телефон сполучено з {0}", info.pcName), Toast.LENGTH_LONG).show()
     }
 
     // ------------------------------------------------------------------ updates
@@ -211,7 +219,7 @@ class MainActivity : ComponentActivity() {
                 }
             }.onFailure { e ->
                 AppState.update.value =
-                    if (manual) UpdateState.Failed(null, "Не вдалося перевірити оновлення: ${e.message}") else UpdateState.None
+                    if (manual) UpdateState.Failed(null, tr("Не вдалося перевірити оновлення: {0}", e.message)) else UpdateState.None
             }
         }
     }
@@ -229,14 +237,14 @@ class MainActivity : ComponentActivity() {
                 AppState.update.value = UpdateState.Ready(release, file)
                 installUpdate(file)
             }.onFailure { e ->
-                AppState.update.value = UpdateState.Failed(release, "Не вдалося завантажити: ${e.message}")
+                AppState.update.value = UpdateState.Failed(release, tr("Не вдалося завантажити: {0}", e.message))
             }
         }
     }
 
     private fun installUpdate(file: File) {
         if (!packageManager.canRequestPackageInstalls()) {
-            Toast.makeText(this, "Дозволь MicBridge встановлювати оновлення, потім натисни «Встановити» ще раз", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, tr("Дозволь MicBridge встановлювати оновлення, потім натисни «Встановити» ще раз"), Toast.LENGTH_LONG).show()
             startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
             return
         }

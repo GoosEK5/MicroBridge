@@ -76,6 +76,7 @@ import com.micbridge.app.AppSettings
 import com.micbridge.app.AppState
 import com.micbridge.app.AppTheme
 import com.micbridge.app.ConnectionMode
+import com.micbridge.app.Lang
 import com.micbridge.app.LinkStatus
 import com.micbridge.app.PairedPc
 import com.micbridge.app.SyncChoice
@@ -83,9 +84,10 @@ import com.micbridge.app.UpdateState
 import com.micbridge.app.Updates
 import com.micbridge.app.net.Discovery
 import com.micbridge.app.net.PairingKey
+import com.micbridge.app.tr
 
 enum class Tab { MIC, COMPUTERS, SETTINGS }
-enum class Sub { NONE, THEMES, MIC_MODE, HELP }
+enum class Sub { NONE, THEMES, MIC_MODE, LANGUAGE, HELP }
 
 /**
  * The whole app: three tabs (microphone, computers, settings) like a modern messenger,
@@ -142,9 +144,9 @@ fun MainScreen(
     }
 
     fun pairWithCode(code: String): String? {
-        val key = PairingKey.fromCode(code) ?: return "Код має 16 символів, наприклад ABCD-EFGH-IJKL-MNOP."
+        val key = PairingKey.fromCode(code) ?: return tr("Код має 16 символів, наприклад ABCD-EFGH-IJKL-MNOP.")
         val match = found.firstOrNull { it.pcId == key.pcIdHex }
-        val pc = PairedPc(key.pcIdHex, match?.name ?: "ПК", key.code, listOfNotNull(match?.host))
+        val pc = PairedPc(key.pcIdHex, match?.name ?: tr("ПК"), key.code, listOfNotNull(match?.host))
         settings.savePaired(pc)
         selectPc(pc, match?.host)
         return null
@@ -172,6 +174,31 @@ fun MainScreen(
             else -> pendingTheme = newTheme
         }
     }
+
+    // the language: changed here, or on both devices (the same question and choice as for the theme)
+    val context = LocalContext.current
+    var languageChoice by remember { mutableStateOf(Lang.chosen(context)) }
+    var pendingLanguage by remember { mutableStateOf<String?>(null) }
+
+    fun applyLanguage(choice: String, sendToPc: Boolean) {
+        Lang.choose(context, choice)
+        languageChoice = choice
+        if (sendToPc) AppState.sendPref("lang", Lang.current)
+    }
+
+    fun pickLanguage(choice: String) {
+        val connected = AppState.link.value.status == LinkStatus.CONNECTED
+        when {
+            choice == languageChoice -> {}
+            !connected -> applyLanguage(choice, false)
+            settings.themeSync == SyncChoice.BOTH -> applyLanguage(choice, true)
+            settings.themeSync == SyncChoice.LOCAL -> applyLanguage(choice, false)
+            else -> pendingLanguage = choice
+        }
+    }
+
+    // a language chosen on the PC with "both" arrives through AppState.incomingPref (MainActivity)
+    LaunchedEffect(Lang.current) { languageChoice = Lang.chosen(context) }
 
     BackHandler(enabled = sub != Sub.NONE || tab != Tab.MIC) {
         if (sub != Sub.NONE) sub = Sub.NONE else tab = Tab.MIC
@@ -205,6 +232,7 @@ fun MainScreen(
                             when {
                                 shownSub == Sub.THEMES -> ThemesScreen(theme, onBack = { sub = Sub.NONE }, onPick = { pickTheme(it) })
                                 shownSub == Sub.MIC_MODE -> MicModeScreen(settings, onBack = { sub = Sub.NONE })
+                                shownSub == Sub.LANGUAGE -> LanguageScreen(languageChoice, onPick = { pickLanguage(it) }, onBack = { sub = Sub.NONE })
                                 shownSub == Sub.HELP -> HelpScreen(onBack = { sub = Sub.NONE })
                                 shownTab == Tab.MIC -> MicTab(
                                     settings = settings,
@@ -277,14 +305,26 @@ fun MainScreen(
 
                 pendingTheme?.let { t ->
                     SyncSheet(
-                        theme = t,
-                        pcName = link.pcName ?: "ПК",
+                        title = tr("Змінити тему й на комп'ютері?"),
+                        text = tr("«{0}» зараз під'єднаний. Тему «{1}» можна поставити лише тут або одразу на обох.", link.pcName ?: tr("ПК"), t.title),
                         onChoice = { both, keep ->
                             if (keep) settings.themeSync = if (both) SyncChoice.BOTH else SyncChoice.LOCAL
                             pendingTheme = null
                             onThemeChange(t, both)
                         },
                         onDismiss = { pendingTheme = null },
+                    )
+                }
+                pendingLanguage?.let { choice ->
+                    SyncSheet(
+                        title = tr("Змінити мову й на комп'ютері?"),
+                        text = tr("«{0}» зараз під'єднаний. Мову «{1}» можна поставити лише тут або одразу на обох.", link.pcName ?: tr("ПК"), Lang.nameOf(choice)),
+                        onChoice = { both, keep ->
+                            if (keep) settings.themeSync = if (both) SyncChoice.BOTH else SyncChoice.LOCAL
+                            pendingLanguage = null
+                            applyLanguage(choice, both)
+                        },
+                        onDismiss = { pendingLanguage = null },
                     )
                 }
             }
@@ -323,10 +363,10 @@ private fun TopDecoration() {
 
 private data class NavItem(val tab: Tab, val label: String, val icon: ImageVector)
 
-private val navItems = listOf(
-    NavItem(Tab.MIC, "Мікрофон", Icons.Rounded.Mic),
-    NavItem(Tab.COMPUTERS, "Комп'ютери", Icons.Rounded.Computer),
-    NavItem(Tab.SETTINGS, "Налаштування", Icons.Rounded.Settings),
+private val navItems: List<NavItem> get() = listOf(
+    NavItem(Tab.MIC, tr("Мікрофон"), Icons.Rounded.Mic),
+    NavItem(Tab.COMPUTERS, tr("Комп'ютери"), Icons.Rounded.Computer),
+    NavItem(Tab.SETTINGS, tr("Налаштування"), Icons.Rounded.Settings),
 )
 
 @Composable
@@ -446,7 +486,7 @@ private fun NavButton(item: NavItem, active: Boolean, modifier: Modifier, onClic
 // ------------------------------------------------------------------ "both devices?" question
 
 @Composable
-private fun SyncSheet(theme: AppTheme, pcName: String, onChoice: (both: Boolean, keep: Boolean) -> Unit, onDismiss: () -> Unit) {
+private fun SyncSheet(title: String, text: String, onChoice: (both: Boolean, keep: Boolean) -> Unit, onDismiss: () -> Unit) {
     val p = Palette.Current
     var keep by remember { mutableStateOf(false) }
     Box(
@@ -467,13 +507,13 @@ private fun SyncSheet(theme: AppTheme, pcName: String, onChoice: (both: Boolean,
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Heading("Змінити тему й на комп'ютері?", size = 20.sp)
+            Heading(title, size = 20.sp)
             Text(
-                "«$pcName» зараз під'єднаний. Тему «${theme.title}» можна поставити лише тут або одразу на обох.",
+                text,
                 color = p.textSecondary, fontSize = 14.sp, lineHeight = 20.sp,
             )
-            PrimaryButton("На обох", onClick = { onChoice(true, keep) }, modifier = Modifier.fillMaxWidth())
-            SecondaryButton("Лише на телефоні", onClick = { onChoice(false, keep) }, modifier = Modifier.fillMaxWidth())
+            PrimaryButton(tr("На обох"), onClick = { onChoice(true, keep) }, modifier = Modifier.fillMaxWidth())
+            SecondaryButton(tr("Лише на телефоні"), onClick = { onChoice(false, keep) }, modifier = Modifier.fillMaxWidth())
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { keep = !keep },
                 verticalAlignment = Alignment.CenterVertically,
@@ -483,7 +523,7 @@ private fun SyncSheet(theme: AppTheme, pcName: String, onChoice: (both: Boolean,
                     onCheckedChange = { keep = it },
                     colors = CheckboxDefaults.colors(checkedColor = p.accent, uncheckedColor = p.textSecondary, checkmarkColor = p.onAccent),
                 )
-                Text("Запам'ятати вибір (так само буде з мовою)", color = p.textSecondary, fontSize = 14.sp)
+                Text(tr("Запам'ятати вибір (для теми й мови)"), color = p.textSecondary, fontSize = 14.sp)
             }
         }
     }
@@ -499,37 +539,37 @@ fun UpdateCard(state: UpdateState, onAction: () -> Unit, onLater: () -> Unit) {
     val action: String?
     when (state) {
         is UpdateState.Available -> {
-            title = if (state.release.isMajor) "Велике оновлення — ${state.release.display}" else "Оновлення ${state.release.display}"
+            title = if (state.release.isMajor) tr("Велике оновлення — {0}", state.release.display) else tr("Оновлення {0}", state.release.display)
             text = state.release.notes.ifBlank { null }
-            action = "Оновити"
+            action = tr("Оновити")
         }
         is UpdateState.Downloading -> {
-            title = "Завантажую ${state.release.display}…"
+            title = tr("Завантажую {0}…", state.release.display)
             text = null
             action = null
         }
         is UpdateState.Ready -> {
-            title = "${state.release.display} завантажено"
-            text = "Android попросить підтвердити встановлення. Трансляція зупиниться на кілька секунд."
-            action = "Встановити"
+            title = tr("{0} завантажено", state.release.display)
+            text = tr("Android попросить підтвердити встановлення. Трансляція зупиниться на кілька секунд.")
+            action = tr("Встановити")
         }
         is UpdateState.Failed -> {
-            title = "Оновлення не вдалося"
+            title = tr("Оновлення не вдалося")
             text = state.message
-            action = "Спробувати ще"
+            action = tr("Спробувати ще")
         }
         UpdateState.UpToDate -> {
-            title = "У тебе найновіша версія"
+            title = tr("У тебе найновіша версія")
             text = "MicBridge ${Updates.current}"
             action = null
         }
         UpdateState.Checking -> {
-            title = "Шукаю оновлення…"
+            title = tr("Шукаю оновлення…")
             text = null
             action = null
         }
         is UpdateState.Updated -> {
-            title = "MicBridge оновлено — ${Updates.current}"
+            title = tr("MicBridge оновлено — {0}", Updates.current)
             text = state.notes.ifBlank { null }
             action = null
         }
@@ -560,7 +600,7 @@ fun UpdateCard(state: UpdateState, onAction: () -> Unit, onLater: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (action != null) PrimaryButton(action, onClick = onAction, height = 44.dp, fontSize = 15.sp)
                 TextButton(onClick = onLater) {
-                    Text(if (action == null) "Добре" else "Пізніше", color = p.textSecondary)
+                    Text(if (action == null) tr("Добре") else tr("Пізніше"), color = p.textSecondary)
                 }
             }
         }
@@ -574,10 +614,10 @@ fun CodeDialog(onDismiss: () -> Unit, onConfirm: (String) -> String?) {
     var error by remember { mutableStateOf<String?>(null) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Код сполучення") },
+        title = { Text(tr("Код сполучення")) },
         text = {
             Column {
-                Text("Введи код, що показано під QR-кодом у MicBridge на ПК.", color = Palette.TextSecondary, fontSize = 14.sp)
+                Text(tr("Введи код, що показано під QR-кодом у MicBridge на ПК."), color = Palette.TextSecondary, fontSize = 14.sp)
                 Spacer(Modifier.height(12.dp))
                 OutlinedTextField(
                     value = code,
@@ -593,7 +633,7 @@ fun CodeDialog(onDismiss: () -> Unit, onConfirm: (String) -> String?) {
                 )
             }
         },
-        confirmButton = { TextButton(onClick = { error = onConfirm(code) }) { Text("Сполучити") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Скасувати") } },
+        confirmButton = { TextButton(onClick = { error = onConfirm(code) }) { Text(tr("Сполучити")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Скасувати")) } },
     )
 }

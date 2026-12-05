@@ -60,7 +60,9 @@ internal static class SelfTest
 
             Motion.TestMode = true; // still pictures; the connect shots below freeze each effect a third of the way
             ThemeManager.Apply(ThemeManager.Default);
-            var vm = new MainViewModel(new AppSettings());
+            var testSettings = new AppSettings { Language = "uk" }; // the pictures are in Ukrainian; other languages below
+            Translator.Instance.Apply(testSettings.Language);
+            var vm = new MainViewModel(testSettings);
             vm.PrepareForTest();
             var window = new MainWindow(vm)
             {
@@ -104,6 +106,20 @@ internal static class SelfTest
                 Motion.FreezeAt = null;
                 vm.ConnectForTest(false);
             }
+
+            // the app in the other languages (3.0): home, look and help; then back to Ukrainian
+            vm.PickThemeCommand.Execute("dark");
+            foreach (string language in new[] { "en", "es", "zh" })
+            {
+                vm.LanguageForTest(language);
+                foreach (string page in new[] { "home", "look", "help" })
+                {
+                    vm.Page = page;
+                    Snap(window, folder, $"lang-{language}-{page}");
+                }
+            }
+            vm.LanguageForTest("uk");
+            vm.Page = "home";
 
             // clicking the menu with the animations on, as a person does (2.5.0 broke this on PC)
             if (!NavCheck(window, vm, folder, log)) code = 1;

@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import com.micbridge.app.LinkState
 import com.micbridge.app.LinkStatus
 import kotlinx.coroutines.delay
+import com.micbridge.app.tr
 
 /**
  * Almost-black screen while streaming: saves battery on OLED screens, stops pocket touches
@@ -66,10 +67,10 @@ fun BlackScreen(link: LinkState, muted: Boolean, level: Float, onExit: () -> Uni
         else -> Palette.Warn
     }
     val label = when {
-        link.inCall -> "Дзвінок — пауза"
-        muted -> "Звук вимкнено"
-        connected -> "Транслюю"
-        else -> "Підключаюся…"
+        link.inCall -> tr("Дзвінок — пауза")
+        muted -> tr("Звук вимкнено")
+        connected -> tr("Транслюю")
+        else -> tr("Підключаюся…")
     }
 
     BoxWithConstraints(
@@ -100,7 +101,7 @@ fun BlackScreen(link: LinkState, muted: Boolean, level: Float, onExit: () -> Uni
         }
         if (hintVisible) {
             Text(
-                "Двічі торкнись, щоб вийти",
+                tr("Двічі торкнись, щоб вийти"),
                 color = Color.White.copy(alpha = 0.45f),
                 fontSize = 14.sp,
                 modifier = Modifier

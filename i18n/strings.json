@@ -1,0 +1,2372 @@
+{
+  "adb не відповідає": {
+    "en": "adb isn't responding",
+    "es": "adb no responde",
+    "zh": "adb 没响应"
+  },
+  "adb не запустився": {
+    "en": "adb didn't start",
+    "es": "adb no arrancó",
+    "zh": "adb 没能启动"
+  },
+  "MicBridge — помилка": {
+    "en": "MicBridge — error",
+    "es": "MicBridge — error",
+    "zh": "MicBridge — 出错了"
+  },
+  "Індиго": {
+    "en": "Indigo",
+    "es": "Índigo",
+    "zh": "靛蓝"
+  },
+  "Без обробки взагалі (якщо телефон підтримує)": {
+    "en": "No processing at all (if your phone supports it)",
+    "es": "Sin nada de procesado (si tu teléfono lo admite)",
+    "zh": "完全不处理（需手机支持）"
+  },
+  "Бурштин": {
+    "en": "Amber",
+    "es": "Ámbar",
+    "zh": "琥珀"
+  },
+  "Голос": {
+    "en": "Voice",
+    "es": "Voz",
+    "zh": "人声"
+  },
+  "Звичайний запис з мінімальною обробкою": {
+    "en": "Regular recording, barely any processing",
+    "es": "Grabación normal, casi sin procesado",
+    "zh": "普通录音，几乎不处理"
+  },
+  "Кубічна": {
+    "en": "Blocky",
+    "es": "Cúbico",
+    "zh": "方块"
+  },
+  "Літо": {
+    "en": "Summer",
+    "es": "Verano",
+    "zh": "夏日"
+  },
+  "Обробка як у дзвінках: менше фонового шуму": {
+    "en": "Call-style processing: less background noise",
+    "es": "Procesado tipo llamada: menos ruido de fondo",
+    "zh": "通话级处理：背景噪音更少"
+  },
+  "Олива": {
+    "en": "Olive",
+    "es": "Oliva",
+    "zh": "橄榄"
+  },
+  "Прозора": {
+    "en": "Glass",
+    "es": "Cristal",
+    "zh": "玻璃"
+  },
+  "Різдвяна": {
+    "en": "Christmas",
+    "es": "Navidad",
+    "zh": "圣诞"
+  },
+  "Сапфір": {
+    "en": "Sapphire",
+    "es": "Zafiro",
+    "zh": "蓝宝石"
+  },
+  "Світла": {
+    "en": "Light",
+    "es": "Claro",
+    "zh": "浅色"
+  },
+  "Семірка": {
+    "en": "Seven",
+    "es": "Siete",
+    "zh": "七代"
+  },
+  "Стандартний": {
+    "en": "Standard",
+    "es": "Estándar",
+    "zh": "标准"
+  },
+  "Темна": {
+    "en": "Dark",
+    "es": "Oscuro",
+    "zh": "深色"
+  },
+  "Часто це задній мікрофон, добре для запису здалеку": {
+    "en": "Often the back mic — great for recording from a distance",
+    "es": "Suele ser el micro trasero: ideal para grabar de lejos",
+    "zh": "通常是背面麦克风，适合远距离收音"
+  },
+  "Чистий сигнал": {
+    "en": "Raw",
+    "es": "Señal limpia",
+    "zh": "原声"
+  },
+  "Як у камері": {
+    "en": "Camcorder",
+    "es": "Como la cámara",
+    "zh": "摄像模式"
+  },
+  "блакитне скло": {
+    "en": "blue glass",
+    "es": "cristal azul",
+    "zh": "蓝色玻璃"
+  },
+  "блоковий лаунчер": {
+    "en": "blocky launcher",
+    "es": "launcher de bloques",
+    "zh": "方块启动器"
+  },
+  "класика": {
+    "en": "classic",
+    "es": "clásico",
+    "zh": "经典"
+  },
+  "класичний лаунчер": {
+    "en": "classic launcher",
+    "es": "launcher clásico",
+    "zh": "经典启动器"
+  },
+  "нічний чат": {
+    "en": "late-night chat",
+    "es": "chat nocturno",
+    "zh": "深夜聊天"
+  },
+  "ретро-меню": {
+    "en": "retro menu",
+    "es": "menú retro",
+    "zh": "复古菜单"
+  },
+  "святкова": {
+    "en": "festive",
+    "es": "festivo",
+    "zh": "节日氛围"
+  },
+  "скло й рух": {
+    "en": "glass & motion",
+    "es": "cristal y movimiento",
+    "zh": "玻璃与动感"
+  },
+  "сонце й море": {
+    "en": "sun & sea",
+    "es": "sol y mar",
+    "zh": "阳光与海"
+  },
+  "сучасний лаунчер": {
+    "en": "modern launcher",
+    "es": "launcher moderno",
+    "zh": "现代启动器"
+  },
+  "Двічі торкнись, щоб вийти": {
+    "en": "Double-tap to exit",
+    "es": "Toca dos veces para salir",
+    "zh": "双击退出"
+  },
+  "Дзвінок — пауза": {
+    "en": "On a call — paused",
+    "es": "En llamada — en pausa",
+    "zh": "通话中 · 已暂停"
+  },
+  "Звук вимкнено": {
+    "en": "Mic's off",
+    "es": "Micro apagado",
+    "zh": "已闭麦"
+  },
+  "Підключаюся…": {
+    "en": "Connecting…",
+    "es": "Conectando…",
+    "zh": "连接中…"
+  },
+  "Транслюю": {
+    "en": "Live",
+    "es": "En vivo",
+    "zh": "开麦中"
+  },
+  "USB-кабель": {
+    "en": "USB cable",
+    "es": "Cable USB",
+    "zh": "USB 数据线"
+  },
+  "{0} · не сполучено": {
+    "en": "{0} · not paired",
+    "es": "{0} · sin vincular",
+    "zh": "{0} · 未配对"
+  },
+  "Ввести адресу ПК вручну": {
+    "en": "Type the PC address manually",
+    "es": "Escribir la dirección de la PC",
+    "zh": "手动输入电脑地址"
+  },
+  "Ввести код вручну": {
+    "en": "Type the code manually",
+    "es": "Escribir el código",
+    "zh": "手动输入代码"
+  },
+  "Вибрано": {
+    "en": "Selected",
+    "es": "Elegida",
+    "zh": "已选"
+  },
+  "Детальніше в «Допомозі»": {
+    "en": "More in “Help”",
+    "es": "Más en «Ayuda»",
+    "zh": "详见“帮助”"
+  },
+  "Додати комп'ютер": {
+    "en": "Add a computer",
+    "es": "Agregar una PC",
+    "zh": "添加电脑"
+  },
+  "Забути {0}": {
+    "en": "Forget {0}",
+    "es": "Olvidar {0}",
+    "zh": "忘记 {0}"
+  },
+  "Кабель працює": {
+    "en": "Cable works",
+    "es": "El cable funciona",
+    "zh": "数据线可用"
+  },
+  "Кабель ще не працює": {
+    "en": "Cable isn't working yet",
+    "es": "El cable aún no funciona",
+    "zh": "数据线还不能用"
+  },
+  "Комп'ютери": {
+    "en": "Computers",
+    "es": "Computadoras",
+    "zh": "电脑"
+  },
+  "Мої комп'ютери": {
+    "en": "My computers",
+    "es": "Mis computadoras",
+    "zh": "我的电脑"
+  },
+  "На ПК натисни «Завантажити ADB»": {
+    "en": "On the PC, hit “Download ADB”",
+    "es": "En la PC, toca «Descargar ADB»",
+    "zh": "在电脑上点“下载 ADB”"
+  },
+  "Найменша затримка. Один раз потрібне «Налагодження по USB» на телефоні.": {
+    "en": "Lowest latency. Needs “USB debugging” on the phone once.",
+    "es": "La menor latencia. Hace falta activar «Depuración por USB» en el teléfono una vez.",
+    "zh": "延迟最低。手机上需要开一次“USB 调试”。"
+  },
+  "Налаштування → Про телефон → 7 разів торкнись «Номер збірки», потім «Для розробників».": {
+    "en": "Settings → About phone → tap “Build number” 7 times, then open “Developer options”.",
+    "es": "Ajustes → Acerca del teléfono → toca 7 veces «Número de compilación» y luego entra en «Opciones para desarrolladores».",
+    "zh": "设置 → 关于手机 → 连点 7 次“版本号”，然后进入“开发者选项”。"
+  },
+  "Натисни мікрофон, і телефон спробує кабель": {
+    "en": "Tap the mic and the phone will try the cable",
+    "es": "Toca el micro y el teléfono probará el cable",
+    "zh": "点麦克风，手机会试试数据线"
+  },
+  "Не в мережі зараз": {
+    "en": "Not on the network right now",
+    "es": "No está en la red ahora",
+    "zh": "现在不在网络中"
+  },
+  "Поки не бачу ПК. Перевір, що MicBridge відкрито на комп'ютері, а телефон і ПК в одній мережі Wi‑Fi. Можна й ввести адресу ПК вручну.": {
+    "en": "Can't see your PC yet. Make sure MicBridge is open on the computer and both are on the same Wi‑Fi. You can also type the PC address manually.",
+    "es": "Todavía no veo tu PC. Revisa que MicBridge esté abierto en la computadora y que ambos estén en el mismo Wi‑Fi. También puedes escribir la dirección de la PC.",
+    "zh": "还没找到电脑。确认电脑上开着 MicBridge，并且手机和电脑连的是同一个 Wi‑Fi。也可以手动输入电脑地址。"
+  },
+  "Постав «Завжди дозволяти» й натисни «Дозволити».": {
+    "en": "Tick “Always allow” and hit “Allow”.",
+    "es": "Marca «Permitir siempre» y toca «Permitir».",
+    "zh": "勾选“始终允许”，再点“允许”。"
+  },
+  "Під'єднай кабель і дозволь": {
+    "en": "Plug in the cable and allow it",
+    "es": "Conecta el cable y dale permiso",
+    "zh": "插上数据线并允许"
+  },
+  "Під'єднано · {0}": {
+    "en": "Connected · {0}",
+    "es": "Conectado · {0}",
+    "zh": "已连接 · {0}"
+  },
+  "Розділ «Під'єднання» в MicBridge, лише перший раз.": {
+    "en": "The “Connection” section in MicBridge — first time only.",
+    "es": "La sección «Conexión» de MicBridge, solo la primera vez.",
+    "zh": "MicBridge 的“连接”页面，只需第一次。"
+  },
+  "Сканувати QR-код": {
+    "en": "Scan QR code",
+    "es": "Escanear código QR",
+    "zh": "扫二维码"
+  },
+  "Сполучити": {
+    "en": "Pair",
+    "es": "Vincular",
+    "zh": "配对"
+  },
+  "Сховати": {
+    "en": "Hide",
+    "es": "Ocultar",
+    "zh": "收起"
+  },
+  "Телефон і комп'ютер в одній мережі Wi‑Fi. Нічого налаштовувати не треба — телефон сам знайде комп'ютер.": {
+    "en": "Phone and computer on the same Wi‑Fi. Nothing to set up — the phone finds the computer by itself.",
+    "es": "Teléfono y computadora en el mismo Wi‑Fi. No hay nada que configurar: el teléfono encuentra la PC solo.",
+    "zh": "手机和电脑连同一个 Wi‑Fi，什么都不用设置——手机会自己找到电脑。"
+  },
+  "У мережі · {0}": {
+    "en": "On the network · {0}",
+    "es": "En la red · {0}",
+    "zh": "在网络中 · {0}"
+  },
+  "Увімкни «Налагодження по USB»": {
+    "en": "Turn on “USB debugging”",
+    "es": "Activa «Depuración por USB»",
+    "zh": "打开“USB 调试”"
+  },
+  "Шукаю комп'ютери з MicBridge у цій мережі…": {
+    "en": "Looking for computers with MicBridge on this network…",
+    "es": "Buscando computadoras con MicBridge en esta red…",
+    "zh": "正在这个网络里找装了 MicBridge 的电脑…"
+  },
+  "Як під'єднуватися": {
+    "en": "How to connect",
+    "es": "Cómo conectarse",
+    "zh": "怎么连接"
+  },
+  "adb.exe не знайдено в архіві": {
+    "en": "adb.exe isn't in the archive",
+    "es": "adb.exe no está en el archivo",
+    "zh": "压缩包里没有 adb.exe"
+  },
+  "в архіві немає програми встановлення": {
+    "en": "there's no installer in the archive",
+    "es": "no hay instalador en el archivo",
+    "zh": "压缩包里没有安装程序"
+  },
+  "Як у системі ({0})": {
+    "en": "Match system ({0})",
+    "es": "Como el sistema ({0})",
+    "zh": "跟随系统（{0}）"
+  },
+  "Без доступу до мікрофона трансляція неможлива": {
+    "en": "No mic access, no streaming",
+    "es": "Sin acceso al micro no se puede transmitir",
+    "zh": "没有麦克风权限就没法开麦"
+  },
+  "Готово: телефон сполучено з {0}": {
+    "en": "Done! Phone paired with {0}",
+    "es": "¡Listo! Teléfono vinculado con {0}",
+    "zh": "搞定！手机已和 {0} 配对"
+  },
+  "Дозволь MicBridge встановлювати оновлення, потім натисни «Встановити» ще раз": {
+    "en": "Let MicBridge install updates, then hit “Install” again",
+    "es": "Permite que MicBridge instale actualizaciones y vuelve a tocar «Instalar»",
+    "zh": "允许 MicBridge 安装更新，然后再点一次“安装”"
+  },
+  "Дозволь доступ до мікрофона в налаштуваннях застосунку": {
+    "en": "Allow mic access in the app settings",
+    "es": "Permite el acceso al micro en los ajustes de la app",
+    "zh": "在应用设置里允许麦克风权限"
+  },
+  "Наведи камеру на QR-код у програмі MicBridge на ПК": {
+    "en": "Point the camera at the QR code in MicBridge on your PC",
+    "es": "Apunta la cámara al código QR de MicBridge en tu PC",
+    "zh": "把摄像头对准电脑上 MicBridge 里的二维码"
+  },
+  "Не вдалося завантажити: {0}": {
+    "en": "Download failed: {0}",
+    "es": "No se pudo descargar: {0}",
+    "zh": "下载失败：{0}"
+  },
+  "Не вдалося перевірити оновлення: {0}": {
+    "en": "Couldn't check for updates: {0}",
+    "es": "No se pudieron buscar actualizaciones: {0}",
+    "zh": "检查更新失败：{0}"
+  },
+  "Це не QR-код MicBridge": {
+    "en": "That's not a MicBridge QR code",
+    "es": "Ese no es un código QR de MicBridge",
+    "zh": "这不是 MicBridge 的二维码"
+  },
+  "Android попросить підтвердити встановлення. Трансляція зупиниться на кілька секунд.": {
+    "en": "Android will ask you to confirm the install. Streaming pauses for a few seconds.",
+    "es": "Android te pedirá confirmar la instalación. La transmisión se pausará unos segundos.",
+    "zh": "Android 会让你确认安装，开麦会暂停几秒。"
+  },
+  "MicBridge оновлено — {0}": {
+    "en": "MicBridge updated — {0}",
+    "es": "MicBridge actualizado — {0}",
+    "zh": "MicBridge 已更新 — {0}"
+  },
+  "{0} завантажено": {
+    "en": "{0} downloaded",
+    "es": "Descargado: {0}",
+    "zh": "{0} 已下载"
+  },
+  "«{0}» зараз під'єднаний. Мову «{1}» можна поставити лише тут або одразу на обох.": {
+    "en": "“{0}” is connected right now. You can set “{1}” just here or on both.",
+    "es": "«{0}» está conectado ahora. Puedes poner «{1}» solo aquí o en ambos.",
+    "zh": "“{0}”正连着。可以只在这里改成“{1}”，也可以两边一起改。"
+  },
+  "«{0}» зараз під'єднаний. Тему «{1}» можна поставити лише тут або одразу на обох.": {
+    "en": "“{0}” is connected right now. You can set the “{1}” theme just here or on both.",
+    "es": "«{0}» está conectado ahora. Puedes poner el tema «{1}» solo aquí o en ambos.",
+    "zh": "“{0}”正连着。可以只在这里换成“{1}”主题，也可以两边一起换。"
+  },
+  "Введи код, що показано під QR-кодом у MicBridge на ПК.": {
+    "en": "Enter the code shown under the QR code in MicBridge on your PC.",
+    "es": "Escribe el código que aparece debajo del QR en MicBridge en tu PC.",
+    "zh": "输入电脑上 MicBridge 二维码下方显示的代码。"
+  },
+  "Велике оновлення — {0}": {
+    "en": "Big update — {0}",
+    "es": "Actualización grande — {0}",
+    "zh": "大更新 — {0}"
+  },
+  "Встановити": {
+    "en": "Install",
+    "es": "Instalar",
+    "zh": "安装"
+  },
+  "Добре": {
+    "en": "OK",
+    "es": "Listo",
+    "zh": "好的"
+  },
+  "Завантажую {0}…": {
+    "en": "Downloading {0}…",
+    "es": "Descargando {0}…",
+    "zh": "正在下载 {0}…"
+  },
+  "Запам'ятати вибір (для теми й мови)": {
+    "en": "Remember my choice (theme and language)",
+    "es": "Recordar mi elección (tema e idioma)",
+    "zh": "记住我的选择（主题和语言）"
+  },
+  "Змінити мову й на комп'ютері?": {
+    "en": "Change the language on the PC too?",
+    "es": "¿Cambiar el idioma también en la PC?",
+    "zh": "电脑上也换语言吗？"
+  },
+  "Змінити тему й на комп'ютері?": {
+    "en": "Change the theme on the PC too?",
+    "es": "¿Cambiar el tema también en la PC?",
+    "zh": "电脑上也换主题吗？"
+  },
+  "Код має 16 символів, наприклад ABCD-EFGH-IJKL-MNOP.": {
+    "en": "The code has 16 characters, like ABCD-EFGH-IJKL-MNOP.",
+    "es": "El código tiene 16 caracteres, por ejemplo ABCD-EFGH-IJKL-MNOP.",
+    "zh": "代码共 16 位，比如 ABCD-EFGH-IJKL-MNOP。"
+  },
+  "Код сполучення": {
+    "en": "Pairing code",
+    "es": "Código de vinculación",
+    "zh": "配对码"
+  },
+  "Лише на телефоні": {
+    "en": "Only on the phone",
+    "es": "Solo en el teléfono",
+    "zh": "只改手机"
+  },
+  "Мікрофон": {
+    "en": "Mic",
+    "es": "Micro",
+    "zh": "麦克风"
+  },
+  "На обох": {
+    "en": "On both",
+    "es": "En ambos",
+    "zh": "两边都改"
+  },
+  "Налаштування": {
+    "en": "Settings",
+    "es": "Ajustes",
+    "zh": "设置"
+  },
+  "Оновити": {
+    "en": "Update",
+    "es": "Actualizar",
+    "zh": "更新"
+  },
+  "Оновлення {0}": {
+    "en": "Update {0}",
+    "es": "Actualización {0}",
+    "zh": "更新 {0}"
+  },
+  "Оновлення не вдалося": {
+    "en": "Update failed",
+    "es": "La actualización falló",
+    "zh": "更新失败"
+  },
+  "ПК": {
+    "en": "PC",
+    "es": "PC",
+    "zh": "电脑"
+  },
+  "Пізніше": {
+    "en": "Later",
+    "es": "Más tarde",
+    "zh": "稍后"
+  },
+  "Скасувати": {
+    "en": "Cancel",
+    "es": "Cancelar",
+    "zh": "取消"
+  },
+  "Спробувати ще": {
+    "en": "Try again",
+    "es": "Reintentar",
+    "zh": "再试一次"
+  },
+  "У тебе найновіша версія": {
+    "en": "You're on the latest version",
+    "es": "Ya tienes la última versión",
+    "zh": "已经是最新版"
+  },
+  "Шукаю оновлення…": {
+    "en": "Checking for updates…",
+    "es": "Buscando actualizaciones…",
+    "zh": "正在检查更新…"
+  },
+  "\n\nVB-Cable зникне після перезавантаження ПК.": {
+    "en": "\n\nVB-Cable will be gone after a PC restart.",
+    "es": "\n\nVB-Cable desaparecerá al reiniciar la PC.",
+    "zh": "\n\n重启电脑后 VB-Cable 就没了。"
+  },
+  "\n\nVB-Cable лишився. Його можна видалити в Параметрах Windows → Програми.": {
+    "en": "\n\nVB-Cable stayed. You can remove it in Windows Settings → Apps.",
+    "es": "\n\nVB-Cable se quedó. Puedes quitarlo en Configuración de Windows → Aplicaciones.",
+    "zh": "\n\nVB-Cable 还在，可以在 Windows 设置 → 应用 里卸载。"
+  },
+  "\n\nНа телефоні MicBridge видаляється окремо: Налаштування → Видалити MicBridge.": {
+    "en": "\n\nOn the phone, MicBridge is removed separately: Settings → Uninstall MicBridge.",
+    "es": "\n\nEn el teléfono, MicBridge se desinstala aparte: Ajustes → Desinstalar MicBridge.",
+    "zh": "\n\n手机上的 MicBridge 要单独卸载：设置 → 卸载 MicBridge。"
+  },
+  "\n\nФайл програми лежить у папці, куди потрібні права адміністратора; видали його вручну: {0}": {
+    "en": "\n\nThe app file sits in a folder that needs admin rights; delete it yourself: {0}",
+    "es": "\n\nEl archivo de la app está en una carpeta que pide permisos de administrador; bórralo a mano: {0}",
+    "zh": "\n\n程序文件所在的文件夹需要管理员权限，请手动删除：{0}"
+  },
+  "  ·  відновлено {0}": {
+    "en": "  ·  {0} recovered",
+    "es": "  ·  {0} recuperados",
+    "zh": "  ·  已恢复 {0}"
+  },
+  " · заряджається": {
+    "en": " · charging",
+    "es": " · cargando",
+    "zh": " · 充电中"
+  },
+  " · зашифровано": {
+    "en": " · encrypted",
+    "es": " · cifrado",
+    "zh": " · 已加密"
+  },
+  "+{0:0} дБ": {
+    "en": "+{0:0} dB",
+    "es": "+{0:0} dB",
+    "zh": "+{0:0} dB"
+  },
+  "ADB готовий. Підключи телефон кабелем.": {
+    "en": "ADB is ready. Plug the phone in with a cable.",
+    "es": "ADB está listo. Conecta el teléfono con un cable.",
+    "zh": "ADB 准备好了，用数据线连上手机吧。"
+  },
+  "ADB ще немає. Натисни «Завантажити ADB автоматично» — це кілька секунд. Потрібен лише для USB; через Wi‑Fi все працює й так.": {
+    "en": "No ADB yet. Hit “Download ADB automatically” — takes a few seconds. Only needed for USB; Wi‑Fi works without it.",
+    "es": "Todavía no hay ADB. Toca «Descargar ADB automáticamente»: tarda unos segundos. Solo hace falta para USB; por Wi‑Fi todo funciona igual.",
+    "zh": "还没有 ADB。点“自动下载 ADB”，几秒就好。只有 USB 需要它，Wi‑Fi 不用。"
+  },
+  "MicBridge запитає «На обох?» — натисни «На обох».": {
+    "en": "MicBridge will ask “On both?” — hit “On both”.",
+    "es": "MicBridge preguntará «¿En ambos?»: toca «En ambos».",
+    "zh": "MicBridge 会问要不要两边都改——点“两边都改”。"
+  },
+  "MicBridge перезапуститься за пару секунд, телефон підключиться сам. Або «Пізніше» — оновлення встановиться, коли вийдеш з програми.": {
+    "en": "MicBridge restarts in a couple of seconds and the phone reconnects by itself. Or pick “Later” — the update installs when you quit the app.",
+    "es": "MicBridge se reinicia en un par de segundos y el teléfono se reconecta solo. O elige «Más tarde»: la actualización se instala al salir de la app.",
+    "zh": "MicBridge 几秒后重启，手机会自动重连。也可以选“稍后”——退出程序时再安装更新。"
+  },
+  "MicBridge слухається Windows: Параметри → Спеціальні можливості → Візуальні ефекти → вимкни «Ефекти анімації».": {
+    "en": "MicBridge follows Windows: Settings → Accessibility → Visual effects → turn off “Animation effects”.",
+    "es": "MicBridge sigue a Windows: Configuración → Accesibilidad → Efectos visuales → desactiva «Efectos de animación».",
+    "zh": "MicBridge 跟随 Windows：设置 → 辅助功能 → 视觉效果 → 关闭“动画效果”。"
+  },
+  "MicBridge — мікрофон вимкнено": {
+    "en": "MicBridge — mic off",
+    "es": "MicBridge — micro apagado",
+    "zh": "MicBridge — 已闭麦"
+  },
+  "MicBridge — чекаю на телефон": {
+    "en": "MicBridge — waiting for the phone",
+    "es": "MicBridge — esperando el teléfono",
+    "zh": "MicBridge — 等手机连接"
+  },
+  "USB готовий: {0}. На телефоні вибери режим USB.": {
+    "en": "USB ready: {0}. Pick USB mode on the phone.",
+    "es": "USB listo: {0}. Elige el modo USB en el teléfono.",
+    "zh": "USB 就绪：{0}。在手机上选 USB 模式。"
+  },
+  "VB-Cable встановлено.": {
+    "en": "VB-Cable installed.",
+    "es": "VB-Cable instalado.",
+    "zh": "VB-Cable 已安装。"
+  },
+  "Windows не дозволила замінити файл програми. Спробуй ще раз або завантаж нову версію з GitHub.": {
+    "en": "Windows didn't let us replace the app file. Try again or grab the new version from GitHub.",
+    "es": "Windows no dejó reemplazar el archivo de la app. Inténtalo otra vez o baja la versión nueva de GitHub.",
+    "zh": "Windows 不让替换程序文件。再试一次，或者去 GitHub 下载新版。"
+  },
+  "Windows не отримала згоди адміністратора, тому VB-Cable і дозвіл у брандмауері лишилися. Можна спробувати ще раз або видалити решту без цього.": {
+    "en": "Windows didn't get admin approval, so VB-Cable and the firewall rule stayed. You can try again or remove the rest without them.",
+    "es": "Windows no recibió el permiso de administrador, así que VB-Cable y el permiso del firewall se quedaron. Puedes intentarlo otra vez o quitar el resto sin eso.",
+    "zh": "Windows 没拿到管理员授权，所以 VB-Cable 和防火墙规则还在。可以再试一次，或者先删掉其余部分。"
+  },
+  "Windows не отримала згоди адміністратора, тому дозвіл у брандмауері лишився. Можна спробувати ще раз або видалити решту без цього.": {
+    "en": "Windows didn't get admin approval, so the firewall rule stayed. You can try again or remove the rest without it.",
+    "es": "Windows no recibió el permiso de administrador, así que el permiso del firewall se quedó. Puedes intentarlo otra vez o quitar el resto sin eso.",
+    "zh": "Windows 没拿到管理员授权，所以防火墙规则还在。可以再试一次，或者先删掉其余部分。"
+  },
+  "Windows не пропускає з'єднання від телефона в цій мережі. Дозволь один раз.": {
+    "en": "Windows is blocking connections from the phone on this network. Allow it once.",
+    "es": "Windows bloquea las conexiones del teléfono en esta red. Permítelas una vez.",
+    "zh": "Windows 在这个网络里拦住了手机的连接，允许一次就行。"
+  },
+  "Wi‑Fi і кабель": {
+    "en": "Wi‑Fi and cable",
+    "es": "Wi‑Fi y cable",
+    "zh": "Wi‑Fi 和数据线"
+  },
+  "adb.exe|adb.exe|Програми (*.exe)|*.exe": {
+    "en": "adb.exe|adb.exe|Programs (*.exe)|*.exe",
+    "es": "adb.exe|adb.exe|Programas (*.exe)|*.exe",
+    "zh": "adb.exe|adb.exe|程序 (*.exe)|*.exe"
+  },
+  "{0:0} дБ": {
+    "en": "{0:0} dB",
+    "es": "{0:0} dB",
+    "zh": "{0:0} dB"
+  },
+  "{0:0} мс": {
+    "en": "{0:0} ms",
+    "es": "{0:0} ms",
+    "zh": "{0:0} 毫秒"
+  },
+  "{0} готове до встановлення": {
+    "en": "{0} is ready to install",
+    "es": "Lista para instalar: {0}",
+    "zh": "{0} 可以安装了"
+  },
+  "«{0}» має старий ключ. Відскануй цей QR-код телефоном ще раз.": {
+    "en": "“{0}” has an old key. Scan this QR code with the phone again.",
+    "es": "«{0}» tiene una clave vieja. Escanea este QR con el teléfono otra vez.",
+    "zh": "“{0}”的密钥过期了，用手机重新扫一下这个二维码。"
+  },
+  "«{0}» хоче підключитися — відскануй цей QR-код телефоном.": {
+    "en": "“{0}” wants to connect — scan this QR code with the phone.",
+    "es": "«{0}» quiere conectarse: escanea este QR con el teléfono.",
+    "zh": "“{0}”想连接——用手机扫这个二维码。"
+  },
+  "Або введи на телефоні адресу ПК вручну — вона є на сторінці «Під'єднання».": {
+    "en": "Or type the PC address on the phone — it's on the “Connection” page.",
+    "es": "O escribe la dirección de la PC en el teléfono: está en la página «Conexión».",
+    "zh": "或者在手机上手动输入电脑地址——在“连接”页面能看到。"
+  },
+  "Або натисни в MicBridge → Звук «Зробити телефон мікрофоном Windows за замовчуванням».": {
+    "en": "Or in MicBridge → Sound hit “Make the phone the default Windows mic”.",
+    "es": "O en MicBridge → Sonido toca «Hacer del teléfono el micro predeterminado de Windows».",
+    "zh": "或者在 MicBridge → 声音 里点“把手机设为 Windows 默认麦克风”。"
+  },
+  "Батарея телефона: {0} %": {
+    "en": "Phone battery: {0} %",
+    "es": "Batería del teléfono: {0} %",
+    "zh": "手机电量：{0}%"
+  },
+  "Безкоштовний драйвер: через нього Discord, Zoom та інші програми бачать телефон як мікрофон.": {
+    "en": "A free driver: it lets Discord, Zoom and other apps see the phone as a mic.",
+    "es": "Un driver gratis: con él Discord, Zoom y otras apps ven el teléfono como micro.",
+    "zh": "免费驱动：装了它，Discord、Zoom 等软件就能把手机当麦克风。"
+  },
+  "Буде створено новий ключ. Усі телефони доведеться сполучити заново, а підключений зараз відключиться.\n\nПродовжити?": {
+    "en": "A new key will be created. Every phone will need pairing again, and the one connected now will disconnect.\n\nContinue?",
+    "es": "Se creará una clave nueva. Habrá que volver a vincular todos los teléfonos y el que está conectado se desconectará.\n\n¿Continuar?",
+    "zh": "将生成新密钥。所有手机都要重新配对，当前连着的会断开。\n\n继续吗？"
+  },
+  "Буфер {0} мс  ·  втрати {1:0.#}%{2}": {
+    "en": "Buffer {0} ms  ·  loss {1:0.#}%{2}",
+    "es": "Búfer {0} ms  ·  pérdidas {1:0.#}%{2}",
+    "zh": "缓冲 {0} 毫秒  ·  丢包 {1:0.#}%{2}"
+  },
+  "Буфер {0} мс — збільшено автоматично, бо мережа нестабільна  ·  втрати {1:0.#}%{2}": {
+    "en": "Buffer {0} ms — raised automatically because the network is flaky  ·  loss {1:0.#}%{2}",
+    "es": "Búfer {0} ms — subido solo porque la red está inestable  ·  pérdidas {1:0.#}%{2}",
+    "zh": "缓冲 {0} 毫秒——网络不稳，已自动加大  ·  丢包 {1:0.#}%{2}"
+  },
+  "Велика затримка": {
+    "en": "High latency",
+    "es": "Mucha latencia",
+    "zh": "延迟偏高"
+  },
+  "Вибери мікрофон «CABLE Output (VB-Audio Virtual Cable)».": {
+    "en": "Pick the mic “CABLE Output (VB-Audio Virtual Cable)”.",
+    "es": "Elige el micro «CABLE Output (VB-Audio Virtual Cable)».",
+    "zh": "选择麦克风“CABLE Output (VB-Audio Virtual Cable)”。"
+  },
+  "Вибери пристрій, куди подавати звук з телефона.": {
+    "en": "Pick where the phone's sound should go.",
+    "es": "Elige a dónde mandar el sonido del teléfono.",
+    "zh": "选择手机的声音输出到哪个设备。"
+  },
+  "Вигляд": {
+    "en": "Look",
+    "es": "Apariencia",
+    "zh": "外观"
+  },
+  "Видаляю VB-Cable і дозвіл у брандмауері. Підтверди запит Windows…": {
+    "en": "Removing VB-Cable and the firewall rule. Confirm the Windows prompt…",
+    "es": "Quitando VB-Cable y el permiso del firewall. Confirma el aviso de Windows…",
+    "zh": "正在卸载 VB-Cable 并删除防火墙规则，请确认 Windows 的提示…"
+  },
+  "Вимикаю звук і з'єднання…": {
+    "en": "Shutting off sound and connection…",
+    "es": "Apagando el sonido y la conexión…",
+    "zh": "正在关闭声音和连接…"
+  },
+  "Вимкнено на телефоні": {
+    "en": "Muted on the phone",
+    "es": "Silenciado en el teléfono",
+    "zh": "手机上已闭麦"
+  },
+  "Вимкнути мікрофон": {
+    "en": "Mute mic",
+    "es": "Silenciar micro",
+    "zh": "闭麦"
+  },
+  "Встановлення скасовано. Натисни «Встановити» ще раз, коли будеш готовий.": {
+    "en": "Install canceled. Hit “Install” again when you're ready.",
+    "es": "Instalación cancelada. Toca «Instalar» otra vez cuando quieras.",
+    "zh": "已取消安装。准备好了再点“安装”。"
+  },
+  "Встановлюю {0}…": {
+    "en": "Installing {0}…",
+    "es": "Instalando {0}…",
+    "zh": "正在安装 {0}…"
+  },
+  "Встановлюю… Підтверди запит Windows (і встановлення драйвера, якщо спитає).": {
+    "en": "Installing… Confirm the Windows prompt (and the driver install if it asks).",
+    "es": "Instalando… Confirma el aviso de Windows (y la instalación del driver si lo pide).",
+    "zh": "正在安装…请确认 Windows 的提示（如果问到驱动安装也确认一下）。"
+  },
+  "Відкрий MicBridge на ПК — на головній буде QR-код.": {
+    "en": "Open MicBridge on the PC — the QR code is on the home page.",
+    "es": "Abre MicBridge en la PC: el código QR está en el inicio.",
+    "zh": "在电脑上打开 MicBridge——首页就有二维码。"
+  },
+  "Відкрий MicBridge на телефоні й натисни на мікрофон": {
+    "en": "Open MicBridge on the phone and tap the mic",
+    "es": "Abre MicBridge en el teléfono y toca el micro",
+    "zh": "在手机上打开 MicBridge，点一下麦克风"
+  },
+  "Галочка «Запам'ятати вибір» прибирає це питання; змінити вибір можна в «Вигляді».": {
+    "en": "The “Remember my choice” box gets rid of this question; you can change it in “Look”.",
+    "es": "La casilla «Recordar mi elección» quita esta pregunta; puedes cambiarlo en «Apariencia».",
+    "zh": "勾上“记住我的选择”就不会再问；可以在“外观”里改。"
+  },
+  "Говори в навушниках, щоб телефон не чув динаміків.": {
+    "en": "Talk with headphones on so the phone can't hear the speakers.",
+    "es": "Habla con audífonos para que el teléfono no capte los parlantes.",
+    "zh": "戴耳机说话，免得手机录到音箱的声音。"
+  },
+  "Головна": {
+    "en": "Home",
+    "es": "Inicio",
+    "zh": "首页"
+  },
+  "Голос дуже тихий. Додай підсилення тут або вибери на телефоні режим «Голос».": {
+    "en": "Your voice is super quiet. Add some boost here or pick “Voice” mode on the phone.",
+    "es": "Tu voz se oye muy bajito. Sube la ganancia aquí o elige el modo «Voz» en el teléfono.",
+    "zh": "声音太小了。在这里加点增益，或者在手机上选“人声”模式。"
+  },
+  "Голос тихий або звучить як у робота": {
+    "en": "Voice is quiet or sounds robotic",
+    "es": "La voz se oye bajito o como de robot",
+    "zh": "声音太小或者像机器人"
+  },
+  "Готово: MicBridge видалено з цього ПК.": {
+    "en": "Done: MicBridge is gone from this PC.",
+    "es": "Listo: MicBridge se quitó de esta PC.",
+    "zh": "搞定：MicBridge 已从这台电脑卸载。"
+  },
+  "Готово: далі телефон знаходить ПК сам.": {
+    "en": "Done: from now on the phone finds the PC by itself.",
+    "es": "Listo: a partir de ahora el teléfono encuentra la PC solo.",
+    "zh": "搞定：以后手机会自己找到电脑。"
+  },
+  "Де лежить adb.exe?": {
+    "en": "Where's adb.exe?",
+    "es": "¿Dónde está adb.exe?",
+    "zh": "adb.exe 在哪？"
+  },
+  "Дзвінок на телефоні": {
+    "en": "Call on the phone",
+    "es": "Llamada en el teléfono",
+    "zh": "手机来电中"
+  },
+  "Дозвіл не надано. Натисни «Дозволити» й підтверди запит Windows.": {
+    "en": "Permission not granted. Hit “Allow” and confirm the Windows prompt.",
+    "es": "Permiso no concedido. Toca «Permitir» y confirma el aviso de Windows.",
+    "zh": "没有获得授权。点“允许”并确认 Windows 的提示。"
+  },
+  "Допомога": {
+    "en": "Help",
+    "es": "Ayuda",
+    "zh": "帮助"
+  },
+  "Завантажую ADB з сайту Google (близько 7 МБ)…": {
+    "en": "Downloading ADB from Google (about 7 MB)…",
+    "es": "Descargando ADB de Google (unos 7 MB)…",
+    "zh": "正在从 Google 下载 ADB（约 7 MB）…"
+  },
+  "Завантажую VB-Cable з vb-audio.com…": {
+    "en": "Downloading VB-Cable from vb-audio.com…",
+    "es": "Descargando VB-Cable de vb-audio.com…",
+    "zh": "正在从 vb-audio.com 下载 VB-Cable…"
+  },
+  "Завантажую програму видалення VB-Cable з vb-audio.com…": {
+    "en": "Downloading the VB-Cable uninstaller from vb-audio.com…",
+    "es": "Descargando el desinstalador de VB-Cable de vb-audio.com…",
+    "zh": "正在从 vb-audio.com 下载 VB-Cable 卸载程序…"
+  },
+  "Звук": {
+    "en": "Sound",
+    "es": "Sonido",
+    "zh": "声音"
+  },
+  "Звук іде на цей пристрій. Щоб інші програми бачили телефон як мікрофон, потрібен VB-Cable.": {
+    "en": "Sound goes to this device. For other apps to see the phone as a mic, you need VB-Cable.",
+    "es": "El sonido va a este dispositivo. Para que otras apps vean el teléfono como micro, hace falta VB-Cable.",
+    "zh": "声音输出到这个设备。要让其他软件把手机当麦克风，需要 VB-Cable。"
+  },
+  "Змінити мову й на телефоні?": {
+    "en": "Change the language on the phone too?",
+    "es": "¿Cambiar el idioma también en el teléfono?",
+    "zh": "手机上也换语言吗？"
+  },
+  "Змінити тему й на телефоні?": {
+    "en": "Change the theme on the phone too?",
+    "es": "¿Cambiar el tema también en el teléfono?",
+    "zh": "手机上也换主题吗？"
+  },
+  "Майже готово: перезавантаж ПК, щоб Windows увімкнула VB-Cable.": {
+    "en": "Almost there: restart the PC so Windows turns VB-Cable on.",
+    "es": "Casi listo: reinicia la PC para que Windows active VB-Cable.",
+    "zh": "快好了：重启电脑，让 Windows 启用 VB-Cable。"
+  },
+  "Мене не чути в Discord, Zoom чи Telegram": {
+    "en": "People can't hear me in Discord, Zoom or Telegram",
+    "es": "No me escuchan en Discord, Zoom o Telegram",
+    "zh": "在 Discord、Zoom 或 Telegram 里别人听不到我"
+  },
+  "Мову змінено лише на ПК: телефон зараз не на зв'язку.": {
+    "en": "Language changed on the PC only: the phone isn't connected right now.",
+    "es": "Idioma cambiado solo en la PC: el teléfono no está conectado ahora.",
+    "zh": "只在电脑上改了语言：手机现在没连上。"
+  },
+  "На телефоні в «Комп'ютерах» вибери «USB-кабель» і натисни мікрофон.": {
+    "en": "On the phone, in “Computers” pick “USB cable” and tap the mic.",
+    "es": "En el teléfono, en «Computadoras» elige «Cable USB» y toca el micro.",
+    "zh": "在手机的“电脑”页选“USB 数据线”，然后点麦克风。"
+  },
+  "На телефоні дзвінок — мікрофон на паузі, після дзвінка звук повернеться сам": {
+    "en": "Call on the phone — mic paused, sound comes back by itself after the call",
+    "es": "Llamada en el teléfono: micro en pausa, el sonido vuelve solo al terminar",
+    "zh": "手机通话中——麦克风已暂停，挂断后自动恢复"
+  },
+  "На телефоні дзвінок — мікрофон на паузі. Після дзвінка звук повернеться сам.": {
+    "en": "Call on the phone — mic paused. Sound comes back by itself after the call.",
+    "es": "Llamada en el teléfono: micro en pausa. El sonido vuelve solo al terminar.",
+    "zh": "手机通话中——麦克风已暂停。挂断后声音会自动恢复。"
+  },
+  "На телефоні з'явився запит — дозволь налагодження по USB для цього ПК.": {
+    "en": "There's a prompt on the phone — allow USB debugging for this PC.",
+    "es": "Apareció un aviso en el teléfono: permite la depuración por USB para esta PC.",
+    "zh": "手机上弹出了提示——允许这台电脑进行 USB 调试。"
+  },
+  "На телефоні натисни «Сканувати QR-код» і наведи камеру.": {
+    "en": "On the phone, tap “Scan QR code” and point the camera.",
+    "es": "En el teléfono, toca «Escanear código QR» y apunta la cámara.",
+    "zh": "在手机上点“扫二维码”，对准摄像头。"
+  },
+  "На телефоні: Налаштування → «Плитка в шторці» → «Додати».": {
+    "en": "On the phone: Settings → “Quick Settings tile” → “Add”.",
+    "es": "En el teléfono: Ajustes → «Botón en ajustes rápidos» → «Agregar».",
+    "zh": "在手机上：设置 → “快捷设置开关” → “添加”。"
+  },
+  "На телефоні: Налаштування → Про телефон → 7 разів торкнись «Номер збірки», потім у «Для розробників» увімкни «Налагодження по USB».": {
+    "en": "On the phone: Settings → About phone → tap “Build number” 7 times, then turn on “USB debugging” in “Developer options”.",
+    "es": "En el teléfono: Ajustes → Acerca del teléfono → toca 7 veces «Número de compilación» y luego activa «Depuración por USB» en «Opciones para desarrolladores».",
+    "zh": "在手机上：设置 → 关于手机 → 连点 7 次“版本号”，然后在“开发者选项”里打开“USB 调试”。"
+  },
+  "На телефоні: Налаштування → Спеціальні можливості → «Прибрати анімацію».": {
+    "en": "On the phone: Settings → Accessibility → “Remove animations”.",
+    "es": "En el teléfono: Ajustes → Accesibilidad → «Quitar animaciones».",
+    "zh": "在手机上：设置 → 无障碍 → “移除动画”。"
+  },
+  "Налаштування звуку скинуто до стандартних.": {
+    "en": "Sound settings reset to defaults.",
+    "es": "Ajustes de sonido restablecidos.",
+    "zh": "声音设置已恢复默认。"
+  },
+  "Не вдалося встановити автоматично ({0}). Можна вручну з vb-audio.com/Cable.": {
+    "en": "Couldn't install automatically ({0}). You can do it by hand from vb-audio.com/Cable.",
+    "es": "No se pudo instalar automáticamente ({0}). Puedes hacerlo a mano desde vb-audio.com/Cable.",
+    "zh": "自动安装失败（{0}）。可以去 vb-audio.com/Cable 手动安装。"
+  },
+  "Не вдалося відкрити «{0}»: {1}": {
+    "en": "Couldn't open “{0}”: {1}",
+    "es": "No se pudo abrir «{0}»: {1}",
+    "zh": "打不开“{0}”：{1}"
+  },
+  "Не вдалося відкрити порт {0}: {1}": {
+    "en": "Couldn't open port {0}: {1}",
+    "es": "No se pudo abrir el puerto {0}: {1}",
+    "zh": "无法打开端口 {0}：{1}"
+  },
+  "Не вдалося завантажити ADB: {0}": {
+    "en": "Couldn't download ADB: {0}",
+    "es": "No se pudo descargar ADB: {0}",
+    "zh": "ADB 下载失败：{0}"
+  },
+  "Не вдалося замінити програму: {0}": {
+    "en": "Couldn't replace the app: {0}",
+    "es": "No se pudo reemplazar la app: {0}",
+    "zh": "替换程序失败：{0}"
+  },
+  "Не вдалося змінити мікрофон за замовчуванням. Зроби це в «Пристроях запису» Windows.": {
+    "en": "Couldn't change the default mic. Do it in Windows “Recording devices”.",
+    "es": "No se pudo cambiar el micro predeterminado. Hazlo en «Dispositivos de grabación» de Windows.",
+    "zh": "没能修改默认麦克风，请在 Windows 的“录制设备”里手动设置。"
+  },
+  "Не вдалося налаштувати переадресацію USB. Спробуй перепідключити кабель.": {
+    "en": "Couldn't set up USB forwarding. Try replugging the cable.",
+    "es": "No se pudo configurar el reenvío por USB. Prueba a reconectar el cable.",
+    "zh": "USB 转发设置失败，试试重新插拔数据线。"
+  },
+  "Не вдалося отримати список аудіопристроїв: {0}": {
+    "en": "Couldn't get the list of audio devices: {0}",
+    "es": "No se pudo obtener la lista de dispositivos de audio: {0}",
+    "zh": "获取音频设备列表失败：{0}"
+  },
+  "Не вдалося перевірити: {0}": {
+    "en": "Couldn't check: {0}",
+    "es": "No se pudo comprobar: {0}",
+    "zh": "检查失败：{0}"
+  },
+  "Не вдалося увімкнути: динаміки за замовчуванням збігаються з вибраним виходом або недоступні.": {
+    "en": "Couldn't turn it on: the default speakers are the chosen output itself or unavailable.",
+    "es": "No se pudo activar: los parlantes predeterminados son la misma salida elegida o no están disponibles.",
+    "zh": "无法开启：默认扬声器就是所选的输出，或者不可用。"
+  },
+  "Не під'єднано": {
+    "en": "Not connected",
+    "es": "Sin conectar",
+    "zh": "未连接"
+  },
+  "Не сполучено · скануй QR": {
+    "en": "Not paired · scan the QR",
+    "es": "Sin vincular · escanea el QR",
+    "zh": "未配对 · 扫二维码"
+  },
+  "Недоступно в цій збірці: немає бібліотеки RNNoise (її додає збірка на GitHub).": {
+    "en": "Not available in this build: the RNNoise library is missing (the GitHub build includes it).",
+    "es": "No disponible en esta versión: falta la librería RNNoise (la versión de GitHub la incluye).",
+    "zh": "此版本不可用：缺少 RNNoise 库（GitHub 上的版本自带）。"
+  },
+  "Оновлення {0} готове. Відкрий MicBridge, щоб встановити.": {
+    "en": "Update {0} is ready. Open MicBridge to install it.",
+    "es": "La actualización {0} está lista. Abre MicBridge para instalarla.",
+    "zh": "更新 {0} 已就绪，打开 MicBridge 安装。"
+  },
+  "ПК показує «Дзвінок на телефоні» і надсилає сповіщення.": {
+    "en": "The PC shows “Call on the phone” and sends a notification.",
+    "es": "La PC muestra «Llamada en el teléfono» y envía una notificación.",
+    "zh": "电脑会显示“手机来电中”并发通知。"
+  },
+  "Перезапустити й оновити": {
+    "en": "Restart and update",
+    "es": "Reiniciar y actualizar",
+    "zh": "重启并更新"
+  },
+  "По кабелю затримка найменша.": {
+    "en": "The cable has the lowest latency.",
+    "es": "Por cable la latencia es mínima.",
+    "zh": "用数据线延迟最低。"
+  },
+  "Показати QR-код": {
+    "en": "Show QR code",
+    "es": "Mostrar código QR",
+    "zh": "显示二维码"
+  },
+  "Поки телефон дзвонить і поки триває розмова (звичайна чи в Telegram), MicBridge ставить мікрофон на паузу: на ПК тиша, мелодію й розмову там не чути.": {
+    "en": "While the phone rings and during a call (regular or Telegram), MicBridge pauses the mic: the PC gets silence, nobody there hears your ringtone or the call.",
+    "es": "Mientras el teléfono suena y durante una llamada (normal o de Telegram), MicBridge pausa el micro: la PC recibe silencio y allí no se oye ni el tono ni la llamada.",
+    "zh": "手机响铃和通话期间（普通电话或 Telegram），MicBridge 会暂停麦克风：电脑那边只有静音，听不到铃声和通话。"
+  },
+  "Помилка ADB: {0}": {
+    "en": "ADB error: {0}",
+    "es": "Error de ADB: {0}",
+    "zh": "ADB 出错：{0}"
+  },
+  "Потягни шторку й натисни «MicBridge» — мікрофон увімкнеться для останнього ПК.": {
+    "en": "Pull down the shade and tap “MicBridge” — the mic turns on for the last PC.",
+    "es": "Baja la cortina y toca «MicBridge»: el micro se activa para la última PC.",
+    "zh": "下拉通知栏点“MicBridge”——麦克风会连到上次的电脑。"
+  },
+  "Прибираю дозвіл у брандмауері. Підтверди запит Windows…": {
+    "en": "Removing the firewall rule. Confirm the Windows prompt…",
+    "es": "Quitando el permiso del firewall. Confirma el aviso de Windows…",
+    "zh": "正在删除防火墙规则，请确认 Windows 的提示…"
+  },
+  "Прибираю файли…": {
+    "en": "Cleaning up files…",
+    "es": "Borrando archivos…",
+    "zh": "正在清理文件…"
+  },
+  "Пристрій виводу зупинився: {0}": {
+    "en": "Output device stopped: {0}",
+    "es": "El dispositivo de salida se detuvo: {0}",
+    "zh": "输出设备停止了：{0}"
+  },
+  "Пристрій не вибрано": {
+    "en": "No device selected",
+    "es": "Ningún dispositivo elegido",
+    "zh": "未选择设备"
+  },
+  "Програма": {
+    "en": "App",
+    "es": "App",
+    "zh": "应用"
+  },
+  "Під'єднай кабель, на телефоні постав «Завжди дозволяти» й натисни «Дозволити».": {
+    "en": "Plug in the cable, tick “Always allow” on the phone and hit “Allow”.",
+    "es": "Conecta el cable, marca «Permitir siempre» en el teléfono y toca «Permitir».",
+    "zh": "插上数据线，在手机上勾选“始终允许”，再点“允许”。"
+  },
+  "Під'єднай телефон і вибери тему на ПК або на телефоні.": {
+    "en": "Connect the phone and pick a theme on the PC or the phone.",
+    "es": "Conecta el teléfono y elige un tema en la PC o en el teléfono.",
+    "zh": "连上手机，在电脑或手机上选主题。"
+  },
+  "Під'єднання": {
+    "en": "Connection",
+    "es": "Conexión",
+    "zh": "连接"
+  },
+  "Підключено через USB": {
+    "en": "Connected via USB",
+    "es": "Conectado por USB",
+    "zh": "已通过 USB 连接"
+  },
+  "Підключено через Wi‑Fi · {0}": {
+    "en": "Connected via Wi‑Fi · {0}",
+    "es": "Conectado por Wi‑Fi · {0}",
+    "zh": "已通过 Wi‑Fi 连接 · {0}"
+  },
+  "Після дзвінка звук повертається сам, нічого натискати не треба.": {
+    "en": "After the call the sound comes back by itself, no need to tap anything.",
+    "es": "Al terminar la llamada el sonido vuelve solo, no hay que tocar nada.",
+    "zh": "挂断后声音自动恢复，什么都不用点。"
+  },
+  "Після цього програма не рухається зовсім — ні переходи, ні сніг, ні кольори фону.": {
+    "en": "After that the app doesn't move at all — no transitions, no snow, no moving background colors.",
+    "es": "Después de eso la app no se mueve nada: sin transiciones, sin nieve, sin colores de fondo en movimiento.",
+    "zh": "之后程序完全静止——没有过渡、没有雪花，背景颜色也不动。"
+  },
+  "Скинути ключ сполучення": {
+    "en": "Reset pairing key",
+    "es": "Restablecer clave de vinculación",
+    "zh": "重置配对密钥"
+  },
+  "Сховати QR-код": {
+    "en": "Hide QR code",
+    "es": "Ocultar código QR",
+    "zh": "隐藏二维码"
+  },
+  "Тебе чути": {
+    "en": "You're live",
+    "es": "Te escuchan",
+    "zh": "已开麦"
+  },
+  "Телефон": {
+    "en": "Phone",
+    "es": "Teléfono",
+    "zh": "手机"
+  },
+  "Телефон відключився — тебе зараз не чути. MicBridge під'єднає його сам, щойно телефон з'явиться.": {
+    "en": "Phone disconnected — no one can hear you right now. MicBridge reconnects it as soon as the phone shows up.",
+    "es": "El teléfono se desconectó: ahora no te escuchan. MicBridge lo reconecta en cuanto aparezca.",
+    "zh": "手机断开了——现在没人听得到你。手机一出现，MicBridge 就会自动重连。"
+  },
+  "Телефон знайдено, але він ще не готовий ({0}).": {
+    "en": "Found the phone, but it's not ready yet ({0}).",
+    "es": "Teléfono encontrado, pero aún no está listo ({0}).",
+    "zh": "找到手机了，但还没准备好（{0}）。"
+  },
+  "Телефон знову на зв'язку — тебе чути.": {
+    "en": "Phone's back — you're live.",
+    "es": "El teléfono volvió: te escuchan.",
+    "zh": "手机回来了——已开麦。"
+  },
+  "Телефон не бачить комп'ютер у Wi‑Fi": {
+    "en": "The phone can't see the computer on Wi‑Fi",
+    "es": "El teléfono no ve la computadora en el Wi‑Fi",
+    "zh": "手机在 Wi‑Fi 里找不到电脑"
+  },
+  "Телефон по USB не знайдено. Підключи кабель і ввімкни «Налагодження по USB».": {
+    "en": "No phone found over USB. Plug in the cable and turn on “USB debugging”.",
+    "es": "No se encontró ningún teléfono por USB. Conecta el cable y activa «Depuración por USB».",
+    "zh": "USB 上没找到手机。插上数据线并打开“USB 调试”。"
+  },
+  "Телефон підключено": {
+    "en": "Phone connected",
+    "es": "Teléfono conectado",
+    "zh": "手机已连接"
+  },
+  "Телефон розряджається: {0} %. Підключи зарядку, щоб трансляція не обірвалася.": {
+    "en": "Phone battery's low: {0} %. Plug in the charger so the stream doesn't drop.",
+    "es": "Al teléfono le queda poca batería: {0} %. Ponlo a cargar para que no se corte la transmisión.",
+    "zh": "手机电量不足：{0}%。插上充电器，免得断开。"
+  },
+  "Телефон і ПК мають бути в одній мережі (не гостьовій).": {
+    "en": "The phone and the PC need to be on the same network (not a guest one).",
+    "es": "El teléfono y la PC tienen que estar en la misma red (que no sea de invitados).",
+    "zh": "手机和电脑要在同一个网络里（不能是访客网络）。"
+  },
+  "Телефони": {
+    "en": "Phones",
+    "es": "Teléfonos",
+    "zh": "手机"
+  },
+  "Тему змінено лише на ПК: телефон зараз не на зв'язку.": {
+    "en": "Theme changed on the PC only: the phone isn't connected right now.",
+    "es": "Tema cambiado solo en la PC: el teléfono no está conectado ahora.",
+    "zh": "只在电脑上换了主题：手机现在没连上。"
+  },
+  "У Discord вимкни його власне шумозаглушення — MicBridge уже прибирає шум.": {
+    "en": "In Discord, turn off its own noise suppression — MicBridge already removes the noise.",
+    "es": "En Discord, apaga su propia supresión de ruido: MicBridge ya quita el ruido.",
+    "zh": "在 Discord 里关掉它自带的降噪——MicBridge 已经降过噪了。"
+  },
+  "У Discord, Zoom, OBS чи Telegram вибери мікрофон «CABLE Output (VB-Audio Virtual Cable)».": {
+    "en": "In Discord, Zoom, OBS or Telegram pick the mic “CABLE Output (VB-Audio Virtual Cable)”.",
+    "es": "En Discord, Zoom, OBS o Telegram elige el micro «CABLE Output (VB-Audio Virtual Cable)».",
+    "zh": "在 Discord、Zoom、OBS 或 Telegram 里选麦克风“CABLE Output (VB-Audio Virtual Cable)”。"
+  },
+  "У MicBridge → Звук можна зменшити буфер (якщо звук не переривається).": {
+    "en": "In MicBridge → Sound you can lower the buffer (if the sound doesn't break up).",
+    "es": "En MicBridge → Sonido puedes bajar el búfer (si el sonido no se corta).",
+    "zh": "在 MicBridge → 声音 里可以调小缓冲（前提是声音不断）。"
+  },
+  "У MicBridge → Звук натисни «Скинути налаштування звуку».": {
+    "en": "In MicBridge → Sound hit “Reset sound settings”.",
+    "es": "En MicBridge → Sonido toca «Restablecer ajustes de sonido».",
+    "zh": "在 MicBridge → 声音 里点“重置声音设置”。"
+  },
+  "У MicBridge → Під'єднання натисни «Дозволити в брандмауері».": {
+    "en": "In MicBridge → Connection hit “Allow in firewall”.",
+    "es": "En MicBridge → Conexión toca «Permitir en el firewall».",
+    "zh": "在 MicBridge → 连接 里点“在防火墙中允许”。"
+  },
+  "У MicBridge → Під'єднання натисни «Завантажити ADB» (лише перший раз).": {
+    "en": "In MicBridge → Connection hit “Download ADB” (first time only).",
+    "es": "En MicBridge → Conexión toca «Descargar ADB» (solo la primera vez).",
+    "zh": "在 MicBridge → 连接 里点“下载 ADB”（只需第一次）。"
+  },
+  "У Wi‑Fi стань ближче до роутера або під'єднай ПК до роутера кабелем. Окремі загублені шматки звуку MicBridge відновлює сам («відновлено» на головній).": {
+    "en": "On Wi‑Fi, move closer to the router or plug the PC into the router with a cable. MicBridge rebuilds single lost bits of sound by itself (“recovered” on the home page).",
+    "es": "Con Wi‑Fi, acércate al router o conecta la PC al router con cable. MicBridge recupera solo los pedacitos de sonido perdidos («recuperados» en el inicio).",
+    "zh": "用 Wi‑Fi 时靠近路由器，或者用网线把电脑连到路由器。偶尔丢掉的声音片段 MicBridge 会自己补回来（首页显示“已恢复”）。"
+  },
+  "У програмі, де тебе не чути, відкрий налаштування голосу.": {
+    "en": "Open the voice settings in the app where they can't hear you.",
+    "es": "Abre los ajustes de voz de la app donde no te escuchan.",
+    "zh": "在听不到你的那个软件里打开语音设置。"
+  },
+  "Увімкнути мікрофон": {
+    "en": "Unmute mic",
+    "es": "Activar micro",
+    "zh": "开麦"
+  },
+  "Чекаю": {
+    "en": "Waiting",
+    "es": "Esperando",
+    "zh": "等待中"
+  },
+  "Чекаю на телефон": {
+    "en": "Waiting for the phone",
+    "es": "Esperando el teléfono",
+    "zh": "等待手机连接"
+  },
+  "Шумовий поріг вищий за твій голос — слова обрізаються й звучать як у робота. Посунь поріг лівіше або вимкни його.": {
+    "en": "The noise gate is set higher than your voice — words get cut and sound robotic. Slide the gate left or turn it off.",
+    "es": "El umbral de ruido está por encima de tu voz: las palabras se cortan y suenan a robot. Mueve el umbral a la izquierda o apágalo.",
+    "zh": "噪声门限比你的声音还高——话会被切掉，听着像机器人。把门限往左调，或者关掉。"
+  },
+  "Ще один дотик вимикає; довге натискання відкриває застосунок.": {
+    "en": "Another tap turns it off; a long press opens the app.",
+    "es": "Otro toque lo apaga; mantén pulsado para abrir la app.",
+    "zh": "再点一下关闭；长按打开应用。"
+  },
+  "Що буде, якщо мені подзвонять": {
+    "en": "What happens if someone calls me",
+    "es": "Qué pasa si me llaman",
+    "zh": "有人给我打电话会怎样"
+  },
+  "Як вимкнути анімації": {
+    "en": "How to turn off animations",
+    "es": "Cómo quitar las animaciones",
+    "zh": "怎么关掉动画"
+  },
+  "Як змінити тему одразу на обох": {
+    "en": "How to change the theme on both at once",
+    "es": "Cómo cambiar el tema en ambos a la vez",
+    "zh": "怎么两边同时换主题"
+  },
+  "Як під'єднати по USB-кабелю": {
+    "en": "How to connect with a USB cable",
+    "es": "Cómo conectar con un cable USB",
+    "zh": "怎么用 USB 数据线连接"
+  },
+  "Як під'єднати телефон уперше": {
+    "en": "How to connect the phone the first time",
+    "es": "Cómo conectar el teléfono por primera vez",
+    "zh": "第一次怎么连接手机"
+  },
+  "Як увімкнути мікрофон, не відкриваючи застосунок на телефоні": {
+    "en": "How to turn on the mic without opening the app on the phone",
+    "es": "Cómo activar el micro sin abrir la app en el teléfono",
+    "zh": "怎么不打开手机应用就开麦"
+  },
+  "відповіді на питання": {
+    "en": "answers to questions",
+    "es": "respuestas a dudas",
+    "zh": "常见问题解答"
+  },
+  "запуск і оновлення": {
+    "en": "startup and updates",
+    "es": "inicio y actualizaciones",
+    "zh": "启动与更新"
+  },
+  "обробка голосу": {
+    "en": "voice processing",
+    "es": "procesado de voz",
+    "zh": "人声处理"
+  },
+  "сполучити й керувати": {
+    "en": "pair and manage",
+    "es": "vincular y administrar",
+    "zh": "配对与管理"
+  },
+  "стан телефона й звуку": {
+    "en": "phone and sound status",
+    "es": "estado del teléfono y del sonido",
+    "zh": "手机和声音状态"
+  },
+  "теми й мова": {
+    "en": "themes and language",
+    "es": "temas e idioma",
+    "zh": "主题和语言"
+  },
+  "1 · Відскануй телефоном": {
+    "en": "1 · Scan with the phone",
+    "es": "1 · Escanea con el teléfono",
+    "zh": "1 · 用手机扫码"
+  },
+  "2 · Комп'ютер готовий?": {
+    "en": "2 · Is the computer ready?",
+    "es": "2 · ¿La computadora está lista?",
+    "zh": "2 · 电脑准备好了吗？"
+  },
+  "ADB для під'єднання кабелем": {
+    "en": "ADB for the cable connection",
+    "es": "ADB para conectar por cable",
+    "zh": "数据线连接用的 ADB"
+  },
+  "MicBridge на телефоні": {
+    "en": "MicBridge on the phone",
+    "es": "MicBridge en el teléfono",
+    "zh": "手机上的 MicBridge"
+  },
+  "Windows попросить підтвердження адміністратора — це нормально.": {
+    "en": "Windows will ask for admin approval — that's normal.",
+    "es": "Windows pedirá permiso de administrador: es normal.",
+    "zh": "Windows 会要求管理员确认——这很正常。"
+  },
+  "Ідея й вимоги — GoosEK5.": {
+    "en": "Idea and requirements — GoosEK5.",
+    "es": "Idea y requisitos — GoosEK5.",
+    "zh": "创意与需求 — GoosEK5。"
+  },
+  "БУФЕР": {
+    "en": "BUFFER",
+    "es": "BÚFER",
+    "zh": "缓冲"
+  },
+  "Брандмауер може не пускати телефон": {
+    "en": "The firewall may be blocking the phone",
+    "es": "El firewall puede estar bloqueando el teléfono",
+    "zh": "防火墙可能拦住了手机"
+  },
+  "Буфер (затримка)": {
+    "en": "Buffer (latency)",
+    "es": "Búfer (latencia)",
+    "zh": "缓冲（延迟）"
+  },
+  "ВТРАТИ": {
+    "en": "LOSS",
+    "es": "PÉRDIDAS",
+    "zh": "丢包"
+  },
+  "Видалення": {
+    "en": "Uninstall",
+    "es": "Desinstalar",
+    "zh": "卸载"
+  },
+  "Видалити": {
+    "en": "Remove",
+    "es": "Quitar",
+    "zh": "删除"
+  },
+  "Видалити MicBridge з цього ПК?": {
+    "en": "Remove MicBridge from this PC?",
+    "es": "¿Quitar MicBridge de esta PC?",
+    "zh": "从这台电脑卸载 MicBridge？"
+  },
+  "Видалити MicBridge…": {
+    "en": "Uninstall MicBridge…",
+    "es": "Desinstalar MicBridge…",
+    "zh": "卸载 MicBridge…"
+  },
+  "Видалити без цього": {
+    "en": "Remove without it",
+    "es": "Quitar sin eso",
+    "zh": "不管它，继续删除"
+  },
+  "Вказати adb.exe…": {
+    "en": "Point to adb.exe…",
+    "es": "Indicar adb.exe…",
+    "zh": "指定 adb.exe…"
+  },
+  "Встановити VB-Cable": {
+    "en": "Install VB-Cable",
+    "es": "Instalar VB-Cable",
+    "zh": "安装 VB-Cable"
+  },
+  "Відкрити пристрої запису Windows ›": {
+    "en": "Open Windows recording devices ›",
+    "es": "Abrir dispositivos de grabación de Windows ›",
+    "zh": "打开 Windows 录制设备 ›"
+  },
+  "Віртуальний мікрофон (VB-Cable)": {
+    "en": "Virtual mic (VB-Cable)",
+    "es": "Micro virtual (VB-Cable)",
+    "zh": "虚拟麦克风（VB-Cable）"
+  },
+  "Віртуальний мікрофон VB-Cable": {
+    "en": "VB-Cable virtual mic",
+    "es": "Micro virtual VB-Cable",
+    "zh": "VB-Cable 虚拟麦克风"
+  },
+  "Гучність і затримка": {
+    "en": "Volume and latency",
+    "es": "Volumen y latencia",
+    "zh": "音量和延迟"
+  },
+  "Довідка": {
+    "en": "Info",
+    "es": "Info",
+    "zh": "说明"
+  },
+  "Дозволити": {
+    "en": "Allow",
+    "es": "Permitir",
+    "zh": "允许"
+  },
+  "Дозволити в брандмауері": {
+    "en": "Allow in firewall",
+    "es": "Permitir en el firewall",
+    "zh": "在防火墙中允许"
+  },
+  "Дозвіл для телефона в брандмауері": {
+    "en": "Firewall permission for the phone",
+    "es": "Permiso del firewall para el teléfono",
+    "zh": "手机的防火墙权限"
+  },
+  "Дублює звук у навушники чи колонки, щоб перевірити якість.": {
+    "en": "Plays the sound back to your headphones or speakers so you can check the quality.",
+    "es": "Repite el sonido en tus audífonos o parlantes para que revises la calidad.",
+    "zh": "把声音同步放到耳机或音箱里，方便检查音质。"
+  },
+  "ЗАРЯД": {
+    "en": "BATTERY",
+    "es": "BATERÍA",
+    "zh": "电量"
+  },
+  "Завантаж APK зі сторінки github.com/GoosEK5/MicroBridge (розділ Releases).": {
+    "en": "Get the APK from github.com/GoosEK5/MicroBridge (the Releases section).",
+    "es": "Baja el APK de github.com/GoosEK5/MicroBridge (sección Releases).",
+    "zh": "从 github.com/GoosEK5/MicroBridge 的 Releases 页面下载 APK。"
+  },
+  "Завантажити ADB": {
+    "en": "Download ADB",
+    "es": "Descargar ADB",
+    "zh": "下载 ADB"
+  },
+  "Завжди прибираються: дозвіл у брандмауері, автозапуск, запис у списку програм Windows, тимчасові файли й сам MicBridge.exe. Windows один раз попросить дозвіл адміністратора.": {
+    "en": "Always removed: the firewall permission, autostart, the entry in the Windows app list, temporary files and MicBridge.exe itself. Windows will ask for admin approval once.",
+    "es": "Siempre se quitan: el permiso del firewall, el inicio automático, la entrada en la lista de apps de Windows, los archivos temporales y el propio MicBridge.exe. Windows pedirá permiso de administrador una vez.",
+    "zh": "一定会删除：防火墙权限、开机自启、Windows 程序列表里的条目、临时文件以及 MicBridge.exe 本身。Windows 会要求一次管理员确认。"
+  },
+  "Закрити": {
+    "en": "Close",
+    "es": "Cerrar",
+    "zh": "关闭"
+  },
+  "Закрити MicBridge": {
+    "en": "Close MicBridge",
+    "es": "Cerrar MicBridge",
+    "zh": "关闭 MicBridge"
+  },
+  "Залиш, якщо плануєш поставити MicBridge знову.": {
+    "en": "Keep it if you plan to install MicBridge again.",
+    "es": "Déjalo si piensas volver a instalar MicBridge.",
+    "zh": "如果打算以后再装 MicBridge，就留着它。"
+  },
+  "Запускати згорнутою в трей": {
+    "en": "Start minimized to the tray",
+    "es": "Iniciar minimizado en la bandeja",
+    "zh": "启动时最小化到托盘"
+  },
+  "Запускати разом з Windows": {
+    "en": "Start with Windows",
+    "es": "Iniciar con Windows",
+    "zh": "开机自启"
+  },
+  "Звук вимкнено на телефоні": {
+    "en": "Muted on the phone",
+    "es": "Silenciado en el teléfono",
+    "zh": "手机上已闭麦"
+  },
+  "Згорнути": {
+    "en": "Minimize",
+    "es": "Minimizar",
+    "zh": "最小化"
+  },
+  "Змінити ›": {
+    "en": "Change ›",
+    "es": "Cambiar ›",
+    "zh": "更改 ›"
+  },
+  "Змінювати лише на цьому ПК": {
+    "en": "Change on this PC only",
+    "es": "Cambiar solo en esta PC",
+    "zh": "只改这台电脑"
+  },
+  "Змінювати на обох": {
+    "en": "Change on both",
+    "es": "Cambiar en ambos",
+    "zh": "两边都改"
+  },
+  "Зніми галочку, якщо ним користуються інші програми.": {
+    "en": "Untick it if other apps use it.",
+    "es": "Desmárcalo si otras apps lo usan.",
+    "zh": "如果别的软件也在用它，就取消勾选。"
+  },
+  "Зробити телефон мікрофоном Windows за замовчуванням": {
+    "en": "Make the phone the default Windows mic",
+    "es": "Hacer del teléfono el micro predeterminado de Windows",
+    "zh": "把手机设为 Windows 默认麦克风"
+  },
+  "Зрізає найнижчі частоти: стукіт по столу, гул вентилятора, вітер.": {
+    "en": "Cuts the lowest frequencies: desk knocks, fan hum, wind.",
+    "es": "Corta las frecuencias más graves: golpes en la mesa, zumbido del ventilador, viento.",
+    "zh": "滤掉最低的频率：敲桌子声、风扇嗡嗡声、风声。"
+  },
+  "Коли телефон під'єднано": {
+    "en": "When a phone is connected",
+    "es": "Con un teléfono conectado",
+    "zh": "手机连接时"
+  },
+  "Короткі відповіді. Натисни питання, щоб розгорнути.": {
+    "en": "Short answers. Click a question to expand it.",
+    "es": "Respuestas cortas. Haz clic en una pregunta para abrirla.",
+    "zh": "简短回答，点问题展开。"
+  },
+  "Куди йде звук": {
+    "en": "Where the sound goes",
+    "es": "A dónde va el sonido",
+    "zh": "声音去哪儿"
+  },
+  "Куди подавати звук": {
+    "en": "Where to send the sound",
+    "es": "A dónde mandar el sonido",
+    "zh": "声音输出到"
+  },
+  "Лише на ПК": {
+    "en": "Only on the PC",
+    "es": "Solo en la PC",
+    "zh": "只改电脑"
+  },
+  "МС": {
+    "en": "MS",
+    "es": "MS",
+    "zh": "毫秒"
+  },
+  "Мова": {
+    "en": "Language",
+    "es": "Idioma",
+    "zh": "语言"
+  },
+  "На телефоні: «Комп'ютери» → «Додати комп'ютер». Не працює камера — введи цей код.": {
+    "en": "On the phone: “Computers” → “Add a computer”. Camera not working? Enter this code.",
+    "es": "En el teléfono: «Computadoras» → «Agregar una PC». ¿La cámara no funciona? Escribe este código.",
+    "zh": "在手机上：“电脑” → “添加电脑”。摄像头用不了？就输入这个代码。"
+  },
+  "Найменша затримка. Потрібні кабель і «Налагодження по USB» на телефоні.": {
+    "en": "Lowest latency. Needs a cable and “USB debugging” on the phone.",
+    "es": "La menor latencia. Hace falta un cable y «Depuración por USB» en el teléfono.",
+    "zh": "延迟最低。需要数据线，手机上要开“USB 调试”。"
+  },
+  "Найменша затримка. Якщо Wi‑Fi підводить, буфер сам тимчасово збільшиться, щоб голос не переривався.": {
+    "en": "Lowest latency. If the Wi‑Fi acts up, the buffer grows for a bit by itself so your voice doesn't cut out.",
+    "es": "La menor latencia. Si el Wi‑Fi falla, el búfer crece un rato solo para que tu voz no se corte.",
+    "zh": "延迟最低。Wi‑Fi 不稳时缓冲会自己临时加大，声音不会断。"
+  },
+  "Налаштування й ключ сполучення": {
+    "en": "Settings and pairing key",
+    "es": "Ajustes y clave de vinculación",
+    "zh": "设置和配对密钥"
+  },
+  "Нейромережа RNNoise прибирає клавіатуру, вентилятор і шум вулиці. Близько 10 мс затримки.": {
+    "en": "The RNNoise neural network removes keyboard clicks, fan noise and street noise. About 10 ms of latency.",
+    "es": "La red neuronal RNNoise quita el teclado, el ventilador y el ruido de la calle. Unos 10 ms de latencia.",
+    "zh": "RNNoise 神经网络去掉键盘声、风扇声和街上的噪音，大约增加 10 毫秒延迟。"
+  },
+  "Нова версія завантажується сама й ставиться за один клік або коли виходиш з програми.": {
+    "en": "New versions download by themselves and install in one click or when you quit the app.",
+    "es": "Las versiones nuevas se descargan solas y se instalan con un clic o al salir de la app.",
+    "zh": "新版本会自动下载，一键安装，或者退出程序时安装。"
+  },
+  "Новий ключ: усі телефони доведеться сполучити заново.": {
+    "en": "New key: every phone will need pairing again.",
+    "es": "Clave nueva: habrá que volver a vincular todos los teléfonos.",
+    "zh": "新密钥：所有手机都要重新配对。"
+  },
+  "Обробка голосу": {
+    "en": "Voice processing",
+    "es": "Procesado de voz",
+    "zh": "人声处理"
+  },
+  "Оновити список пристроїв": {
+    "en": "Refresh device list",
+    "es": "Actualizar lista de dispositivos",
+    "zh": "刷新设备列表"
+  },
+  "Оновлюватися автоматично": {
+    "en": "Update automatically",
+    "es": "Actualizar automáticamente",
+    "zh": "自动更新"
+  },
+  "Перевірити оновлення": {
+    "en": "Check for updates",
+    "es": "Buscar actualizaciones",
+    "zh": "检查更新"
+  },
+  "Переклад зроблено з української. Якщо щось звучить дивно, напиши про це на GitHub — виправимо.": {
+    "en": "This is a translation from Ukrainian. If something sounds off, tell us on GitHub — we'll fix it.",
+    "es": "Esto es una traducción del ucraniano. Si algo suena raro, avísanos en GitHub y lo arreglamos.",
+    "zh": "这是从乌克兰语翻译过来的。哪里读着别扭，就在 GitHub 上告诉我们，我们来改。"
+  },
+  "Питати, чи змінити й на телефоні": {
+    "en": "Ask whether to change it on the phone too",
+    "es": "Preguntar si cambiarlo también en el teléfono",
+    "zh": "询问是否也改手机"
+  },
+  "Повна тиша, коли ти мовчиш. Риска на індикаторі на головній показує поріг.": {
+    "en": "Total silence when you're not talking. The mark on the meter on the home page shows the threshold.",
+    "es": "Silencio total cuando no hablas. La marca del medidor en el inicio muestra el umbral.",
+    "zh": "不说话时完全静音。首页电平条上的刻度就是门限。"
+  },
+  "Повністю вийти можна через іконку біля годинника.": {
+    "en": "To quit completely, use the icon next to the clock.",
+    "es": "Para salir del todo, usa el icono junto al reloj.",
+    "zh": "要彻底退出，请用时钟旁边的图标。"
+  },
+  "Покроково — у «Допомозі» ›": {
+    "en": "Step by step — in “Help” ›",
+    "es": "Paso a paso, en «Ayuda» ›",
+    "zh": "详细步骤见“帮助” ›"
+  },
+  "Попереджати, коли мікрофон зникає": {
+    "en": "Warn me when the mic drops",
+    "es": "Avisar cuando el micro se caiga",
+    "zh": "麦克风断开时提醒我"
+  },
+  "Поріг": {
+    "en": "Gate",
+    "es": "Umbral",
+    "zh": "门限"
+  },
+  "Поріг: голос проходить": {
+    "en": "Gate: voice gets through",
+    "es": "Umbral: la voz pasa",
+    "zh": "门限：声音通过"
+  },
+  "Поріг: тиша": {
+    "en": "Gate: silence",
+    "es": "Umbral: silencio",
+    "zh": "门限：静音"
+  },
+  "Прибирає MicBridge з цього ПК разом з усім, що він встановив чи завантажив: VB-Cable, ADB, дозвіл у брандмауері, автозапуск, налаштування й тимчасові файли.": {
+    "en": "Removes MicBridge from this PC along with everything it installed or downloaded: VB-Cable, ADB, the firewall permission, autostart, settings and temporary files.",
+    "es": "Quita MicBridge de esta PC junto con todo lo que instaló o descargó: VB-Cable, ADB, el permiso del firewall, el inicio automático, los ajustes y los archivos temporales.",
+    "zh": "从这台电脑卸载 MicBridge，以及它安装或下载的一切：VB-Cable、ADB、防火墙权限、开机自启、设置和临时文件。"
+  },
+  "Прибирає клавіатуру й вентилятор": {
+    "en": "Removes keyboard and fan noise",
+    "es": "Quita el teclado y el ventilador",
+    "zh": "去掉键盘声和风扇声"
+  },
+  "Прибрати гул": {
+    "en": "Remove hum",
+    "es": "Quitar zumbido",
+    "zh": "去除嗡嗡声"
+  },
+  "Про програму": {
+    "en": "About",
+    "es": "Acerca de",
+    "zh": "关于"
+  },
+  "Пропустити й показати головну ›": {
+    "en": "Skip and show home ›",
+    "es": "Saltar e ir al inicio ›",
+    "zh": "跳过，去首页 ›"
+  },
+  "Пускати лише сполучені телефони": {
+    "en": "Only let paired phones in",
+    "es": "Solo dejar entrar teléfonos vinculados",
+    "zh": "只允许已配对的手机"
+  },
+  "Під'єднаймо телефон": {
+    "en": "Let's hook up your phone",
+    "es": "Conectemos tu teléfono",
+    "zh": "来连接手机吧"
+  },
+  "Під'єднаний телефон": {
+    "en": "Connected phone",
+    "es": "Teléfono conectado",
+    "zh": "已连接的手机"
+  },
+  "Під'єднати зараз": {
+    "en": "Connect now",
+    "es": "Conectar ahora",
+    "zh": "立即连接"
+  },
+  "Під'єднувати по кабелю самостійно": {
+    "en": "Connect over the cable by itself",
+    "es": "Conectar por cable automáticamente",
+    "zh": "自动通过数据线连接"
+  },
+  "Підсилення": {
+    "en": "Boost",
+    "es": "Ganancia",
+    "zh": "增益"
+  },
+  "Підсилення, поріг, буфер і шумозаглушення — як після встановлення": {
+    "en": "Boost, gate, buffer and noise suppression — back to how they were after install",
+    "es": "Ganancia, umbral, búfer y supresión de ruido, como recién instalado",
+    "zh": "增益、门限、缓冲和降噪——恢复到刚安装时的样子"
+  },
+  "Разом з програмою видалити:": {
+    "en": "Also remove together with the app:",
+    "es": "Quitar también junto con la app:",
+    "zh": "同时删除："
+  },
+  "Розгорнути": {
+    "en": "Expand",
+    "es": "Expandir",
+    "zh": "展开"
+  },
+  "Розумне шумозаглушення": {
+    "en": "Smart noise suppression",
+    "es": "Supresión de ruido inteligente",
+    "zh": "智能降噪"
+  },
+  "Рівень голосу": {
+    "en": "Voice level",
+    "es": "Nivel de voz",
+    "zh": "音量电平"
+  },
+  "Скинути налаштування звуку": {
+    "en": "Reset sound settings",
+    "es": "Restablecer ajustes de sonido",
+    "zh": "重置声音设置"
+  },
+  "Слухати себе": {
+    "en": "Hear yourself",
+    "es": "Escucharte",
+    "zh": "监听自己"
+  },
+  "Сповіщення й звук Windows, якщо телефон несподівано відключився, і сповіщення, коли на ньому почався дзвінок.": {
+    "en": "A Windows notification and sound if the phone suddenly drops, and a notification when a call starts on it.",
+    "es": "Notificación y sonido de Windows si el teléfono se desconecta de golpe, y aviso cuando empieza una llamada en él.",
+    "zh": "手机突然断开时发 Windows 通知并提示音；手机来电时也会通知。"
+  },
+  "Сполучити новий телефон": {
+    "en": "Pair a new phone",
+    "es": "Vincular un teléfono nuevo",
+    "zh": "配对新手机"
+  },
+  "Спробувати ще раз": {
+    "en": "Try again",
+    "es": "Intentar de nuevo",
+    "zh": "再试一次"
+  },
+  "Стосується теми й мови.": {
+    "en": "Applies to theme and language.",
+    "es": "Vale para el tema y el idioma.",
+    "zh": "对主题和语言都有效。"
+  },
+  "Те саме можна зробити в Параметрах Windows → Програми → MicBridge.": {
+    "en": "You can do the same in Windows Settings → Apps → MicBridge.",
+    "es": "Lo mismo se puede hacer en Configuración de Windows → Aplicaciones → MicBridge.",
+    "zh": "也可以在 Windows 设置 → 应用 → MicBridge 里操作。"
+  },
+  "Телефон знаходить цей ПК сам": {
+    "en": "The phone finds this PC by itself",
+    "es": "El teléfono encuentra esta PC solo",
+    "zh": "手机会自己找到这台电脑"
+  },
+  "Телефон і ПК мають бути в одній мережі (не гостьовій). Адреса цього ПК: ": {
+    "en": "The phone and the PC need to be on the same network (not a guest one). This PC's address: ",
+    "es": "El teléfono y la PC tienen que estar en la misma red (que no sea de invitados). Dirección de esta PC: ",
+    "zh": "手机和电脑要在同一个网络里（不能是访客网络）。这台电脑的地址："
+  },
+  "Тема": {
+    "en": "Theme",
+    "es": "Tema",
+    "zh": "主题"
+  },
+  "Теми «Бурштин», «Олива», «Сапфір» і «Кубічна» лише натхненні старими іграми й лаунчерами; усі малюнки в MicBridge — власні.": {
+    "en": "The “Amber”, “Olive”, “Sapphire” and “Blocky” themes are just inspired by old games and launchers; all the art in MicBridge is our own.",
+    "es": "Los temas «Ámbar», «Oliva», «Zafiro» y «Cúbico» solo están inspirados en juegos y launchers viejos; todos los dibujos de MicBridge son propios.",
+    "zh": "“琥珀”“橄榄”“蓝宝石”和“方块”主题只是受老游戏和启动器启发；MicBridge 里的所有图都是原创的。"
+  },
+  "Той, що завантажив MicBridge. Твій власний ADB не зачіпається.": {
+    "en": "The one MicBridge downloaded. Your own ADB isn't touched.",
+    "es": "El que descargó MicBridge. Tu propio ADB no se toca.",
+    "zh": "MicBridge 自己下载的那个。你自己的 ADB 不受影响。"
+  },
+  "У MicBridge на телефоні натисни «Сканувати QR-код». Немає камери під рукою — введи код вище.": {
+    "en": "In MicBridge on the phone, tap “Scan QR code”. No camera handy? Enter the code above.",
+    "es": "En MicBridge en el teléfono, toca «Escanear código QR». ¿Sin cámara a mano? Escribe el código de arriba.",
+    "zh": "在手机上的 MicBridge 里点“扫二维码”。摄像头不方便？就输入上面的代码。"
+  },
+  "У навушниках, щоб перевірити якість": {
+    "en": "In your headphones, to check the quality",
+    "es": "En tus audífonos, para revisar la calidad",
+    "zh": "在耳机里听，检查音质"
+  },
+  "Хвилина роботи, і лише один раз.": {
+    "en": "A minute of work, and just once.",
+    "es": "Un minuto de trabajo y solo una vez.",
+    "zh": "只要一分钟，而且只需一次。"
+  },
+  "Хрестик згортає в трей": {
+    "en": "The X button minimizes to the tray",
+    "es": "La X minimiza a la bandeja",
+    "zh": "点关闭按钮最小化到托盘"
+  },
+  "Чужий телефон у тій самій мережі не під'єднається, а звук шифрується.": {
+    "en": "A stranger's phone on the same network can't connect, and the sound is encrypted.",
+    "es": "Un teléfono ajeno en la misma red no podrá conectarse, y el sonido va cifrado.",
+    "zh": "同一网络里的陌生手机连不上，而且声音是加密的。"
+  },
+  "Шумовий поріг": {
+    "en": "Noise gate",
+    "es": "Umbral de ruido",
+    "zh": "噪声门限"
+  },
+  "Ще кілька кліків — і готово": {
+    "en": "A few more clicks and you're set",
+    "es": "Unos clics más y listo",
+    "zh": "再点几下就好"
+  },
+  "Якщо тебе ледве чути — додай кілька дБ.": {
+    "en": "If people can barely hear you, add a few dB.",
+    "es": "Si apenas te escuchan, sube unos dB.",
+    "zh": "如果别人几乎听不到你，就加几个 dB。"
+  },
+  "✓ Телефон — мікрофон Windows за замовчуванням: програми, де вибрано «За замовчуванням», почують його одразу.": {
+    "en": "✓ The phone is the default Windows mic: apps set to “Default” hear it right away.",
+    "es": "✓ El teléfono es el micro predeterminado de Windows: las apps con «Predeterminado» lo escuchan al instante.",
+    "zh": "✓ 手机已是 Windows 默认麦克风：选了“默认”的软件马上就能听到。"
+  },
+  "Ctrl+Alt+M зайнята": {
+    "en": "Ctrl+Alt+M is taken",
+    "es": "Ctrl+Alt+M ya está ocupado",
+    "zh": "Ctrl+Alt+M 已被占用"
+  },
+  "MicBridge працює далі": {
+    "en": "MicBridge keeps running",
+    "es": "MicBridge sigue funcionando",
+    "zh": "MicBridge 仍在运行"
+  },
+  "«{0}» підключено": {
+    "en": "“{0}” connected",
+    "es": "«{0}» conectado",
+    "zh": "“{0}”已连接"
+  },
+  "Програма згорнулась у трей біля годинника. Ctrl+Alt+M вмикає й вимикає мікрофон.": {
+    "en": "The app is minimized to the tray by the clock. Ctrl+Alt+M mutes and unmutes the mic.",
+    "es": "La app se minimizó a la bandeja junto al reloj. Ctrl+Alt+M activa y silencia el micro.",
+    "zh": "程序已最小化到时钟旁边的托盘。Ctrl+Alt+M 开麦/闭麦。"
+  },
+  " · затримка {0} мс": {
+    "en": " · {0} ms delay",
+    "es": " · {0} ms de retardo",
+    "zh": " · 延迟 {0} 毫秒"
+  },
+  "Вибери комп'ютер": {
+    "en": "Pick a computer",
+    "es": "Elige una PC",
+    "zh": "选择电脑"
+  },
+  "Вимкнути звук": {
+    "en": "Mute",
+    "es": "Silenciar",
+    "zh": "闭麦"
+  },
+  "Відкрий MicBridge на комп'ютері": {
+    "en": "Open MicBridge on the computer",
+    "es": "Abre MicBridge en la computadora",
+    "zh": "在电脑上打开 MicBridge"
+  },
+  "Він одразу на головній сторінці програми": {
+    "en": "It's right on the app's home page",
+    "es": "Está justo en el inicio de la app",
+    "zh": "就在程序首页上"
+  },
+  "Готово — телефон запам'ятає цей комп'ютер": {
+    "en": "Done — the phone will remember this computer",
+    "es": "Listo: el teléfono recordará esta PC",
+    "zh": "搞定——手机会记住这台电脑"
+  },
+  "Дзвінок — мікрофон на паузі": {
+    "en": "On a call — mic paused",
+    "es": "En llamada: micro en pausa",
+    "zh": "通话中——麦克风已暂停"
+  },
+  "Заряд": {
+    "en": "Battery",
+    "es": "Batería",
+    "zh": "电量"
+  },
+  "Звук піде на комп'ютер, щойно він відповість": {
+    "en": "The sound goes to the computer as soon as it answers",
+    "es": "El sonido irá a la PC en cuanto responda",
+    "zh": "电脑一回应，声音就会传过去"
+  },
+  "Змінити комп'ютер": {
+    "en": "Switch computer",
+    "es": "Cambiar de PC",
+    "zh": "切换电脑"
+  },
+  "Зупинити": {
+    "en": "Stop",
+    "es": "Detener",
+    "zh": "停止"
+  },
+  "Зупинити трансляцію": {
+    "en": "Stop streaming",
+    "es": "Detener transmisión",
+    "zh": "停止开麦"
+  },
+  "Комп'ютер": {
+    "en": "Computer",
+    "es": "Computadora",
+    "zh": "电脑"
+  },
+  "На екрані з'явиться QR-код": {
+    "en": "A QR code will show up on the screen",
+    "es": "Aparecerá un código QR en la pantalla",
+    "zh": "屏幕上会出现二维码"
+  },
+  "Натисни кнопку нижче й наведи камеру": {
+    "en": "Tap the button below and point the camera",
+    "es": "Toca el botón de abajo y apunta la cámara",
+    "zh": "点下面的按钮，对准摄像头"
+  },
+  "Натисни, щоб почати": {
+    "en": "Tap to start",
+    "es": "Toca para empezar",
+    "zh": "点一下开始"
+  },
+  "Один раз — далі телефон знаходитиме комп'ютер сам.": {
+    "en": "Just once — after that the phone finds the computer by itself.",
+    "es": "Solo una vez: después el teléfono encontrará la PC solo.",
+    "zh": "只需一次——之后手机会自己找到电脑。"
+  },
+  "Почати трансляцію": {
+    "en": "Go live",
+    "es": "Empezar a transmitir",
+    "zh": "开麦"
+  },
+  "Під'єднай телефон до комп'ютера": {
+    "en": "Connect the phone to the computer",
+    "es": "Conecta el teléfono a la computadora",
+    "zh": "把手机连到电脑"
+  },
+  "Під'єднуюся…": {
+    "en": "Connecting…",
+    "es": "Conectando…",
+    "zh": "连接中…"
+  },
+  "Після дзвінка звук повернеться сам": {
+    "en": "Sound comes back by itself after the call",
+    "es": "El sonido vuelve solo al terminar la llamada",
+    "zh": "挂断后声音会自动恢复"
+  },
+  "Тебе чути на комп'ютері": {
+    "en": "Your PC can hear you",
+    "es": "Tu PC te escucha",
+    "zh": "电脑能听到你的声音"
+  },
+  "Увімкнути звук": {
+    "en": "Unmute",
+    "es": "Activar sonido",
+    "zh": "开麦"
+  },
+  "Чорний екран": {
+    "en": "Black screen",
+    "es": "Pantalla negra",
+    "zh": "黑屏模式"
+  },
+  "Шукаю MicBridge на комп'ютері": {
+    "en": "Looking for MicBridge on the computer",
+    "es": "Buscando MicBridge en la computadora",
+    "zh": "正在电脑上找 MicBridge"
+  },
+  "Ще немає? Завантаж з github.com/GoosEK5/MicroBridge": {
+    "en": "Don't have it yet? Get it from github.com/GoosEK5/MicroBridge",
+    "es": "¿Aún no lo tienes? Bájalo de github.com/GoosEK5/MicroBridge",
+    "zh": "还没装？去 github.com/GoosEK5/MicroBridge 下载"
+  },
+  "вибрати або додати ПК": {
+    "en": "pick or add a PC",
+    "es": "elegir o agregar una PC",
+    "zh": "选择或添加电脑"
+  },
+  "економить батарею": {
+    "en": "saves battery",
+    "es": "ahorra batería",
+    "zh": "省电"
+  },
+  "тебе знову чутимуть": {
+    "en": "they'll hear you again",
+    "es": "te volverán a escuchar",
+    "zh": "别人又能听到你了"
+  },
+  "тебе не чути на ПК": {
+    "en": "the PC can't hear you",
+    "es": "la PC no te escucha",
+    "zh": "电脑听不到你"
+  },
+  "Вимкнено": {
+    "en": "Off",
+    "es": "Apagado",
+    "zh": "已关闭"
+  },
+  "Шукаю ПК…": {
+    "en": "Looking for the PC…",
+    "es": "Buscando la PC…",
+    "zh": "正在找电脑…"
+  },
+  "MicBridge слухається телефона: Налаштування → Спеціальні можливості → «Прибрати анімацію».": {
+    "en": "MicBridge follows the phone: Settings → Accessibility → “Remove animations”.",
+    "es": "MicBridge sigue al teléfono: Ajustes → Accesibilidad → «Quitar animaciones».",
+    "zh": "MicBridge 跟随手机：设置 → 无障碍 → “移除动画”。"
+  },
+  "«Налагодження по USB» зараз увімкнене. Якщо вмикав його лише для MicBridge — краще вимкни.": {
+    "en": "“USB debugging” is on right now. If you only turned it on for MicBridge, better turn it off.",
+    "es": "La «Depuración por USB» está activada. Si solo la activaste para MicBridge, mejor desactívala.",
+    "zh": "“USB 调试”现在是开着的。如果只是为 MicBridge 开的，最好关掉。"
+  },
+  "Або введи адресу ПК вручну у «Комп'ютерах».": {
+    "en": "Or type the PC address manually in “Computers”.",
+    "es": "O escribe la dirección de la PC en «Computadoras».",
+    "zh": "或者在“电脑”页手动输入电脑地址。"
+  },
+  "Або натисни в MicBridge на ПК «Зробити мікрофоном за замовчуванням».": {
+    "en": "Or in MicBridge on the PC hit “Make it the default mic”.",
+    "es": "O en MicBridge en la PC toca «Hacer micro predeterminado».",
+    "zh": "或者在电脑上的 MicBridge 里点“设为默认麦克风”。"
+  },
+  "Автопідсилення": {
+    "en": "Auto boost",
+    "es": "Ganancia automática",
+    "zh": "自动增益"
+  },
+  "Видалити MicBridge": {
+    "en": "Uninstall MicBridge",
+    "es": "Desinstalar MicBridge",
+    "zh": "卸载 MicBridge"
+  },
+  "Видалити MicBridge?": {
+    "en": "Uninstall MicBridge?",
+    "es": "¿Desinstalar MicBridge?",
+    "zh": "卸载 MicBridge？"
+  },
+  "Вмикай мікрофон зі шторки, не відкриваючи застосунок": {
+    "en": "Turn on the mic from the shade, without opening the app",
+    "es": "Activa el micro desde la cortina sin abrir la app",
+    "zh": "从通知栏直接开麦，不用打开应用"
+  },
+  "Вібрувати, якщо ПК зник": {
+    "en": "Vibrate if the PC drops",
+    "es": "Vibrar si se cae la PC",
+    "zh": "电脑断开时振动"
+  },
+  "Відкрити «Для розробників»": {
+    "en": "Open “Developer options”",
+    "es": "Abrir «Opciones para desarrolladores»",
+    "zh": "打开“开发者选项”"
+  },
+  "Галочка «Запам'ятати вибір» прибирає це питання надалі.": {
+    "en": "The “Remember my choice” box gets rid of this question for good.",
+    "es": "La casilla «Recordar mi elección» quita esta pregunta para siempre.",
+    "zh": "勾上“记住我的选择”，以后就不会再问。"
+  },
+  "Готово: плитка «MicBridge» уже в шторці": {
+    "en": "Done: the “MicBridge” tile is in the shade",
+    "es": "Listo: el botón «MicBridge» ya está en la cortina",
+    "zh": "搞定：“MicBridge”开关已在通知栏里"
+  },
+  "Двічі — зв'язок обірвався, раз — знову є. Під час дзвінків мікрофон сам стає на паузу": {
+    "en": "Twice — the connection dropped, once — it's back. During calls the mic pauses by itself",
+    "es": "Dos veces: se cortó la conexión; una vez: volvió. En las llamadas el micro se pausa solo",
+    "zh": "振两下——连接断了；振一下——又连上了。通话时麦克风会自动暂停"
+  },
+  "Додати": {
+    "en": "Add",
+    "es": "Agregar",
+    "zh": "添加"
+  },
+  "Допомога й питання": {
+    "en": "Help and FAQ",
+    "es": "Ayuda y preguntas",
+    "zh": "帮助与常见问题"
+  },
+  "Економить батарею; двічі торкнись, щоб вийти": {
+    "en": "Saves battery; double-tap to exit",
+    "es": "Ahorra batería; toca dos veces para salir",
+    "zh": "省电；双击退出"
+  },
+  "Екран": {
+    "en": "Screen",
+    "es": "Pantalla",
+    "zh": "屏幕"
+  },
+  "Зв'язок": {
+    "en": "Connection",
+    "es": "Conexión",
+    "zh": "连接"
+  },
+  "Комп'ютер показує «Дзвінок на телефоні».": {
+    "en": "The computer shows “Call on the phone”.",
+    "es": "La computadora muestra «Llamada en el teléfono».",
+    "zh": "电脑上会显示“手机来电中”。"
+  },
+  "На ПК MicBridge видаляється окремо: Програма → Видалити MicBridge.": {
+    "en": "On the PC, MicBridge is removed separately: App → Uninstall MicBridge.",
+    "es": "En la PC, MicBridge se desinstala aparte: App → Desinstalar MicBridge.",
+    "zh": "电脑上的 MicBridge 要单独卸载：应用 → 卸载 MicBridge。"
+  },
+  "На ПК: Параметри Windows → Спеціальні можливості → Візуальні ефекти → «Ефекти анімації».": {
+    "en": "On the PC: Windows Settings → Accessibility → Visual effects → “Animation effects”.",
+    "es": "En la PC: Configuración de Windows → Accesibilidad → Efectos visuales → «Efectos de animación».",
+    "zh": "电脑上：Windows 设置 → 辅助功能 → 视觉效果 → “动画效果”。"
+  },
+  "На телефоні у «Комп'ютерах» вибери «USB-кабель» і натисни мікрофон.": {
+    "en": "On the phone, in “Computers” pick “USB cable” and tap the mic.",
+    "es": "En el teléfono, en «Computadoras» elige «Cable USB» y toca el micro.",
+    "zh": "在手机的“电脑”页选“USB 数据线”，然后点麦克风。"
+  },
+  "Назад": {
+    "en": "Back",
+    "es": "Atrás",
+    "zh": "返回"
+  },
+  "Не додано. {0}": {
+    "en": "Not added. {0}",
+    "es": "No se agregó. {0}",
+    "zh": "没加上。{0}"
+  },
+  "Оновлення": {
+    "en": "Updates",
+    "es": "Actualizaciones",
+    "zh": "更新"
+  },
+  "Перевірити": {
+    "en": "Check",
+    "es": "Buscar",
+    "zh": "检查"
+  },
+  "Плитка в шторці": {
+    "en": "Quick Settings tile",
+    "es": "Botón en ajustes rápidos",
+    "zh": "快捷设置开关"
+  },
+  "Плитка вже є в шторці": {
+    "en": "The tile is already in the shade",
+    "es": "El botón ya está en la cortina",
+    "zh": "开关已经在通知栏里了"
+  },
+  "Поки телефон дзвонить і поки триває розмова (звичайна чи в Telegram), MicBridge ставить мікрофон на паузу: на комп'ютері тиша, мелодію й розмову там не чути.": {
+    "en": "While the phone rings and during a call (regular or Telegram), MicBridge pauses the mic: the computer gets silence, nobody there hears your ringtone or the call.",
+    "es": "Mientras el teléfono suena y durante una llamada (normal o de Telegram), MicBridge pausa el micro: la computadora recibe silencio y allí no se oye ni el tono ni la llamada.",
+    "zh": "手机响铃和通话期间（普通电话或 Telegram），MicBridge 会暂停麦克风：电脑那边只有静音，听不到铃声和通话。"
+  },
+  "Потягни шторку вниз двічі, натисни олівець і перетягни «MicBridge» до плиток.": {
+    "en": "Pull the shade down twice, tap the pencil and drag “MicBridge” into the tiles.",
+    "es": "Baja la cortina dos veces, toca el lápiz y arrastra «MicBridge» a los botones.",
+    "zh": "下拉通知栏两次，点铅笔图标，把“MicBridge”拖进开关区。"
+  },
+  "Під'єднай кабель, постав «Завжди дозволяти» й натисни «Дозволити».": {
+    "en": "Plug in the cable, tick “Always allow” and hit “Allow”.",
+    "es": "Conecta el cable, marca «Permitir siempre» y toca «Permitir».",
+    "zh": "插上数据线，勾选“始终允许”，再点“允许”。"
+  },
+  "Під'єднай телефон до ПК і вибери тему на будь-якому з них.": {
+    "en": "Connect the phone to the PC and pick a theme on either one.",
+    "es": "Conecta el teléfono a la PC y elige un tema en cualquiera de los dos.",
+    "zh": "把手机连上电脑，在任意一边选主题。"
+  },
+  "Підсилення, шумовий поріг і фільтр гулу — у програмі на ПК.": {
+    "en": "Boost, noise gate and hum filter are in the app on the PC.",
+    "es": "La ganancia, el umbral de ruido y el filtro de zumbido están en la app de la PC.",
+    "zh": "增益、噪声门限和去嗡嗡声都在电脑上的程序里。"
+  },
+  "Підтверди на екрані, що з'явиться": {
+    "en": "Confirm on the screen that pops up",
+    "es": "Confirma en la pantalla que aparecerá",
+    "zh": "在弹出的界面上确认"
+  },
+  "Режим мікрофона": {
+    "en": "Mic mode",
+    "es": "Modo del micro",
+    "zh": "麦克风模式"
+  },
+  "Телефон попросить підтвердити. Разом з програмою зникнуть налаштування, сполучені комп'ютери й завантажені оновлення.": {
+    "en": "The phone will ask you to confirm. Settings, paired computers and downloaded updates go away with the app.",
+    "es": "El teléfono te pedirá confirmar. Con la app se van los ajustes, las PC vinculadas y las actualizaciones descargadas.",
+    "zh": "手机会让你确认。设置、已配对的电脑和下载的更新会一起删掉。"
+  },
+  "У MicBridge на ПК → Звук натисни «Скинути налаштування звуку».": {
+    "en": "In MicBridge on the PC → Sound hit “Reset sound settings”.",
+    "es": "En MicBridge en la PC → Sonido toca «Restablecer ajustes de sonido».",
+    "zh": "在电脑上的 MicBridge → 声音 里点“重置声音设置”。"
+  },
+  "У MicBridge на ПК → Під'єднання натисни «Завантажити ADB» (лише перший раз).": {
+    "en": "In MicBridge on the PC → Connection hit “Download ADB” (first time only).",
+    "es": "En MicBridge en la PC → Conexión toca «Descargar ADB» (solo la primera vez).",
+    "zh": "在电脑上的 MicBridge → 连接 里点“下载 ADB”（只需第一次）。"
+  },
+  "У MicBridge на ПК → Під'єднання перевір, що брандмауер пропускає програму.": {
+    "en": "In MicBridge on the PC → Connection check that the firewall lets the app through.",
+    "es": "En MicBridge en la PC → Conexión revisa que el firewall deje pasar la app.",
+    "zh": "在电脑上的 MicBridge → 连接 里确认防火墙放行了程序。"
+  },
+  "У Wi‑Fi стань ближче до роутера або під'єднай ПК до роутера кабелем.": {
+    "en": "On Wi‑Fi, move closer to the router or plug the PC into the router with a cable.",
+    "es": "Con Wi‑Fi, acércate al router o conecta la PC al router con cable.",
+    "zh": "用 Wi‑Fi 时靠近路由器，或者用网线把电脑连到路由器。"
+  },
+  "У Налаштуваннях натисни «Плитка в шторці» → «Додати» (або додай плитку «MicBridge» у шторку вручну).": {
+    "en": "In Settings tap “Quick Settings tile” → “Add” (or add the “MicBridge” tile to the shade by hand).",
+    "es": "En Ajustes toca «Botón en ajustes rápidos» → «Agregar» (o agrega el botón «MicBridge» a la cortina a mano).",
+    "zh": "在设置里点“快捷设置开关” → “添加”（或者手动把“MicBridge”开关加到通知栏）。"
+  },
+  "Чорний екран сам через 5 с": {
+    "en": "Black screen by itself after 5 s",
+    "es": "Pantalla negra sola a los 5 s",
+    "zh": "5 秒后自动黑屏"
+  },
+  "Шумозаглушення телефона": {
+    "en": "Phone noise suppression",
+    "es": "Supresión de ruido del teléfono",
+    "zh": "手机降噪"
+  },
+  "Як увімкнути мікрофон, не відкриваючи застосунок": {
+    "en": "How to turn on the mic without opening the app",
+    "es": "Cómo activar el micro sin abrir la app",
+    "zh": "怎么不打开应用就开麦"
+  },
+  "Якщо голос тихий, спробуй «Голос». Якщо звучить як у робота — «Стандартний» і вимкни шумозаглушення тут: на ПК воно краще.": {
+    "en": "If your voice is quiet, try “Voice”. If it sounds robotic, go “Standard” and turn off noise suppression here: the PC does it better.",
+    "es": "Si tu voz se oye bajito, prueba «Voz». Si suena a robot, elige «Estándar» y apaga aquí la supresión de ruido: la PC lo hace mejor.",
+    "zh": "声音小就试试“人声”。听着像机器人就选“标准”，并关掉这里的降噪：电脑上的更好。"
+  },
+  "USB-з'єднання є, чекаю відповіді від MicBridge на ПК": {
+    "en": "USB link is up, waiting for MicBridge on the PC to answer",
+    "es": "Hay conexión USB, esperando respuesta de MicBridge en la PC",
+    "zh": "USB 已连接，等电脑上的 MicBridge 回应"
+  },
+  "{0} ({1}) не відповідає. Перевір, що MicBridge на ПК запущено і в ньому немає жовтого блоку «Ще кілька кліків».": {
+    "en": "{0} ({1}) isn't answering. Make sure MicBridge is running on the PC and there's no yellow “A few more clicks” block in it.",
+    "es": "{0} ({1}) no responde. Revisa que MicBridge esté abierto en la PC y que no tenga el bloque amarillo «Unos clics más».",
+    "zh": "{0}（{1}）没有回应。确认电脑上的 MicBridge 已经打开，而且里面没有黄色的“再点几下”提示。"
+  },
+  "{0} ще не сполучений з телефоном. На ПК з'явився QR-код — натисни «Сканувати QR» і наведи камеру.": {
+    "en": "{0} isn't paired with the phone yet. There's a QR code on the PC — tap “Scan QR code” and point the camera.",
+    "es": "{0} aún no está vinculada con el teléfono. En la PC hay un código QR: toca «Escanear código QR» y apunta la cámara.",
+    "zh": "{0} 还没和手机配对。电脑上出现了二维码——点“扫二维码”对准它。"
+  },
+  "Вибери ПК у режимі Wi‑Fi або онови MicBridge на ПК.": {
+    "en": "Pick a PC in Wi‑Fi mode or update MicBridge on the PC.",
+    "es": "Elige una PC en modo Wi‑Fi o actualiza MicBridge en la PC.",
+    "zh": "在 Wi‑Fi 模式下选电脑，或者更新电脑上的 MicBridge。"
+  },
+  "Кабель під'єднано, але MicBridge на ПК не відповідає. Відкрий програму на ПК.": {
+    "en": "The cable is plugged in, but MicBridge on the PC isn't answering. Open the app on the PC.",
+    "es": "El cable está conectado, pero MicBridge en la PC no responde. Abre la app en la PC.",
+    "zh": "数据线插好了，但电脑上的 MicBridge 没回应。在电脑上打开程序。"
+  },
+  "Кабель ще не працює. Перевір: на ПК відкрито MicBridge і в ньому написано «USB готовий»; на телефоні увімкнено «Налагодження по USB» і дозволено цей ПК.": {
+    "en": "Cable isn't working yet. Check: MicBridge is open on the PC and says “USB ready”; “USB debugging” is on and this PC is allowed on the phone.",
+    "es": "El cable aún no funciona. Revisa: MicBridge está abierto en la PC y dice «USB listo»; en el teléfono está activada la «Depuración por USB» y esta PC tiene permiso.",
+    "zh": "数据线还不能用。检查一下：电脑上的 MicBridge 已打开并显示“USB 就绪”；手机上开了“USB 调试”并允许了这台电脑。"
+  },
+  "Не вдалося відкрити мікрофон. Можливо, його зайняла інша програма.": {
+    "en": "Couldn't open the mic. Another app might be using it.",
+    "es": "No se pudo abrir el micro. Quizá otra app lo está usando.",
+    "zh": "打不开麦克风，可能被别的应用占用了。"
+  },
+  "Не вдалося зв'язатися з {0}": {
+    "en": "Couldn't reach {0}",
+    "es": "No se pudo contactar con {0}",
+    "zh": "连不上 {0}"
+  },
+  "ПК не впізнав цей телефон: мабуть, на ПК скинули ключ. Відскануй QR-код ще раз.": {
+    "en": "The PC didn't recognize this phone: the key was probably reset on the PC. Scan the QR code again.",
+    "es": "La PC no reconoció este teléfono: seguramente se restableció la clave en la PC. Escanea el código QR otra vez.",
+    "zh": "电脑没认出这台手机：可能电脑上重置了密钥。重新扫一下二维码。"
+  },
+  "Помилка запису: {0}. Пробую ще раз…": {
+    "en": "Recording error: {0}. Trying again…",
+    "es": "Error de grabación: {0}. Probando otra vez…",
+    "zh": "录音出错：{0}。正在重试…"
+  },
+  "Спершу сполучи телефон з ПК: відскануй QR-код у програмі MicBridge на комп'ютері.": {
+    "en": "Pair the phone with the PC first: scan the QR code in MicBridge on the computer.",
+    "es": "Primero vincula el teléfono con la PC: escanea el código QR de MicBridge en la computadora.",
+    "zh": "先把手机和电脑配对：扫一下电脑上 MicBridge 里的二维码。"
+  },
+  "Цей ПК": {
+    "en": "This PC",
+    "es": "Esta PC",
+    "zh": "这台电脑"
+  },
+  "Цей ПК не пройшов перевірку. Відскануй його QR-код ще раз.": {
+    "en": "This PC failed the check. Scan its QR code again.",
+    "es": "Esta PC no pasó la verificación. Escanea su código QR otra vez.",
+    "zh": "这台电脑没通过验证。重新扫一下它的二维码。"
+  },
+  "Шукаю {0} у мережі…": {
+    "en": "Looking for {0} on the network…",
+    "es": "Buscando {0} en la red…",
+    "zh": "正在网络中寻找 {0}…"
+  },
+  "Мікрофон вимкнено": {
+    "en": "Mic's off",
+    "es": "Micro apagado",
+    "zh": "已闭麦"
+  },
+  "Показується, поки телефон працює як мікрофон": {
+    "en": "Shown while the phone works as a mic",
+    "es": "Se muestra mientras el teléfono funciona como micro",
+    "zh": "手机当麦克风时显示"
+  },
+  "Підключаюся до ПК…": {
+    "en": "Connecting to the PC…",
+    "es": "Conectando a la PC…",
+    "zh": "正在连接电脑…"
+  },
+  "Транслюю на {0}": {
+    "en": "Live on {0}",
+    "es": "En vivo en {0}",
+    "zh": "正在向 {0} 开麦"
+  },
+  "Трансляція мікрофона": {
+    "en": "Mic streaming",
+    "es": "Transmisión del micro",
+    "zh": "麦克风传输"
+  },
+  "Через USB": {
+    "en": "Via USB",
+    "es": "Por USB",
+    "zh": "通过 USB"
+  },
+  "Через Wi‑Fi": {
+    "en": "Via Wi‑Fi",
+    "es": "Por Wi‑Fi",
+    "zh": "通过 Wi‑Fi"
+  },
+  "Як у Windows ({0})": {
+    "en": "Match Windows ({0})",
+    "es": "Como Windows ({0})",
+    "zh": "跟随 Windows（{0}）"
+  },
+  "Вийти": {
+    "en": "Quit",
+    "es": "Salir",
+    "zh": "退出"
+  },
+  "Відкрити MicBridge": {
+    "en": "Open MicBridge",
+    "es": "Abrir MicBridge",
+    "zh": "打开 MicBridge"
+  },
+  "Телефон як мікрофон для ПК.": {
+    "en": "Your phone as a mic for your PC.",
+    "es": "Tu teléfono como micro para la PC.",
+    "zh": "把手机当成电脑麦克风。"
+  },
+  "GitHub відповів {0}": {
+    "en": "GitHub replied {0}",
+    "es": "GitHub respondió {0}",
+    "zh": "GitHub 返回了 {0}"
+  },
+  "контрольна сума не збігається": {
+    "en": "the checksum doesn't match",
+    "es": "la suma de verificación no coincide",
+    "zh": "校验和不一致"
+  },
+  "немає посилання": {
+    "en": "no link",
+    "es": "no hay enlace",
+    "zh": "没有链接"
+  },
+  "файл завантажився не повністю": {
+    "en": "the file didn't fully download",
+    "es": "el archivo no se descargó completo",
+    "zh": "文件没下载完整"
+  },
+  "сервер відповів {0}": {
+    "en": "the server replied {0}",
+    "es": "el servidor respondió {0}",
+    "zh": "服务器返回了 {0}"
+  }
+}

@@ -13,14 +13,17 @@ public sealed class ThemeOption : ObservableObject
 
     public ThemeInfo Info { get; }
     public string Id => Info.Id;
-    public string Name => Info.Name;
-    public string Tag => Info.Tag;
+    public string Name => Tr.T(Info.Name);
+    public string Tag => Tr.T(Info.Tag);
 
     private bool _isSelected;
     public bool IsSelected { get => _isSelected; set => Set(ref _isSelected, value); }
 }
 
 /// <summary>One question in Help, with its steps.</summary>
+/// <summary>A language in the picker.</summary>
+public sealed record LanguageOption(string Tag, string Name);
+
 public sealed record FaqItem(string Question, string[] Steps)
 {
     public string StepsText => string.Join("\n", System.Linq.Enumerable.Select(Steps, (s, i) => $"{i + 1}.  {s}"));

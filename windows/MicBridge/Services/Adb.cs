@@ -108,7 +108,7 @@ public static class Adb
             StandardOutputEncoding = Encoding.UTF8,
             StandardErrorEncoding = Encoding.UTF8,
         };
-        using var p = Process.Start(psi) ?? throw new InvalidOperationException("adb не запустився");
+        using var p = Process.Start(psi) ?? throw new InvalidOperationException(Tr.T("adb не запустився"));
         Task<string> outTask = p.StandardOutput.ReadToEndAsync();
         Task<string> errTask = p.StandardError.ReadToEndAsync();
         using (var cts = new CancellationTokenSource(timeoutMs))
@@ -120,7 +120,7 @@ public static class Adb
             catch (OperationCanceledException)
             {
                 try { p.Kill(true); } catch (Exception) { }
-                throw new TimeoutException("adb не відповідає");
+                throw new TimeoutException(Tr.T("adb не відповідає"));
             }
         }
         await Task.WhenAny(Task.WhenAll(outTask, errTask), Task.Delay(1000));

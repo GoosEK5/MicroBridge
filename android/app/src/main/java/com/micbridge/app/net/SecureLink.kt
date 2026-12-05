@@ -9,6 +9,7 @@ import javax.crypto.Cipher
 import javax.crypto.Mac
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
+import com.micbridge.app.tr
 
 /**
  * The pairing key that the PC shows as a QR code (or as a 16-letter code).
@@ -45,7 +46,7 @@ data class PairingInfo(val key: PairingKey, val pcName: String, val hosts: List<
                 val key = PairingKey.fromCode(params["k"] ?: return null) ?: return null
                 PairingInfo(
                     key = key,
-                    pcName = params["n"].orEmpty().ifBlank { "ПК" },
+                    pcName = params["n"].orEmpty().ifBlank { tr("ПК") },
                     hosts = params["a"].orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() },
                     port = params["p"]?.toIntOrNull() ?: Protocol.DEFAULT_PORT,
                 )

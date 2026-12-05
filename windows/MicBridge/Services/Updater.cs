@@ -49,7 +49,7 @@ public static class Updater
         using var request = new HttpRequestMessage(HttpMethod.Get, Latest);
         request.Headers.Accept.ParseAdd("application/vnd.github+json");
         using HttpResponseMessage response = await Http.SendAsync(request);
-        if (!response.IsSuccessStatusCode) throw new HttpRequestException($"GitHub відповів {(int)response.StatusCode}");
+        if (!response.IsSuccessStatusCode) throw new HttpRequestException(Tr.T("GitHub відповів {0}", (int)response.StatusCode));
 
         using JsonDocument doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         JsonElement root = doc.RootElement;
@@ -70,7 +70,7 @@ public static class Updater
                 code.Value,
                 codename,
                 notes.Length > 800 ? notes[..800] + "…" : notes,
-                asset.GetProperty("browser_download_url").GetString() ?? throw new InvalidDataException("немає посилання"),
+                asset.GetProperty("browser_download_url").GetString() ?? throw new InvalidDataException(Tr.T("немає посилання")),
                 asset.TryGetProperty("size", out JsonElement s) ? s.GetInt64() : -1,
                 digest != null && digest.StartsWith("sha256:", StringComparison.Ordinal) ? digest[7..] : null);
         }
@@ -104,12 +104,12 @@ public static class Updater
             }
         }
 
-        if (release.Size > 0 && done != release.Size) throw new IOException("файл завантажився не повністю");
+        if (release.Size > 0 && done != release.Size) throw new IOException(Tr.T("файл завантажився не повністю"));
         string actual = Convert.ToHexString(sha.GetHashAndReset());
         if (release.Sha256 != null && !actual.Equals(release.Sha256, StringComparison.OrdinalIgnoreCase))
         {
             TryDelete(path);
-            throw new IOException("контрольна сума не збігається");
+            throw new IOException(Tr.T("контрольна сума не збігається"));
         }
         return path;
     }

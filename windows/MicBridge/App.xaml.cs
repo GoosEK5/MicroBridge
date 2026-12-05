@@ -54,11 +54,12 @@ public partial class App : Application
         base.OnStartup(e);
         DispatcherUnhandledException += (_, args) =>
         {
-            MessageBox.Show(args.Exception.Message, "MicBridge — помилка", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(args.Exception.Message, Tr.T("MicBridge — помилка"), MessageBoxButton.OK, MessageBoxImage.Error);
             args.Handled = true;
         };
 
         AppSettings settings = AppSettings.Load();
+        Translator.Instance.Apply(settings.Language); // before any text is made
         ThemeManager.Apply(settings.Theme);
         var vm = new MainViewModel(settings);
         var window = new MainWindow(vm);
