@@ -20,6 +20,8 @@ object Protocol {
     const val FRAME_SAMPLES = 480
     const val AUDIO_HEADER = 7
     const val FLAG_MUTED = 1
+    /** Audio flag: a call rings or goes on on the phone; the frames are silence. Older PCs just play it. */
+    const val FLAG_CALL = 2
     const val PC_FLAG_MUTED = 1
 
     /**

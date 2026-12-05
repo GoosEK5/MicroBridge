@@ -238,6 +238,7 @@ private fun PcChip(name: String, link: LinkState, onClick: () -> Unit) {
 
 private fun statusTexts(link: LinkState, muted: Boolean): Pair<String, String> = when {
     !link.streaming -> "Натисни, щоб почати" to "Звук піде на комп'ютер, щойно він відповість"
+    link.inCall -> "Дзвінок — мікрофон на паузі" to "Мелодію й розмову на комп'ютері не чути. Після дзвінка звук повернеться сам"
     link.status == LinkStatus.CONNECTED ->
         (if (muted) "Звук вимкнено" else "Тебе чути на комп'ютері") to
             ((if (link.viaUsb) "USB" else "Wi‑Fi") + (link.pingMs?.let { " · затримка $it мс" } ?: ""))

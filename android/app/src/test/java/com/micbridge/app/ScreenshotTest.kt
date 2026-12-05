@@ -35,7 +35,15 @@ class ScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private data class Shot(val name: String, val tab: Tab, val sub: Sub, val paired: Boolean, val live: Boolean, val ask: Boolean = false)
+    private data class Shot(
+        val name: String,
+        val tab: Tab,
+        val sub: Sub,
+        val paired: Boolean,
+        val live: Boolean,
+        val ask: Boolean = false,
+        val call: Boolean = false,
+    )
 
     private val shots = listOf(
         Shot("0-welcome", Tab.MIC, Sub.NONE, paired = false, live = false),
@@ -45,6 +53,7 @@ class ScreenshotTest {
         Shot("4-themes", Tab.SETTINGS, Sub.THEMES, paired = true, live = false),
         Shot("5-help", Tab.SETTINGS, Sub.HELP, paired = true, live = false),
         Shot("6-ask", Tab.MIC, Sub.NONE, paired = true, live = true, ask = true),
+        Shot("7-call", Tab.MIC, Sub.NONE, paired = true, live = true, call = true),
     )
 
     @Test
@@ -121,7 +130,7 @@ class ScreenshotTest {
         }
         AppState.bumpPairing()
         AppState.updateLink {
-            if (s.live) LinkState(streaming = true, status = LinkStatus.CONNECTED, pcName = "Ігровий ПК", target = "192.168.0.10", pingMs = 7)
+            if (s.live) LinkState(streaming = true, status = LinkStatus.CONNECTED, pcName = "Ігровий ПК", target = "192.168.0.10", pingMs = 7, inCall = s.call)
             else LinkState()
         }
         AppState.level.value = if (s.live) 0.62f else 0f

@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
+import android.media.AudioManager
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
@@ -38,6 +39,7 @@ import kotlin.math.log10
 class StreamEngine(private val context: Context) {
     private val settings = AppSettings(context)
     private val deviceName = buildDeviceName(context)
+    private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
 
     @Volatile private var running = false
     @Volatile private var transport: Transport? = null
@@ -70,6 +72,16 @@ class StreamEngine(private val context: Context) {
 
     // ---------------------------------------------------------------- capture
 
+    /** Waits until the next 10 ms frame is due, so silent frames go out at the same rate as real ones. */
+    private fun paceSilentFrame(next: Long): Long {
+        val frameNanos = 1_000_000_000L * Protocol.FRAME_SAMPLES / Protocol.SAMPLE_RATE
+        val now = System.nanoTime()
+        val due = if (next == 0L || now - next > 200_000_000L) now else next
+        val wait = due - now
+        if (wait > 0) Thread.sleep(wait / 1_000_000L, (wait % 1_000_000L).toInt())
+        return due + frameNanos
+    }
+
     private fun captureLoop() {
         Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
         val frame = ShortArray(Protocol.FRAME_SAMPLES)
@@ -88,31 +100,67 @@ class StreamEngine(private val context: Context) {
         var lastBatteryRead = 0L
         var peakAcc = 0
         var framesSinceLevel = 0
+        var inCall = false
+        var lastModeCheck = 0L
+        var callEndedAt = 0L
+        var nextSilentFrameAt = 0L
 
         try {
             while (running) {
                 try {
-                    if (recorder == null || configVersion != AppState.audioConfigVersion.value) {
-                        recorder?.release()
-                        recorder = null
-                        configVersion = AppState.audioConfigVersion.value
-                        recorder = Recorder.open(context, settings)
-                        if (recorder == null) {
-                            AppState.updateLink {
-                                if (running) it.copy(hint = "Не вдалося відкрити мікрофон. Можливо, його зайняла інша програма.") else it
-                            }
-                            sleep(1000)
-                            continue
+                    // A phone or Telegram call (or one ringing): Android gives it the microphone. Let go of it
+                    // completely, so MicBridge never competes with the call, and send silence marked
+                    // "call", so the PC says why and the link stays up. Back by itself afterwards.
+                    val modeNow = SystemClock.elapsedRealtime()
+                    if (modeNow - lastModeCheck >= 250) {
+                        lastModeCheck = modeNow
+                        val calling = (audioManager?.mode ?: AudioManager.MODE_NORMAL) > AudioManager.MODE_NORMAL
+                        if (calling != inCall) {
+                            inCall = calling
+                            if (!calling) callEndedAt = modeNow
+                            AppState.updateLink { if (running) it.copy(inCall = calling) else it }
                         }
                     }
-                    val rec = recorder ?: continue
 
-                    val n = rec.read(frame)
-                    if (n <= 0) {
-                        rec.release()
-                        recorder = null
-                        sleep(200)
-                        continue
+                    val n: Int
+                    if (inCall) {
+                        if (recorder != null) {
+                            recorder?.release()
+                            recorder = null
+                            configVersion = -1 // reopen after the call
+                        }
+                        nextSilentFrameAt = paceSilentFrame(nextSilentFrameAt)
+                        Arrays.fill(frame, 0.toShort())
+                        n = Protocol.FRAME_SAMPLES
+                    } else {
+                        nextSilentFrameAt = 0L
+                        // the phone app needs a moment to let go of the microphone after a call
+                        if (SystemClock.elapsedRealtime() - callEndedAt < 600) {
+                            sleep(50)
+                            continue
+                        }
+                        if (recorder == null || configVersion != AppState.audioConfigVersion.value) {
+                            recorder?.release()
+                            recorder = null
+                            configVersion = AppState.audioConfigVersion.value
+                            recorder = Recorder.open(context, settings)
+                            if (recorder == null) {
+                                AppState.updateLink {
+                                    if (running) it.copy(hint = "Не вдалося відкрити мікрофон. Можливо, його зайняла інша програма.") else it
+                                }
+                                sleep(1000)
+                                continue
+                            }
+                        }
+                        val rec = recorder ?: continue
+
+                        n = rec.read(frame)
+                        if (n <= 0) {
+                            rec.release()
+                            recorder = null
+                            sleep(200)
+                            continue
+                        }
                     }
 
                     // level meter (throttled to ~33 updates per second)
@@ -155,7 +203,8 @@ class StreamEngine(private val context: Context) {
                                 if (muted) Arrays.fill(frame, 0, n, 0.toShort())
                                 // Wi‑Fi loses packets now and then; a cable (TCP) never does
                                 val withBackup = pcRebuildsLoss && t !is TcpTransport
-                                Protocol.writeAudioHeader(packet, seq++, if (muted) Protocol.FLAG_MUTED else 0)
+                                val audioFlags = (if (muted) Protocol.FLAG_MUTED else 0) or (if (inCall) Protocol.FLAG_CALL else 0)
+                                Protocol.writeAudioHeader(packet, seq++, audioFlags)
                                 var o = Protocol.AUDIO_HEADER
                                 if (withBackup) {
                                     packet[1] = Protocol.T_AUDIO_RED

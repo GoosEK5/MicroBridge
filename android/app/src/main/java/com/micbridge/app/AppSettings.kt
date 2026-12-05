@@ -127,6 +127,11 @@ class AppSettings(context: Context) {
         get() = prefs.getBoolean("autoBlack", false)
         set(value) = prefs.edit().putBoolean("autoBlack", value).apply()
 
+    /** Buzz when the link to the PC drops in the middle of streaming (and once when it is back). */
+    var warnWhenPcLost: Boolean
+        get() = prefs.getBoolean("warnWhenPcLost", true)
+        set(value) = prefs.edit().putBoolean("warnWhenPcLost", value).apply()
+
     /** When the app last looked for an update (ms since epoch). */
     var lastUpdateCheck: Long
         get() = prefs.getLong("lastUpdateCheck", 0L)

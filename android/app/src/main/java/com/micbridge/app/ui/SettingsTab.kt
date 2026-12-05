@@ -39,6 +39,7 @@ import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Palette as PaletteIcon
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -88,6 +89,7 @@ fun SettingsTab(
     var noiseSuppression by remember { mutableStateOf(settings.noiseSuppression) }
     var autoGain by remember { mutableStateOf(settings.autoGain) }
     var autoBlack by remember { mutableStateOf(settings.autoBlackScreen) }
+    var warnPcLost by remember { mutableStateOf(settings.warnWhenPcLost) }
     var askUninstall by remember { mutableStateOf(false) }
     var tileMessage by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
@@ -121,6 +123,18 @@ fun SettingsTab(
                 ThemedToggle(autoBlack) {
                     autoBlack = it
                     settings.autoBlackScreen = it
+                }
+            }
+        }
+        Group("Зв'язок") {
+            ListRow(
+                "Вібрувати, якщо ПК зник",
+                Icons.Rounded.Vibration,
+                subtitle = "Двічі — зв'язок обірвався, раз — знову є. Під час дзвінків мікрофон сам стає на паузу",
+            ) {
+                ThemedToggle(warnPcLost) {
+                    warnPcLost = it
+                    settings.warnWhenPcLost = it
                 }
             }
         }
@@ -432,6 +446,11 @@ val Faq: List<Pair<String, List<String>>> = listOf(
         "У Налаштуваннях натисни «Плитка в шторці» → «Додати» (або додай плитку «MicBridge» у шторку вручну).",
         "Потягни шторку й натисни «MicBridge» — мікрофон увімкнеться для останнього ПК.",
         "Ще один дотик вимикає; довге натискання відкриває застосунок.",
+    ),
+    "Що буде, якщо мені подзвонять" to listOf(
+        "Поки телефон дзвонить і поки триває розмова (звичайна чи в Telegram), MicBridge ставить мікрофон на паузу: на комп'ютері тиша, мелодію й розмову там не чути.",
+        "Комп'ютер показує «Дзвінок на телефоні».",
+        "Після дзвінка звук повертається сам, нічого натискати не треба.",
     ),
     "Як змінити тему одразу на обох" to listOf(
         "Під'єднай телефон до ПК і вибери тему на будь-якому з них.",

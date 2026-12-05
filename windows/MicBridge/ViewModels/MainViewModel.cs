@@ -40,6 +40,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private long _prevLost;
     private long _prevRecovered;
     private volatile bool _phoneMutedFlag;
+    private volatile bool _phoneCallFlag;
     private string _connAddress = "";
 
     public MainViewModel(AppSettings settings)
@@ -54,6 +55,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _monitor = settings.Monitor;
         _autoUsb = settings.AutoUsb;
         _closeToTray = settings.CloseToTray;
+        _warnWhenMicLost = settings.WarnWhenMicLost;
         _startMinimized = settings.StartMinimized;
         _autostart = SystemIntegration.IsAutostartEnabled();
         _theme = ThemeManager.Normalize(settings.Theme);
@@ -100,7 +102,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         });
 
         _server.Connected += info => _ui.InvokeAsync(() => OnConnected(info));
-        _server.Disconnected += () => _ui.InvokeAsync(OnDisconnected);
+        _server.Disconnected += unexpected => _ui.InvokeAsync(() => OnDisconnected(unexpected));
         _server.AudioReceived += OnAudio;
         _server.BatteryReceived += (level, charging) => _ui.InvokeAsync(() => UpdateBattery(level, charging));
         _server.PrefReceived += (key, value) => _ui.InvokeAsync(() => OnPrefFromPhone(key, value));
@@ -279,10 +281,11 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         ? "MicBridge — мікрофон вимкнено"
         : IsConnected ? $"MicBridge — {StatusTitle}" : "MicBridge — чекаю на телефон";
 
-    private void OnAudio(ReadOnlySpan<byte> pcm, bool phoneMuted)
+    private void OnAudio(ReadOnlySpan<byte> pcm, byte flags)
     {
         _audio.PushPcm(pcm);
-        _phoneMutedFlag = phoneMuted;
+        _phoneMutedFlag = (flags & Protocol.FlagMuted) != 0;
+        _phoneCallFlag = (flags & Protocol.FlagCall) != 0;
     }
 
     private void OnConnected(ClientInfo info)
@@ -313,10 +316,62 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _connAddress = info.Address;
         _phoneName = info.Name;
         UpdateConnectionTexts();
+        if (_lostUnexpectedly)
+        {
+            _lostUnexpectedly = false;
+            if (_warnWhenMicLost) Notify?.Invoke("Телефон знову на зв'язку — тебе чути.");
+        }
     }
 
-    private void OnDisconnected()
+    // ================================================================== warnings: phone vanished, call on the phone
+
+    private bool _lostUnexpectedly;
+    private DateTime _lastLostWarning = DateTime.MinValue;
+
+    private bool _warnWhenMicLost;
+    public bool WarnWhenMicLost
     {
+        get => _warnWhenMicLost;
+        set
+        {
+            if (!Set(ref _warnWhenMicLost, value)) return;
+            _s.WarnWhenMicLost = value;
+            ScheduleSave();
+        }
+    }
+
+    /// <summary>The phone vanished mid-stream (Wi‑Fi gone, battery dead, cable pulled): say so out loud.</summary>
+    private void WarnMicLost()
+    {
+        _lostUnexpectedly = true;
+        if (!_warnWhenMicLost || IsMuted) return;
+        // a flapping network must not turn into a stream of notifications
+        if ((DateTime.UtcNow - _lastLostWarning).TotalSeconds < 30) return;
+        _lastLostWarning = DateTime.UtcNow;
+        Notify?.Invoke("Телефон відключився — тебе зараз не чути. MicBridge під'єднає його сам, щойно телефон з'явиться.");
+        try { System.Media.SystemSounds.Exclamation.Play(); }
+        catch (Exception) { /* no sound device */ }
+    }
+
+    private bool _phoneInCall;
+    /// <summary>A call rings or goes on on the phone: it sends silence and comes back by itself afterwards.</summary>
+    public bool PhoneInCall
+    {
+        get => _phoneInCall;
+        private set
+        {
+            if (!Set(ref _phoneInCall, value)) return;
+            if (value && _warnWhenMicLost && !IsMuted)
+                Notify?.Invoke("На телефоні дзвінок — мікрофон на паузі. Після дзвінка звук повернеться сам.");
+            UpdateConnectionTexts();
+            RaiseSummary();
+        }
+    }
+
+    private void OnDisconnected(bool unexpected)
+    {
+        if (unexpected && IsConnected) WarnMicLost();
+        PhoneInCall = false;
         IsConnected = false;
         PhoneMuted = false;
         PhoneBattery = null;
@@ -334,8 +389,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         if (IsConnected)
         {
             StatusTitle = string.IsNullOrWhiteSpace(_phoneName) ? "Телефон підключено" : _phoneName;
-            StatusSubtitle = (IsUsbConnection ? "Підключено через USB" : $"Підключено через Wi‑Fi · {_connAddress}") +
-                             (_connSecure ? " · зашифровано" : "");
+            StatusSubtitle = PhoneInCall
+                ? "На телефоні дзвінок — мікрофон на паузі, після дзвінка звук повернеться сам"
+                : (IsUsbConnection ? "Підключено через USB" : $"Підключено через Wi‑Fi · {_connAddress}") +
+                  (_connSecure ? " · зашифровано" : "");
             ConnectionBadge = IsUsbConnection ? "USB" : "Wi‑Fi";
         }
         else
@@ -375,6 +432,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         LevelRemainder = 1 - _shownLevel;
         GateOpen = _audio.Dsp.GateOpen;
         PhoneMuted = IsConnected && _phoneMutedFlag && !IsMuted;
+        PhoneInCall = IsConnected && _phoneCallFlag;
         if (db > _secondPeakDb) _secondPeakDb = db;
 
         if (++_statsTick >= 30)
@@ -818,7 +876,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _secondPeakDb = -120;
         if (DateTime.UtcNow < _resetNoteUntil) return;
 
-        bool listening = IsConnected && !IsMuted && !PhoneMuted;
+        bool listening = IsConnected && !IsMuted && !PhoneMuted && !PhoneInCall;
         if (!listening)
         {
             _peaks.Clear();
@@ -1418,6 +1476,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         {
             if (IsMuted) return "Звук вимкнено";
             if (!IsConnected) return ShowWelcome ? "Не сполучено · скануй QR" : "Не під'єднано";
+            if (PhoneInCall) return "Дзвінок — пауза";
             string how = IsUsbConnection ? "USB" : "Wi‑Fi";
             return _batteryLevel >= 0 ? $"{how} · {_batteryLevel} %" : how;
         }
@@ -1425,6 +1484,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public string StatusPill => IsMuted ? "Звук вимкнено"
         : !IsConnected ? "Чекаю"
+        : PhoneInCall ? "Дзвінок на телефоні"
         : PhoneMuted ? "Вимкнено на телефоні"
         : "Тебе чути";
 
@@ -1493,6 +1553,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             "На телефоні: Налаштування → «Плитка в шторці» → «Додати».",
             "Потягни шторку й натисни «MicBridge» — мікрофон увімкнеться для останнього ПК.",
             "Ще один дотик вимикає; довге натискання відкриває застосунок.",
+        }),
+        new FaqItem("Що буде, якщо мені подзвонять", new[]
+        {
+            "Поки телефон дзвонить і поки триває розмова (звичайна чи в Telegram), MicBridge ставить мікрофон на паузу: на ПК тиша, мелодію й розмову там не чути.",
+            "ПК показує «Дзвінок на телефоні» і надсилає сповіщення.",
+            "Після дзвінка звук повертається сам, нічого натискати не треба.",
         }),
         new FaqItem("Як змінити тему одразу на обох", new[]
         {

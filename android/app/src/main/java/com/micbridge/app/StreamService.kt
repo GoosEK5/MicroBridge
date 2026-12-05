@@ -9,8 +9,12 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.net.wifi.WifiManager
+import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -65,18 +69,30 @@ class StreamService : Service() {
         engine = StreamEngine(applicationContext).also { it.start() }
         MicTileService.refresh(this)
 
+        val settings = AppSettings(applicationContext)
+        var lastStatus = LinkStatus.CONNECTING
+        var lostPc = false
         observeJob = scope.launch {
             combine(AppState.link, AppState.muted) { link, muted -> link to muted }
                 .distinctUntilChanged { a, b ->
                     a.first.status == b.first.status &&
                         a.first.pcName == b.first.pcName &&
                         a.first.viaUsb == b.first.viaUsb &&
+                        a.first.inCall == b.first.inCall &&
                         a.second == b.second
                 }
                 .collect { (link, muted) ->
-                    if (engine != null) {
-                        notificationManager().notify(NOTIFICATION_ID, buildNotification(link, muted))
+                    if (engine == null) return@collect
+                    notificationManager().notify(NOTIFICATION_ID, buildNotification(link, muted))
+                    // You may be talking with the phone in a pocket: feel it when the PC is gone, and when it is back.
+                    if (lastStatus == LinkStatus.CONNECTED && link.status == LinkStatus.CONNECTING) {
+                        lostPc = true
+                        if (settings.warnWhenPcLost) buzz(longArrayOf(0, 140, 110, 140))
+                    } else if (lostPc && link.status == LinkStatus.CONNECTED) {
+                        lostPc = false
+                        if (settings.warnWhenPcLost) buzz(longArrayOf(0, 60))
                     }
+                    lastStatus = link.status
                 }
         }
     }
@@ -152,6 +168,20 @@ class StreamService : Service() {
 
     private fun notificationManager() = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
+    private fun buzz(pattern: LongArray) {
+        try {
+            val vibrator = if (Build.VERSION.SDK_INT >= 31) {
+                getSystemService(VibratorManager::class.java)?.defaultVibrator
+            } else {
+                @Suppress("DEPRECATION")
+                getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+            }
+            if (vibrator?.hasVibrator() == true) vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1))
+        } catch (e: Exception) {
+            // no vibration: the notification still tells
+        }
+    }
+
     private fun buildNotification(link: LinkState, muted: Boolean): Notification {
         val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         val open = PendingIntent.getActivity(
@@ -167,11 +197,13 @@ class StreamService : Service() {
         )
 
         val title = when {
+            link.inCall -> "Дзвінок — мікрофон на паузі"
             muted -> "Мікрофон вимкнено"
             link.status == LinkStatus.CONNECTED -> "Транслюю на ${link.pcName ?: "ПК"}"
             else -> "Підключаюся до ПК…"
         }
         val text = when {
+            link.inCall -> "Після дзвінка звук повернеться сам"
             link.status == LinkStatus.CONNECTED -> if (link.viaUsb) "Через USB" else "Через Wi‑Fi"
             else -> link.hint ?: "Шукаю MicBridge на комп'ютері"
         }

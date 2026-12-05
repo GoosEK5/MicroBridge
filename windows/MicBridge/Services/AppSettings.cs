@@ -16,6 +16,8 @@ public sealed class AppSettings
     public bool AutoUsb { get; set; } = true;
     public string? AdbPath { get; set; }
     public bool CloseToTray { get; set; } = true;
+    /// <summary>A Windows notification (and sound) when the phone vanishes or a call starts on it.</summary>
+    public bool WarnWhenMicLost { get; set; } = true;
     public bool StartMinimized { get; set; }
     public bool TrayHintShown { get; set; }
     /// <summary>Theme id, shared with the phone (dark, light, xmas, summer, indigo, glass, aero, amber, olive, navy, pixel).</summary>

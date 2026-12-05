@@ -7,7 +7,8 @@ using System.Threading;
 
 namespace MicBridge.Net;
 
-public delegate void AudioReceivedHandler(ReadOnlySpan<byte> pcm, bool phoneMuted);
+/// <summary>PCM16 audio and the phone's audio flags (Protocol.FlagMuted, Protocol.FlagCall).</summary>
+public delegate void AudioReceivedHandler(ReadOnlySpan<byte> pcm, byte flags);
 
 public sealed record ClientInfo(string Name, bool IsUsb, string Address, bool Secure);
 
@@ -95,7 +96,8 @@ public sealed class NetServer : IDisposable
     private long _recovered;
 
     public event Action<ClientInfo>? Connected;
-    public event Action? Disconnected;
+    /// <summary>The phone left; true when it vanished (timeout, cable pulled) rather than said goodbye.</summary>
+    public event Action<bool>? Disconnected;
     public event AudioReceivedHandler? AudioReceived;
 
     /// <summary>Battery of the active phone: 0–100 % (255 = unknown) and whether it is charging.</summary>
@@ -133,7 +135,7 @@ public sealed class NetServer : IDisposable
             wasActive = _active != null;
             _active = null;
         }
-        if (wasActive) Disconnected?.Invoke();
+        if (wasActive) Disconnected?.Invoke(false);
     }
 
     /// <summary>Tells the active phone that the shared mute switch changed here (sent twice, it is tiny).</summary>
@@ -312,7 +314,7 @@ public sealed class NetServer : IDisposable
                 if (wasActive) _active = null;
                 if (_sessions.Remove(ch, out SecureSession? gone)) gone.Dispose();
             }
-            if (wasActive) Disconnected?.Invoke();
+            if (wasActive) Disconnected?.Invoke(true); // the cable link closed without a goodbye
         }
     }
 
@@ -436,7 +438,7 @@ public sealed class NetServer : IDisposable
             case Protocol.TAudio:
                 if (p.Length <= Protocol.AudioHeader || !IsActiveOrClaim(ch)) break;
                 if (SequenceGap(Protocol.AudioSeq(p)) < 0) break;
-                AudioReceived?.Invoke(p.Slice(Protocol.AudioHeader), (p[6] & Protocol.FlagMuted) != 0);
+                AudioReceived?.Invoke(p.Slice(Protocol.AudioHeader), p[6]);
                 break;
 
             case Protocol.TAudioRed:
@@ -447,15 +449,15 @@ public sealed class NetServer : IDisposable
                 if (pcmStart >= p.Length) break;
                 int gap = SequenceGap(Protocol.AudioSeq(p));
                 if (gap < 0) break;
-                bool phoneMuted = (p[6] & Protocol.FlagMuted) != 0;
+                byte audioFlags = p[6];
                 if (gap == 1 && backupLength > 0)
                 {
                     // exactly the previous packet went missing: its backup rides in this one
                     Interlocked.Decrement(ref _lost);
                     Interlocked.Increment(ref _recovered);
-                    AudioReceived?.Invoke(Protocol.DecodeBackup(p.Slice(Protocol.AudioHeader + 2, backupLength)), phoneMuted);
+                    AudioReceived?.Invoke(Protocol.DecodeBackup(p.Slice(Protocol.AudioHeader + 2, backupLength)), audioFlags);
                 }
-                AudioReceived?.Invoke(p.Slice(pcmStart), phoneMuted);
+                AudioReceived?.Invoke(p.Slice(pcmStart), audioFlags);
                 break;
             }
 
@@ -484,7 +486,7 @@ public sealed class NetServer : IDisposable
                     was = Equals(_active, ch);
                     if (was) _active = null;
                 }
-                if (was) Disconnected?.Invoke();
+                if (was) Disconnected?.Invoke(false); // the phone stopped on purpose
                 break;
         }
     }
@@ -601,7 +603,7 @@ public sealed class NetServer : IDisposable
                 timedOut = true;
             }
         }
-        if (timedOut) Disconnected?.Invoke();
+        if (timedOut) Disconnected?.Invoke(true);
     }
 
     private static void StartThread(string name, ThreadStart body)

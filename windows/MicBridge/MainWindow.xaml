@@ -1078,6 +1078,14 @@
                                         </StackPanel>
                                     </CheckBox>
                                     <Border Style="{StaticResource Divider}" />
+                                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding WarnWhenMicLost}">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Title}" Text="Попереджати, коли мікрофон зникає" />
+                                            <TextBlock Style="{StaticResource Body}" FontSize="12"
+                                                       Text="Сповіщення й звук Windows, якщо телефон несподівано відключився, і сповіщення, коли на ньому почався дзвінок." />
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <Border Style="{StaticResource Divider}" />
                                     <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AutoUpdate}">
                                         <StackPanel>
                                             <TextBlock Style="{StaticResource Title}" Text="Оновлюватися автоматично" />

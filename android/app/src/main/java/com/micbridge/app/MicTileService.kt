@@ -74,6 +74,7 @@ class MicTileService : TileService() {
         tile.icon = Icon.createWithResource(this, R.drawable.ic_tile_mic)
         tile.subtitle = when {
             !link.streaming -> "Вимкнено"
+            link.inCall -> "Дзвінок — пауза"
             muted -> "Звук вимкнено"
             link.status == LinkStatus.CONNECTED -> link.pcName ?: "Тебе чути"
             else -> "Шукаю ПК…"

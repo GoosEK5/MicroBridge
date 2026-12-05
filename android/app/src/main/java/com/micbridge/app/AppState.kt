@@ -15,6 +15,8 @@ data class LinkState(
     val viaUsb: Boolean = false,
     val pingMs: Int? = null,
     val hint: String? = null,
+    /** A call rings or goes on: the microphone is paused and comes back by itself afterwards. */
+    val inCall: Boolean = false,
 )
 
 /** A setting changed on the PC that should change here too. */

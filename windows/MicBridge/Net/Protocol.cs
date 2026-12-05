@@ -18,6 +18,8 @@ public static class Protocol
     public const int SampleRate = 48000;
     public const int AudioHeader = 7;
     public const byte FlagMuted = 1;
+    /// <summary>Audio flag: a call is ringing or going on on the phone; the frames are silence.</summary>
+    public const byte FlagCall = 2;
 
     public const byte TDiscover = 1;
     public const byte TDiscoverReply = 2;
