@@ -54,6 +54,10 @@ internal static class SelfTest
                 code = 1;
             }
 
+            // Opus (3.0): packets made by the phone's encoder (Concentus Java, the settings of OpusFrames.kt)
+            // must decode here to the same 440 Hz tone; lost frames must be concealed without errors
+            if (!OpusCheck(log)) code = 1;
+
             Motion.TestMode = true; // still pictures; the connect shots below freeze each effect a third of the way
             ThemeManager.Apply(ThemeManager.Default);
             var vm = new MainViewModel(new AppSettings());
@@ -129,6 +133,96 @@ internal static class SelfTest
         }
         File.WriteAllText(Path.Combine(folder, "selftest.txt"), (code == 0 ? "OK\n" : "FAILED\n") + log);
         Environment.Exit(code);
+    }
+
+    /// <summary>A 440 Hz tone, amplitude 8000, encoded on the phone side (Java) in 40 frames of 10 ms.</summary>
+    private static readonly string[] PhoneOpus =
+    {
+        "8Ho03YiRz7vnimNUqBxSe/c74atfHJDiA/TPQmHDCCxj0WHlKL4f4PoKdlRzxSr6Xj7lXTueFrguoctQZmdy88pEOfQHB+Y3Z8tLx7jDFietijTWGrr4lV6aJu815rwywlsp4kqToc6QnoDu6lBF/8JMhg1/NOsdxoM=",
+        "8GMStLdLpcPikuoIr1woW6k4NzNr1GkhbR+v5NOj9QYH1HQL5XprunEkW5cLGvoFEJFYBtY0HIlOe5DAzaCs3M57ajSlIw==",
+        "8GL7OgUxPTAXjQu06YLgALatIRz2Fxxb7/pKztelZF+2WzwgTYOpVSHOMQ7KFsUlbA2b9Q4I9fYGDMcVdoDA0ehFk9U1",
+        "8AhRZtFfGfJoezd2JsCZg+y31Eh6JG4YAU5SUdt+V+VfpnjbDD8tPYARJjv58/EbZL+/dFPZJ61KDW9lBV0txj6Bag==",
+        "8BI69M0QwG8YigTugakLQwF54PXXY2T/cpx8ruf1023HhL5BcL7zRMlJW8HGEZhyTXjfohxRkGyH9sjQgGtws5TqdPQPQMs0/OB1kaM=",
+        "8BJHFu+Yhx8SeZyDi1QVHupYTar/Nsbh5JGt3dWoGwV4EHwMpQrsgnplDxqd5ZUxpzqJ6D+N/zithFOibBJj63iNJdsRPfGAIa7NkhjFh5Lp",
+        "8BKtbVG1gjz/w3fueKjjpylXuxJMq3sFPprroXOiNtA5b2JL/HqBzBkh4gZu8zX6ciTzEwvkVTqG109WBRaCgJ0zXmWIqSfyIRKq/6YOlfs9",
+        "8BKmg9LwC+QurctHERwNrNpOKSnEsmxlsftkdRNsn5WfheJEJvbI/GrWaOTyNqypraZXnNZ//l0KNn2qYHSw1ssEHG5ik8wkH9/eNLpm0I4F",
+        "8AhRZsvh4YYj7+2D4JcuObVzPLmJ6D0ge5XeyBuyZ05dKMoOIlS5OGiQxR5irCMa9lz4Qvex8VV4sc+mt71aoiOCmNc05eheFwC8mmwafwFj",
+        "8BI68s03YPaPZ3ZkXQRxoBYxk/7Dzh4ltOcompJU762OMeEII8pzw+rU3z9Z2DOQu/Fnt1TZthlHF6MEmmRF0Q1sJ35QWuS0K8kbQJgQNZGq",
+        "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",
+    };
+
+    private static bool OpusCheck(StringBuilder log)
+    {
+        try
+        {
+            var rx = new MicBridge.Net.OpusReceiver();
+            double sum = 0;
+            int count = 0, crossings = 0;
+            short prev = 0;
+            for (int f = 0; f < PhoneOpus.Length; f++)
+            {
+                ReadOnlySpan<byte> pcm = rx.Decode(Convert.FromBase64String(PhoneOpus[f]));
+                if (pcm.Length != 960)
+                {
+                    log.AppendLine($"FAILED: Opus frame {f} gave {pcm.Length} bytes");
+                    return false;
+                }
+                if (f < 10) continue; // the decoder settles in
+                for (int i = 0; i < pcm.Length; i += 2)
+                {
+                    short s = (short)(pcm[i] | (pcm[i + 1] << 8));
+                    sum += (double)s * s;
+                    count++;
+                    if ((prev < 0) != (s < 0)) crossings++;
+                    prev = s;
+                }
+            }
+            double rms = Math.Sqrt(sum / count);
+            double perSecond = crossings / (count / 48000.0);
+            // the phone's own decoder gave rms 5650 and 880 crossings a second
+            bool tone = Math.Abs(rms - 5650) < 5650 * 0.03 && Math.Abs(perSecond - 880) < 880 * 0.02;
+            int concealed = rx.Conceal().Length + rx.Conceal().Length;
+            int after = rx.Decode(Convert.FromBase64String(PhoneOpus[^1])).Length;
+            rx.Reset();
+            int fresh = rx.Decode(Convert.FromBase64String(PhoneOpus[0])).Length;
+            bool ok = tone && concealed == 1920 && after == 960 && fresh == 960;
+            log.AppendLine($"Opus: rms {rms:0}, {perSecond:0} crossings/s, concealment {concealed} bytes{(ok ? "" : " — FAILED")}");
+            return ok;
+        }
+        catch (Exception e)
+        {
+            log.AppendLine($"FAILED: Opus — {e.GetType().Name}: {e.Message}");
+            return false;
+        }
     }
 
     /// <summary>

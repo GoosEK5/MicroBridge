@@ -17,6 +17,8 @@ val versionParts = appVersion.split(".").map { it.toInt() }
 val codenameLiteral = appCodename.map { if (it.code < 128) it.toString() else "\\u%04x".format(it.code) }.joinToString("")
 
 android {
+    // Opus (Concentus, pure Java, BSD): see third_party/concentus
+    sourceSets["main"].java.srcDir("../third_party/concentus/src")
     namespace = "com.micbridge.app"
     compileSdk = 35
 

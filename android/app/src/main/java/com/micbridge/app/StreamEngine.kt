@@ -17,6 +17,7 @@ import android.os.Process
 import android.os.SystemClock
 import android.provider.Settings
 import androidx.core.content.ContextCompat
+import com.micbridge.app.net.OpusFrames
 import com.micbridge.app.net.PairingKey
 import com.micbridge.app.net.Protocol
 import com.micbridge.app.net.SecureLink
@@ -50,6 +51,8 @@ class StreamEngine(private val context: Context) {
     @Volatile private var lastSentMute = false
     /** The PC rebuilds lost packets from a backup in the next one (its PONG says so). */
     @Volatile private var pcRebuildsLoss = false
+    /** The PC understands Opus (3.0 and later): Wi‑Fi audio is compressed. */
+    @Volatile private var pcDecodesOpus = false
 
     fun start() {
         if (running) return
@@ -88,6 +91,7 @@ class StreamEngine(private val context: Context) {
         val packet = ByteArray(Protocol.AUDIO_HEADER + 2 + Protocol.BACKUP_BYTES + Protocol.FRAME_SAMPLES * 2)
         val backup = ByteArray(Protocol.BACKUP_BYTES)
         var backupLength = 0
+        val opus = OpusFrames()
         var recorder: Recorder? = null
         var configVersion = -1
         var seq = 0
@@ -214,22 +218,31 @@ class StreamEngine(private val context: Context) {
                                 val muted = AppState.muted.value
                                 if (muted) Arrays.fill(frame, 0, n, 0.toShort())
                                 // Wi‑Fi loses packets now and then; a cable (TCP) never does
-                                val withBackup = pcRebuildsLoss && t !is TcpTransport
+                                val wifi = t !is TcpTransport
+                                val withBackup = pcRebuildsLoss && wifi
                                 val audioFlags = (if (muted) Protocol.FLAG_MUTED else 0) or (if (inCall) Protocol.FLAG_CALL else 0)
                                 Protocol.writeAudioHeader(packet, seq++, audioFlags)
                                 var o = Protocol.AUDIO_HEADER
-                                if (withBackup) {
-                                    packet[1] = Protocol.T_AUDIO_RED
-                                    packet[o] = backupLength.toByte()
-                                    packet[o + 1] = (backupLength shr 8).toByte()
-                                    System.arraycopy(backup, 0, packet, o + 2, backupLength)
-                                    o += 2 + backupLength
-                                }
-                                for (i in 0 until n) {
-                                    val s = frame[i].toInt()
-                                    packet[o] = s.toByte()
-                                    packet[o + 1] = (s shr 8).toByte()
-                                    o += 2
+                                // Wi‑Fi to a 3.0 PC: compressed (a sixth of the traffic); the cable keeps plain PCM
+                                val compressed = if (pcDecodesOpus && wifi && n == Protocol.FRAME_SAMPLES) opus.write(frame, packet, o) else -1
+                                if (compressed > 0) {
+                                    packet[1] = Protocol.T_AUDIO_OPUS
+                                    o = compressed
+                                } else {
+                                    opus.forget()
+                                    if (withBackup) {
+                                        packet[1] = Protocol.T_AUDIO_RED
+                                        packet[o] = backupLength.toByte()
+                                        packet[o + 1] = (backupLength shr 8).toByte()
+                                        System.arraycopy(backup, 0, packet, o + 2, backupLength)
+                                        o += 2 + backupLength
+                                    }
+                                    for (i in 0 until n) {
+                                        val s = frame[i].toInt()
+                                        packet[o] = s.toByte()
+                                        packet[o + 1] = (s shr 8).toByte()
+                                        o += 2
+                                    }
                                 }
                                 l.seal(packet, o)?.let { t.send(it) }
                                 // this frame becomes the backup in the next packet: half rate, μ-law
@@ -365,6 +378,7 @@ class StreamEngine(private val context: Context) {
 
             pcName = target.name
             pcRebuildsLoss = false // until this PC says otherwise
+            pcDecodesOpus = false
             lastReplyAt = 0L
             notPaired = false
             lastSentMute = AppState.muted.value
@@ -418,6 +432,7 @@ class StreamEngine(private val context: Context) {
                     is Protocol.Welcome -> if (im.pcName.isNotBlank()) pcName = im.pcName
                     is Protocol.Pong -> {
                         pcRebuildsLoss = im.pcFlags and Protocol.PC_FLAG_REDUNDANCY != 0
+                        pcDecodesOpus = im.pcFlags and Protocol.PC_FLAG_OPUS != 0
                         val ping = ((System.nanoTime() - im.sentAtNanos) / 1_000_000L).toInt()
                         AppState.updateLink { if (running) it.copy(pingMs = ping) else it }
                     }

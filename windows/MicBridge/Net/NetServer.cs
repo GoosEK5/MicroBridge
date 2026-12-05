@@ -94,6 +94,9 @@ public sealed class NetServer : IDisposable
     private long _received;
     private long _lost;
     private long _recovered;
+    private readonly object _opusGate = new();
+    private readonly OpusReceiver _opus = new();
+    private volatile bool _opusFresh; // a new phone: its first Opus frame starts a clean decoder
 
     public event Action<ClientInfo>? Connected;
     /// <summary>The phone left; true when it vanished (timeout, cable pulled) rather than said goodbye.</summary>
@@ -431,7 +434,7 @@ public sealed class NetServer : IDisposable
 
             case Protocol.TPing:
                 if (!IsActiveOrClaim(ch)) break;
-                ch.Send(Protocol.Pong(p, (byte)((PcMuted ? 1 : 0) | Protocol.PcFlagRedundancy)));
+                ch.Send(Protocol.Pong(p, (byte)((PcMuted ? 1 : 0) | Protocol.PcFlagRedundancy | Protocol.PcFlagOpus)));
                 if (p.Length >= 12) BatteryReceived?.Invoke(p[10], p[11] != 0);
                 break;
 
@@ -458,6 +461,48 @@ public sealed class NetServer : IDisposable
                     AudioReceived?.Invoke(Protocol.DecodeBackup(p.Slice(Protocol.AudioHeader + 2, backupLength)), audioFlags);
                 }
                 AudioReceived?.Invoke(p.Slice(pcmStart), audioFlags);
+                break;
+            }
+
+            case Protocol.TAudioOpus:
+            {
+                if (p.Length <= Protocol.AudioHeader + 2 || !IsActiveOrClaim(ch)) break;
+                int backupLength = p[Protocol.AudioHeader] | (p[Protocol.AudioHeader + 1] << 8);
+                int frameStart = Protocol.AudioHeader + 2 + backupLength;
+                if (frameStart >= p.Length) break;
+                int gap = SequenceGap(Protocol.AudioSeq(p));
+                if (gap < 0) break;
+                byte audioFlags = p[6];
+                lock (_opusGate)
+                {
+                    if (_opusFresh)
+                    {
+                        _opusFresh = false;
+                        _opus.Reset();
+                    }
+                    try
+                    {
+                        if (gap > 0)
+                        {
+                            bool rebuild = backupLength > 0;
+                            // frames lost before the one in the backup are guessed (a few at most; after a long break just go on)
+                            int guess = Math.Min(gap - (rebuild ? 1 : 0), 3);
+                            for (int i = 0; i < guess; i++) AudioReceived?.Invoke(_opus.Conceal(), audioFlags);
+                            if (rebuild)
+                            {
+                                // the previous packet went missing: it rides in this one, the very same frame
+                                Interlocked.Decrement(ref _lost);
+                                Interlocked.Increment(ref _recovered);
+                                AudioReceived?.Invoke(_opus.Decode(p.Slice(Protocol.AudioHeader + 2, backupLength)), audioFlags);
+                            }
+                        }
+                        AudioReceived?.Invoke(_opus.Decode(p.Slice(frameStart)), audioFlags);
+                    }
+                    catch (Exception)
+                    {
+                        _opus.Reset(); // a broken frame: the next one starts afresh
+                    }
+                }
                 break;
             }
 
@@ -539,6 +584,7 @@ public sealed class NetServer : IDisposable
             {
                 _active = ch;
                 _hasSeq = false;
+                _opusFresh = true;
             }
             if (!same || display != _activeName)
             {

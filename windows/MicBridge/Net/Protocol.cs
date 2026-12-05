@@ -52,6 +52,19 @@ public static class Protocol
     /// <summary>PONG flag: this PC can rebuild lost packets from TAudioRed.</summary>
     public const byte PcFlagRedundancy = 2;
 
+    /// <summary>
+    /// Opus over Wi‑Fi (3.0): [magic][18][seq u32][flags][backup length u16 LE][previous frame][this frame],
+    /// both Opus, 10 ms. About a sixth of the PCM traffic; a single lost packet comes back exactly from the
+    /// backup in the next one. The phone sends it only to a PC that sets PcFlagOpus; USB stays PCM.
+    /// </summary>
+    public const byte TAudioOpus = 18;
+
+    /// <summary>PONG flag: this PC decodes TAudioOpus.</summary>
+    public const byte PcFlagOpus = 4;
+
+    /// <summary>Samples in one 10 ms frame.</summary>
+    public const int FrameSamples = 480;
+
     public const byte RejectNotPaired = 1;
     public const byte RejectNoSession = 2;
     public const byte RejectPairingRequired = 3;

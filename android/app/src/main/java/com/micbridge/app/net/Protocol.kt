@@ -34,6 +34,17 @@ object Protocol {
     const val PC_FLAG_REDUNDANCY = 2
     const val BACKUP_BYTES = FRAME_SAMPLES / 2
 
+    /**
+     * Opus over Wi‑Fi (3.0): [magic][18][seq u32][flags][backup length u16 LE][previous frame][this frame],
+     * both frames Opus, 10 ms. About 177 kbit/s on the air instead of about 1 Mbit/s, and a single lost
+     * packet comes back exactly. Sent only to a PC that sets PC_FLAG_OPUS in its PONG; USB stays PCM.
+     */
+    const val T_AUDIO_OPUS: Byte = 18
+    const val PC_FLAG_OPUS = 4
+    const val OPUS_BITRATE = 64_000
+    const val OPUS_COMPLEXITY = 3
+    const val OPUS_MAX_BYTES = 400
+
     // inner packets (sent inside SECURE)
     const val T_DISCOVER: Byte = 1
     const val T_DISCOVER_REPLY: Byte = 2
