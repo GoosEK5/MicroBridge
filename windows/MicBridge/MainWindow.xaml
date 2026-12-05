@@ -47,10 +47,11 @@
             </Setter>
         </Style>
 
+        <!-- The items must stay focusable: a ListBoxItem that cannot take focus ignores mouse clicks. -->
         <Style x:Key="NavItem" TargetType="ListBoxItem">
             <Setter Property="Foreground" Value="{DynamicResource NavTextBrush}" />
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Focusable" Value="False" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Margin" Value="0,0,0,2" />
             <Setter Property="ToolTip" Value="{Binding Label}" />
             <Setter Property="Template">
@@ -105,7 +106,7 @@
         <Style x:Key="TabItem" TargetType="ListBoxItem">
             <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Focusable" Value="False" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Margin" Value="0,0,2,0" />
             <Setter Property="VerticalAlignment" Value="Bottom" />
             <Setter Property="Template">
@@ -264,7 +265,7 @@
                 <Button Style="{StaticResource MenuBarButton}" Content="Довідка" Command="{Binding GoCommand}" CommandParameter="help" />
             </StackPanel>
             <Border BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="0,0,0,1" Padding="10,6,10,0">
-                <ListBox Style="{StaticResource NavList}" ItemsSource="{Binding NavItems}" SelectedItem="{Binding SelectedNav, Mode=TwoWay}"
+                <ListBox x:Name="TabList" Style="{StaticResource NavList}" ItemsSource="{Binding NavItems}" SelectedItem="{Binding SelectedNav, Mode=TwoWay}"
                          ItemContainerStyle="{StaticResource TabItem}">
                     <ListBox.ItemsPanel>
                         <ItemsPanelTemplate>

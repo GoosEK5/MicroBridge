@@ -147,7 +147,7 @@ internal static class SelfTest
         AppDomain.CurrentDomain.FirstChanceException += spy;
         try
         {
-            foreach (string theme in new[] { "dark", "glass", "xmas", "aero", "amber", "navy", "pixel" })
+            foreach (string theme in new[] { "dark", "glass", "xmas", "aero", "amber", "olive", "navy", "pixel" })
             {
                 vm.PickThemeCommand.Execute(theme);
                 vm.Page = "home";
@@ -155,10 +155,12 @@ internal static class SelfTest
                 foreach (NavItem item in vm.NavItems.Skip(1).Append(vm.NavItems[0]))
                 {
                     thrown.Clear();
-                    Click(window, item);
+                    // the old-launcher theme has tabs on top instead of the side menu
+                    ListBox menu = theme == "olive" ? window.TabList : window.NavList;
+                    if (!Click(menu, item)) log.AppendLine($"NAV {theme} → {item.Id}: no menu item to click");
                     Wait(500);
                     double opacity = window.PageHost.Opacity;
-                    string selected = (window.NavList.SelectedItem as NavItem)?.Id ?? "-";
+                    string selected = (menu.SelectedItem as NavItem)?.Id ?? "-";
                     bool good = vm.Page == item.Id && selected == item.Id && opacity > 0.99;
                     if (!good || thrown.Length > 0)
                     {
@@ -184,17 +186,14 @@ internal static class SelfTest
     }
 
     /// <summary>A left click on a menu item, the way the mouse delivers it.</summary>
-    private static void Click(MainWindow window, NavItem item)
+    private static bool Click(ListBox menu, NavItem item)
     {
-        if (window.NavList.ItemContainerGenerator.ContainerFromItem(item) is not ListBoxItem box)
-        {
-            window.NavList.SelectedItem = item;
-            return;
-        }
+        if (menu.ItemContainerGenerator.ContainerFromItem(item) is not ListBoxItem box) return false;
         int time = Environment.TickCount;
         box.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, time, MouseButton.Left) { RoutedEvent = UIElement.PreviewMouseLeftButtonDownEvent });
         box.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, time, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonDownEvent });
         box.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, time, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent });
+        return true;
     }
 
     /// <summary>Lets the app run (render, animate, handle input) for a while.</summary>
