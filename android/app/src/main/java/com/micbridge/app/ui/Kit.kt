@@ -33,6 +33,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.sin
 import kotlinx.coroutines.delay
 
@@ -482,24 +484,73 @@ fun HazardStripe() {
     }
 }
 
-private class Flake(val x: Float, val y: Float, val radius: Float, val laps: Int, val phase: Float, val alpha: Float)
 
-/** Gentle falling snow for the Christmas theme. Every flake loops seamlessly. */
+/**
+ * Gentle snow for the Christmas theme, in three depths: far flakes are small, dim and slow, near ones
+ * bigger and a little faster. Positions come from the time alone, redrawn in step with the screen
+ * (a fixed 20 Hz tick made fast flakes jump), and every flake melts away near the bottom.
+ */
 @Composable
 fun Snowfall(modifier: Modifier) {
     val flakes = remember {
         val r = java.util.Random(7)
-        List(48) {
-            Flake(r.nextFloat(), r.nextFloat(), 1.2f + r.nextFloat() * 2.2f, 1 + r.nextInt(2), r.nextFloat() * 2f * PI.toFloat(), 0.35f + r.nextFloat() * 0.55f)
+        List(42) { i ->
+            val depth = i % 3 // 0 far, 1 middle, 2 near
+            Flake(
+                x = r.nextFloat(), y = r.nextFloat(),
+                speed = floatArrayOf(12f, 20f, 30f)[depth] * (0.85f + r.nextFloat() * 0.3f),
+                radius = floatArrayOf(0.9f, 1.4f, 2.1f)[depth] + r.nextFloat() * 0.5f,
+                alpha = floatArrayOf(0.28f, 0.45f, 0.62f)[depth] + r.nextFloat() * 0.12f,
+                phase = r.nextFloat() * 2f * PI.toFloat(),
+                sway = floatArrayOf(3f, 5f, 8f)[depth],
+            )
         }
     }
-    val t by rememberSlowClock(16000)
+    val t by rememberFrameSeconds()
     Canvas(modifier) {
-        val sway = 6.dp.toPx()
+        val h = size.height
+        val margin = 8.dp.toPx()
+        val travel = h + margin * 2
         for (f in flakes) {
-            val y = ((f.y + t * f.laps) % 1f) * size.height
-            val x = f.x * size.width + sin(t * 4f * PI.toFloat() + f.phase) * sway
-            drawCircle(Color.White.copy(alpha = f.alpha), radius = f.radius.dp.toPx(), center = Offset(x, y))
+            val dist = f.y * travel + f.speed.dp.toPx() * t
+            val y = dist % travel - margin
+            val lap = floor(dist / travel)
+            val x = ((f.x + lap * 0.618f) % 1f) * size.width + sin(t * 0.7f + f.phase) * f.sway.dp.toPx()
+            val melt = ((h - y) / (h * 0.2f)).coerceIn(0f, 1f) // the lowest fifth of the screen
+            drawCircle(
+                Color.White.copy(alpha = f.alpha * melt),
+                radius = f.radius.dp.toPx() * (0.6f + 0.4f * melt),
+                center = Offset(x, y),
+            )
         }
     }
+}
+
+private class Flake(val x: Float, val y: Float, val speed: Float, val radius: Float, val alpha: Float, val phase: Float, val sway: Float)
+
+/**
+ * Seconds since the backdrop appeared, updated in step with the screen (at most ~60 times a second,
+ * also on 120 Hz phones). Stands still when animations are off.
+ */
+@Composable
+fun rememberFrameSeconds(): State<Float> {
+    val t = remember { mutableFloatStateOf(0f) }
+    val animations = LocalAnimations.current
+    LaunchedEffect(animations) {
+        if (!animations) {
+            t.floatValue = 30f
+            return@LaunchedEffect
+        }
+        val start = withFrameNanos { it }
+        var last = 0L
+        while (true) {
+            withFrameNanos { now ->
+                if (now - last >= 15_000_000L) {
+                    last = now
+                    t.floatValue = (((now - start) / 1_000_000L) % 3_600_000L) / 1000f // wraps once an hour
+                }
+            }
+        }
+    }
+    return t
 }

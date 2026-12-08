@@ -209,7 +209,7 @@ fun DrawScope.drawVoice(m: Motion, base: Float, level: Float, live: Color) {
         Motion.XMAS -> {
             // a garland: the louder, the more lights
             val lit = (level * 12).roundToInt()
-            val colours = listOf(Color(0xFFF2C14E), Color(0xFFFF6B6B), Color(0xFF5EE6A0))
+            val colours = listOf(Color(0xFFD7B56D), Color(0xFFC95A64), Color(0xFF6DB58C))
             for (i in 0 until 12) {
                 val a = i / 12f * 2f * PI.toFloat() - PI.toFloat() / 2f
                 val c = center + Offset(cos(a), sin(a)) * (base * 1.32f)
@@ -249,7 +249,7 @@ fun DrawScope.drawConnect(m: Motion, base: Float, t: Float, live: Color, accent:
                 val dist = base * 0.85f + (70.dp.toPx() + jitter * 16.dp.toPx()) * e
                 val c = center + Offset(cos(a), sin(a)) * dist
                 if (i % 2 == 1) {
-                    drawCircle(Color(0xFFF2C14E).copy(alpha = 1f - t), 3.dp.toPx(), c)
+                    drawCircle(Color(0xFFD7B56D).copy(alpha = 1f - t), 3.dp.toPx(), c)
                 } else {
                     snowflake(c, 6.dp.toPx(), Color(0xFFF6F2E7).copy(alpha = 1f - t))
                 }

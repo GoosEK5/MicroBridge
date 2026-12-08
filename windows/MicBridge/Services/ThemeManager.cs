@@ -63,7 +63,7 @@ public static class ThemeManager
     {
         new ThemeInfo("dark", "Dark", Tr.K("Темна"), Tr.K("класика"), "#0E1014", "#F2F4F8", "#8B7CFF", "#3DDC97", false),
         new ThemeInfo("light", "Light", Tr.K("Світла"), Tr.K("класика"), "#F0F2F6", "#151821", "#5B4BD6", "#087A50", false),
-        new ThemeInfo("xmas", "Christmas", Tr.K("Різдвяна"), Tr.K("святкова"), "#0B1A14", "#F6F2E7", "#F2C14E", "#5EE6A0", false),
+        new ThemeInfo("xmas", "Christmas", Tr.K("Різдвяна"), Tr.K("святкова"), "#0E1815", "#F2EDE1", "#D7B56D", "#6DB58C", false),
         new ThemeInfo("summer", "Summer", Tr.K("Літо"), Tr.K("сонце й море"), "#FFF7EA", "#2B2118", "#0A7C86", "#1F8A4C", false),
         new ThemeInfo("indigo", "Indigo", Tr.K("Індиго"), Tr.K("нічний чат"), "#2B2D33", "#F2F3F5", "#5160E6", "#2BAA60", false),
         new ThemeInfo("glass", "Glass", Tr.K("Прозора"), Tr.K("скло й рух"), "#05070D", "#FFFFFF", "#0A84FF", "#30D158", false),

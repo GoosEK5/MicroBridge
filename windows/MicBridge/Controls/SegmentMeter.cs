@@ -25,7 +25,7 @@ public sealed class SegmentMeter : FrameworkElement
     public static readonly DependencyProperty OffBrushProperty = DependencyProperty.Register(
         nameof(OffBrush), typeof(Brush), typeof(SegmentMeter), new FrameworkPropertyMetadata(Brushes.DimGray, FrameworkPropertyMetadataOptions.AffectsRender));
 
-    private static readonly Brush[] Lights = { Frozen(0xF2, 0xC1, 0x4E), Frozen(0xFF, 0x6B, 0x6B), Frozen(0x5E, 0xE6, 0xA0) };
+    private static readonly Brush[] Lights = { Frozen(0xD7, 0xB5, 0x6D), Frozen(0xC9, 0x5A, 0x64), Frozen(0x6D, 0xB5, 0x8C) };
     private static readonly Pen Wire = FrozenPen();
 
     public double Level { get => (double)GetValue(LevelProperty); set => SetValue(LevelProperty, value); }

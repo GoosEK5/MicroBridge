@@ -256,7 +256,7 @@ public static class Motion
                 Ring(tile, tileSize, accent, 2.3, 240, 1100, 1340, "ring2");
                 break;
             case MotionStyle.Xmas:
-                Burst(tile, 12, 950, 70, tileSize * 0.6, i => i % 2 == 1 ? Dot(Color.FromRgb(0xF2, 0xC1, 0x4E)) : Snowflake(), EaseOut, stepped: false);
+                Burst(tile, 12, 950, 70, tileSize * 0.6, i => i % 2 == 1 ? Dot(Color.FromRgb(0xD7, 0xB5, 0x6D)) : Snowflake(), EaseOut, stepped: false);
                 break;
             case MotionStyle.Blocks:
                 Burst(banner, 8, 600, 70, 24, _ => Block(), t => Steps(t, 6), stepped: true, centreOfCanvas: true);
