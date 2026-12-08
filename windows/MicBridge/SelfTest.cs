@@ -105,6 +105,7 @@ internal static class SelfTest
                 Snap(window, folder, $"{theme.Id}-10-connect");
                 Motion.FinishFrozen();
                 Motion.FreezeAt = null;
+                Snap(window, folder, $"{theme.Id}-11-connected"); // after the animation: the README's picture
                 vm.ConnectForTest(false);
             }
 
@@ -118,6 +119,13 @@ internal static class SelfTest
                     vm.Page = page;
                     Snap(window, folder, $"lang-{language}-{page}");
                 }
+                vm.Page = "home";
+                Motion.FreezeAt = 0.33;
+                vm.ConnectForTest(true);
+                Motion.FinishFrozen();
+                Motion.FreezeAt = null;
+                Snap(window, folder, $"lang-{language}-connected");
+                vm.ConnectForTest(false);
             }
             // every text on every page must be in the language shown: scan the window in English
             if (!UntranslatedCheck(window, vm, log)) code = 1;
