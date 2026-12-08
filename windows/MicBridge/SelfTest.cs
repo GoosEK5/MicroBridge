@@ -124,13 +124,13 @@ internal static class SelfTest
                         last.IsExpanded = false;
                     }
                 }
-                if (theme.Id == "light" && window.FindName("PageScroll") is ScrollViewer pages)
+                if (theme.Id == "light" && window.FindName("PageScroll") is ScrollViewer pageScroll)
                 {
                     vm.Page = "app";
                     window.UpdateLayout();
-                    pages.ScrollToEnd();
+                    pageScroll.ScrollToEnd();
                     Snap(window, folder, $"{theme.Id}-13-app-end");
-                    pages.ScrollToTop();
+                    pageScroll.ScrollToTop();
                 }
 
                 // help with the phone's screenshots: the USB answer opened, on a tall window to show it whole
