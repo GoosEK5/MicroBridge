@@ -1,5 +1,23 @@
 # Що нового
 
+## 3.9.0 — «Бублик», бета
+
+Бета-версія для перевірки на справжніх телефонах перед 4.0. Програми самі її не пропонують: її ставлять вручну з цієї сторінки. Коли вийде 4.0, обидві програми запропонують оновитися як завжди.
+
+- **Майстер підключення кабелем.** У «Комп'ютерах» → «USB-кабель» три кроки з галочками й кнопками, які відкривають потрібні екрани налаштувань. Підказки підлаштовані під марку телефона
+- **ПК сам завантажує ADB,** щойно під'єднати кабелем телефон з увімкненим налагодженням по USB
+- **«Ще не сполучено».** Смужка рівня лишається порожньою, поки звук не дійшов до ПК. Якщо поруч є ПК з MicBridge, з яким телефон ще не сполучений, з'являється картка з кнопкою «Сполучити»
+- Текст на кнопках трохи зменшується, якщо не влазить
+
+### English
+
+A beta for testing on real phones before 4.0. The apps never offer it: install it by hand from this page. When 4.0 is out, both apps offer the update as usual.
+
+- **Cable setup wizard.** In Computers → USB cable: three steps with ticks and buttons that open the right settings screens. Hints match the phone's maker
+- **The PC downloads ADB by itself** as soon as a phone with USB debugging on is plugged in
+- **“Not paired yet”.** The level stays empty until the sound reaches the PC. If a MicBridge PC this phone isn't paired with is nearby, a card offers “Pair”
+- Button labels shrink a little when they don't fit
+
 ## 3.0.2 — «Сирник»
 
 - **Власний ключ підпису.** Застосунок для телефона тепер підписано приватним ключем, а не спільним, що лежав у репозиторії відкрито. Оновлення ставиться як завжди, перевстановлювати нічого не треба. Після нього підроблена версія, підписана старим ключем, уже не стане поверх MicBridge
