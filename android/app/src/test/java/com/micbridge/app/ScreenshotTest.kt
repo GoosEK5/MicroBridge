@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import com.micbridge.app.ui.LocalHelpOpen
 import com.micbridge.app.ui.LocalStartAtEnd
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.test.core.app.ApplicationProvider
@@ -57,6 +58,7 @@ class ScreenshotTest {
         val end: Boolean = false, // scrolled to the bottom (version, attribution, licence)
         val usb: UsbSetupState? = null, // cable mode, with the wizard showing this much done
         val stranger: Boolean = false, // the paired PC isn't around, an unpaired one is
+        val helpOpen: Int = -1, // this help question opened
     )
 
     private val shots = listOf(
@@ -67,6 +69,7 @@ class ScreenshotTest {
         Shot("3b-settings-end", Tab.SETTINGS, Sub.NONE, paired = true, live = false, end = true),
         Shot("4-themes", Tab.SETTINGS, Sub.THEMES, paired = true, live = false),
         Shot("5-help", Tab.SETTINGS, Sub.HELP, paired = true, live = false),
+        Shot("5b-help-usb", Tab.SETTINGS, Sub.HELP, paired = true, live = false, helpOpen = 3),
         Shot("6-ask", Tab.MIC, Sub.NONE, paired = true, live = true, ask = true),
         Shot("7-call", Tab.MIC, Sub.NONE, paired = true, live = true, call = true),
         Shot("8-micmode", Tab.SETTINGS, Sub.MIC_MODE, paired = true, live = false),
@@ -81,6 +84,11 @@ class ScreenshotTest {
     @Test
     @Config(qualifiers = "w393dp-h852dp-xxhdpi")
     fun phone() = drawAll("phone", AppTheme.entries)
+
+    /** The USB help answer with its pictures, whole, on a tall screen. */
+    @Test
+    @Config(qualifiers = "w393dp-h1500dp-xxhdpi")
+    fun helpPictures() = drawAll("help", listOf(AppTheme.DARK, AppTheme.LIGHT, AppTheme.CHRISTMAS, AppTheme.PIXEL), only = setOf("5b-help-usb"))
 
     /** The launcher icon as Android draws it (adaptive icon: background, foreground and the mask). */
     @Test
@@ -192,7 +200,7 @@ class ScreenshotTest {
         compose.setContent {
             MicBridgeTheme(theme) {
                 key(version) {
-                  CompositionLocalProvider(LocalStartAtEnd provides shot.end, LocalUsbSetupPreview provides shot.usb) {
+                  CompositionLocalProvider(LocalStartAtEnd provides shot.end, LocalUsbSetupPreview provides shot.usb, LocalHelpOpen provides shot.helpOpen) {
                     MainScreen(
                         settings = settings,
                         theme = theme,

@@ -85,6 +85,7 @@ fun rememberUsbSetup(): UsbSetupState {
 private fun buildNumberHint(): String = when (Build.MANUFACTURER.lowercase()) {
     "samsung" -> tr("Відкрий «Про телефон» → «Відомості про ПЗ» і сім разів натисни «Номер збірки».")
     "xiaomi", "redmi", "poco" -> tr("Відкрий «Про телефон» і сім разів натисни «Версія ОС» (на старіших телефонах — «Версія MIUI»).")
+    "motorola" -> tr("Відкрий «Про телефон» → «Ідентифікатори пристрою» і сім разів натисни «Номер складання».")
     "oneplus", "oppo", "realme" -> tr("Відкрий «Про пристрій» → «Версія» і сім разів натисни «Номер збірки».")
     else -> tr("Відкрий «Про телефон» і сім разів натисни «Номер збірки».")
 }
@@ -123,7 +124,7 @@ fun UsbWizard(link: LinkState, setup: UsbSetupState) {
             PrimaryButton(tr("Відкрити «Про телефон»"), onClick = { open(context, Settings.ACTION_DEVICE_INFO_SETTINGS) }, modifier = Modifier.fillMaxWidth())
         }
         WizardStep(2, if (second == Step.DONE) tr("Налагодження по USB увімкнено") else tr("Увімкни налагодження по USB"), second) {
-            Hint(tr("Знайди перемикач «Налагодження по USB», ввімкни його й повернись сюди."))
+            Hint(tr("Знайди перемикач «Налагодження USB» (або «Налагодження по USB»), ввімкни його й повернись сюди."))
             Spacer(Modifier.height(4.dp))
             PrimaryButton(
                 tr("Відкрити меню розробника"),

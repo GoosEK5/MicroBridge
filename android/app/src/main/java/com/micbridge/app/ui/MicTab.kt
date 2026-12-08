@@ -1,5 +1,7 @@
 package com.micbridge.app.ui
 
+import androidx.compose.ui.res.painterResource
+import androidx.annotation.DrawableRes
 import android.content.Context
 import android.os.BatteryManager
 import androidx.compose.animation.AnimatedContent
@@ -247,7 +249,7 @@ private fun Welcome(onScanQr: () -> Unit, onEnterCode: () -> Unit) {
 }
 
 @Composable
-fun Steps(items: List<Pair<String, String?>>) {
+fun Steps(items: List<Pair<String, String?>>, pictures: List<Int?> = emptyList()) {
     val p = Palette.Current
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         items.forEachIndexed { i, (title, sub) ->
@@ -264,10 +266,24 @@ fun Steps(items: List<Pair<String, String?>>) {
                 Column {
                     Text(title, color = p.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp)
                     if (sub != null) Text(sub, color = p.textSecondary, fontSize = 13.sp, lineHeight = 18.sp)
+                    pictures.getOrNull(i)?.let { StepPicture(it) }
                 }
             }
         }
     }
+}
+
+/** A real phone's screen under a step: as wide as the text, never stretched. */
+@Composable
+private fun StepPicture(@DrawableRes id: Int) {
+    val p = Palette.Current
+    val shape = RoundedCornerShape(if (p.radius == 0.dp) 0.dp else 12.dp)
+    Image(
+        painterResource(id),
+        contentDescription = null,
+        contentScale = ContentScale.FillWidth,
+        modifier = Modifier.padding(top = 8.dp).fillMaxWidth().clip(shape),
+    )
 }
 
 // ------------------------------------------------------------------ microphone

@@ -554,11 +554,6 @@
     "es": "MicBridge se reinicia en un par de segundos y el teléfono se reconecta solo. O elige «Más tarde»: la actualización se instala al salir de la app.",
     "zh": "MicBridge 几秒后重启，手机会自动重连。也可以选“稍后”——退出程序时再安装更新。"
   },
-  "MicBridge слухається Windows: Параметри → Спеціальні можливості → Візуальні ефекти → вимкни «Ефекти анімації».": {
-    "en": "MicBridge follows Windows: Settings → Accessibility → Visual effects → turn off “Animation effects”.",
-    "es": "MicBridge sigue a Windows: Configuración → Accesibilidad → Efectos visuales → desactiva «Efectos de animación».",
-    "zh": "MicBridge 跟随 Windows：设置 → 辅助功能 → 视觉效果 → 关闭“动画效果”。"
-  },
   "MicBridge — мікрофон вимкнено": {
     "en": "MicBridge — mic off",
     "es": "MicBridge — micro apagado",
@@ -863,11 +858,6 @@
     "en": "On the phone: Settings → “Quick Settings tile” → “Add”.",
     "es": "En el teléfono: Ajustes → «Botón en ajustes rápidos» → «Agregar».",
     "zh": "在手机上：设置 → “快捷设置开关” → “添加”。"
-  },
-  "На телефоні: Налаштування → Спеціальні можливості → «Прибрати анімацію».": {
-    "en": "On the phone: Settings → Accessibility → “Remove animations”.",
-    "es": "En el teléfono: Ajustes → Accesibilidad → «Quitar animaciones».",
-    "zh": "在手机上：设置 → 无障碍 → “移除动画”。"
   },
   "Налаштування звуку скинуто до стандартних.": {
     "en": "Sound settings reset to defaults.",
@@ -1939,11 +1929,6 @@
     "es": "Buscando la PC…",
     "zh": "正在找电脑…"
   },
-  "MicBridge слухається телефона: Налаштування → Спеціальні можливості → «Прибрати анімацію».": {
-    "en": "MicBridge follows the phone: Settings → Accessibility → “Remove animations”.",
-    "es": "MicBridge sigue al teléfono: Ajustes → Accesibilidad → «Quitar animaciones».",
-    "zh": "MicBridge 跟随手机：设置 → 无障碍 → “移除动画”。"
-  },
   "«Налагодження по USB» зараз увімкнене. Якщо вмикав його лише для MicBridge — краще вимкни.": {
     "en": "“USB debugging” is on right now. If you only turned it on for MicBridge, better turn it off.",
     "es": "La «Depuración por USB» está activada. Si solo la activaste para MicBridge, mejor desactívala.",
@@ -2038,11 +2023,6 @@
     "en": "On the PC, MicBridge is removed separately: App → Uninstall MicBridge.",
     "es": "En la PC, MicBridge se desinstala aparte: App → Desinstalar MicBridge.",
     "zh": "电脑上的 MicBridge 要单独卸载：应用 → 卸载 MicBridge。"
-  },
-  "На ПК: Параметри Windows → Спеціальні можливості → Візуальні ефекти → «Ефекти анімації».": {
-    "en": "On the PC: Windows Settings → Accessibility → Visual effects → “Animation effects”.",
-    "es": "En la PC: Configuración de Windows → Accesibilidad → Efectos visuales → «Efectos de animación».",
-    "zh": "电脑上：Windows 设置 → 辅助功能 → 视觉效果 → “动画效果”。"
   },
   "Назад": {
     "en": "Back",
@@ -2364,11 +2344,6 @@
     "es": "Depuración USB activada",
     "zh": "USB 调试已打开"
   },
-  "Знайди перемикач «Налагодження по USB», ввімкни його й повернись сюди.": {
-    "en": "Find the “USB debugging” switch, turn it on and come back here.",
-    "es": "Busca el interruptor «Depuración USB», actívalo y vuelve aquí.",
-    "zh": "找到“USB 调试”开关，打开后回到这里。"
-  },
   "Відкрити меню розробника": {
     "en": "Open developer options",
     "es": "Abrir opciones de desarrollador",
@@ -2434,16 +2409,6 @@
     "es": "En el teléfono, marca «Permitir siempre» y toca «Permitir»; luego toca el micrófono.",
     "zh": "在手机上勾选“一律允许”并点“允许”，然后点麦克风。"
   },
-  "У «Комп'ютерах» вибери «USB-кабель»: майстер покаже, як увімкнути налагодження по USB, і сам відкриє потрібні екрани.": {
-    "en": "In Computers, pick “USB cable”: a wizard shows how to turn on USB debugging and opens the right screens for you.",
-    "es": "En «Computadoras», elige «Cable USB»: un asistente te muestra cómo activar la depuración USB y abre las pantallas necesarias.",
-    "zh": "在“电脑”里选“USB 数据线”：向导会告诉你怎么打开 USB 调试，并帮你打开对应的设置页面。"
-  },
-  "Постав «Завжди дозволяти» й натисни «Дозволити», потім натисни мікрофон.": {
-    "en": "Tick “Always allow” and tap “Allow”, then tap the mic.",
-    "es": "Marca «Permitir siempre» y toca «Permitir»; luego toca el micrófono.",
-    "zh": "勾选“一律允许”并点“允许”，然后点麦克风。"
-  },
   "MicBridge на ПК сам завантажить ADB, якщо його ще немає — це кілька секунд.": {
     "en": "MicBridge on the PC downloads ADB by itself if it isn't there yet — it takes a few seconds.",
     "es": "MicBridge en la computadora descarga ADB solo si aún no lo tiene; tarda unos segundos.",
@@ -2473,5 +2438,75 @@
     "en": "Transitions, snow and the fire in the fireplace stand still — just like when animations are off in Windows itself.",
     "es": "Las transiciones, la nieve y el fuego de la chimenea se quedan quietos, igual que cuando las animaciones están desactivadas en el propio Windows.",
     "zh": "过渡、雪花和壁炉里的火都会静止，就像在 Windows 系统里关闭动画一样。"
+  },
+  "Увімкни режим розробника: у «Про телефон» сім разів натисни «Номер збірки». На Motorola це «Ідентифікатори пристрою» → «Номер складання».": {
+    "en": "Turn on developer mode: in \"About phone\", tap \"Build number\" seven times. On Motorola it is \"Device identifiers\" → \"Build number\".",
+    "es": "Activa el modo desarrollador: en «Información del teléfono», toca siete veces «Número de compilación». En Motorola está en «Identificadores del dispositivo» → «Número de compilación».",
+    "zh": "开启开发者模式：在“关于手机”中连续点按“版本号”七次。在 Motorola 上是“设备标识符”→“版本号”。"
+  },
+  "У «Параметрах розробника» увімкни «Налагодження USB».": {
+    "en": "In \"Developer options\", turn on \"USB debugging\".",
+    "es": "En «Opciones de desarrollador», activa «Depuración por USB».",
+    "zh": "在“开发者选项”中打开“USB 调试”。"
+  },
+  "Постав «Завжди дозволяти з цього комп'ютера» і натисни «Дозволити».": {
+    "en": "Tick \"Always allow from this computer\" and tap \"Allow\".",
+    "es": "Marca «Permitir siempre desde esta computadora» y toca «Permitir».",
+    "zh": "勾选“一律允许使用这台计算机进行调试”，然后点按“允许”。"
+  },
+  "У шторці з'явиться «Налагодження USB підключено». Тепер натисни мікрофон.": {
+    "en": "\"USB debugging connected\" appears in the notification shade. Now tap the microphone.",
+    "es": "En el panel de notificaciones aparecerá «Depuración por USB conectada». Ahora toca el micrófono.",
+    "zh": "通知栏会出现“已连接 USB 调试”。现在点按麦克风。"
+  },
+  "Найпростіше — майстер: «Комп'ютери» → «USB-кабель». Він проведе тими самими кроками й сам відкриє потрібні екрани.": {
+    "en": "The easiest way is the wizard: \"Computers\" → \"USB cable\". It walks you through the same steps and opens the right screens for you.",
+    "es": "Lo más fácil es el asistente: «Computadoras» → «Cable USB». Te guía por los mismos pasos y abre él mismo las pantallas necesarias.",
+    "zh": "最简单的是向导：“电脑”→“USB 数据线”。它会带你走完同样的步骤，并自动打开需要的界面。"
+  },
+  "Знімки з Motorola. На інших телефонах екрани трохи інші, але назви ті самі або схожі.": {
+    "en": "Screenshots from a Motorola. Other phones look a little different, but the names are the same or similar.",
+    "es": "Capturas de un Motorola. En otros teléfonos las pantallas son algo distintas, pero los nombres son iguales o parecidos.",
+    "zh": "截图来自 Motorola。其他手机的界面会略有不同，但名称相同或相近。"
+  },
+  "Відкрий «Про телефон» → «Ідентифікатори пристрою» і сім разів натисни «Номер складання».": {
+    "en": "Open \"About phone\" → \"Device identifiers\" and tap \"Build number\" seven times.",
+    "es": "Abre «Información del teléfono» → «Identificadores del dispositivo» y toca siete veces «Número de compilación».",
+    "zh": "打开“关于手机”→“设备标识符”，连续点按“版本号”七次。"
+  },
+  "Знайди перемикач «Налагодження USB» (або «Налагодження по USB»), ввімкни його й повернись сюди.": {
+    "en": "Find the \"USB debugging\" switch, turn it on and come back here.",
+    "es": "Busca el interruptor «Depuración por USB», actívalo y vuelve aquí.",
+    "zh": "找到“USB 调试”开关，打开它后回到这里。"
+  },
+  "У MicBridge: Налаштування → Тема → внизу «Вимкнути анімації».": {
+    "en": "In MicBridge: Settings → Theme → \"Turn off animations\" at the bottom.",
+    "es": "En MicBridge: Ajustes → Tema → «Desactivar animaciones», abajo del todo.",
+    "zh": "在 MicBridge 中：设置 → 主题 → 底部的“关闭动画”。"
+  },
+  "На ПК: «Вигляд» → внизу «Вимкнути анімації».": {
+    "en": "On the PC: \"Look\" → \"Turn off animations\" at the bottom.",
+    "es": "En el PC: «Apariencia» → «Desactivar animaciones», abajo del todo.",
+    "zh": "在电脑上：“外观”→ 底部的“关闭动画”。"
+  },
+  "MicBridge слухається й системного вимкнення анімацій — у телефоні та у Windows.": {
+    "en": "MicBridge also follows animations being turned off in the phone and in Windows.",
+    "es": "MicBridge también respeta las animaciones desactivadas en el teléfono y en Windows.",
+    "zh": "MicBridge 也会遵循手机和 Windows 系统中关闭动画的设置。"
+  },
+  "На цьому ПК: «Вигляд» → внизу «Вимкнути анімації».": {
+    "en": "On this PC: \"Look\" → \"Turn off animations\" at the bottom.",
+    "es": "En este PC: «Apariencia» → «Desactivar animaciones», abajo del todo.",
+    "zh": "在这台电脑上：“外观”→ 底部的“关闭动画”。"
+  },
+  "На телефоні: Налаштування → Тема → внизу «Вимкнути анімації».": {
+    "en": "On the phone: Settings → Theme → \"Turn off animations\" at the bottom.",
+    "es": "En el teléfono: Ajustes → Tema → «Desactivar animaciones», abajo del todo.",
+    "zh": "在手机上：设置 → 主题 → 底部的“关闭动画”。"
+  },
+  "MicBridge слухається й системного вимкнення анімацій — у Windows та в телефоні.": {
+    "en": "MicBridge also follows animations being turned off in Windows and on the phone.",
+    "es": "MicBridge también respeta las animaciones desactivadas en Windows y en el teléfono.",
+    "zh": "MicBridge 也会遵循 Windows 和手机系统中关闭动画的设置。"
   }
 }

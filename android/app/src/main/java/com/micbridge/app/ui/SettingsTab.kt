@@ -8,6 +8,13 @@ import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -480,68 +487,122 @@ fun LanguageScreen(chosen: String, onPick: (String) -> Unit, onBack: () -> Unit)
 
 // ------------------------------------------------------------------ help
 
-/** Short answers; the Windows app shows the same ones. Pictures come later. */
-val Faq: List<Pair<String, List<String>>> get() = listOf(
-    tr("Як під'єднати телефон уперше") to listOf(
-        tr("Відкрий MicBridge на ПК — на головній буде QR-код."),
-        tr("На телефоні натисни «Сканувати QR-код» і наведи камеру."),
-        tr("Готово: далі телефон знаходить ПК сам."),
+/** One step of a help answer; [picture] shows it on a real phone (screenshots by GoosEK5, Motorola). */
+class FaqStep(val text: String, @DrawableRes val picture: Int? = null)
+
+/** A help question: an optional line before the steps, the steps, an optional small note after them. */
+class FaqEntry(val question: String, val steps: List<FaqStep>, val intro: String? = null, val note: String? = null)
+
+/** Short answers; the Windows app shows the same ones (without the pictures). */
+val Faq: List<FaqEntry> get() = listOf(
+    FaqEntry(
+        tr("Як під'єднати телефон уперше"),
+        listOf(
+            FaqStep(tr("Відкрий MicBridge на ПК — на головній буде QR-код.")),
+            FaqStep(tr("На телефоні натисни «Сканувати QR-код» і наведи камеру.")),
+            FaqStep(tr("Готово: далі телефон знаходить ПК сам.")),
+        ),
     ),
-    tr("Мене не чути в Discord, Zoom чи Telegram") to listOf(
-        tr("У програмі, де тебе не чути, відкрий налаштування голосу."),
-        tr("Вибери мікрофон «CABLE Output (VB-Audio Virtual Cable)»."),
-        tr("Або натисни в MicBridge на ПК «Зробити мікрофоном за замовчуванням»."),
+    FaqEntry(
+        tr("Мене не чути в Discord, Zoom чи Telegram"),
+        listOf(
+            FaqStep(tr("У програмі, де тебе не чути, відкрий налаштування голосу.")),
+            FaqStep(tr("Вибери мікрофон «CABLE Output (VB-Audio Virtual Cable)».")),
+            FaqStep(tr("Або натисни в MicBridge на ПК «Зробити мікрофоном за замовчуванням».")),
+        ),
     ),
-    tr("Голос тихий або звучить як у робота") to listOf(
-        tr("У MicBridge на ПК → Звук натисни «Скинути налаштування звуку»."),
-        tr("У Discord вимкни його власне шумозаглушення — MicBridge уже прибирає шум."),
-        tr("Говори в навушниках, щоб телефон не чув динаміків."),
+    FaqEntry(
+        tr("Голос тихий або звучить як у робота"),
+        listOf(
+            FaqStep(tr("У MicBridge на ПК → Звук натисни «Скинути налаштування звуку».")),
+            FaqStep(tr("У Discord вимкни його власне шумозаглушення — MicBridge уже прибирає шум.")),
+            FaqStep(tr("Говори в навушниках, щоб телефон не чув динаміків.")),
+        ),
     ),
-    tr("Як під'єднати по USB-кабелю") to listOf(
-        tr("У «Комп'ютерах» вибери «USB-кабель»: майстер покаже, як увімкнути налагодження по USB, і сам відкриє потрібні екрани."),
-        tr("Під'єднай кабель. MicBridge на ПК сам завантажить ADB, якщо його ще немає."),
-        tr("Постав «Завжди дозволяти» й натисни «Дозволити», потім натисни мікрофон."),
+    FaqEntry(
+        tr("Як під'єднати по USB-кабелю"),
+        listOf(
+            FaqStep(tr("Увімкни режим розробника: у «Про телефон» сім разів натисни «Номер збірки». На Motorola це «Ідентифікатори пристрою» → «Номер складання»."), R.drawable.help_usb_build),
+            FaqStep(tr("У «Параметрах розробника» увімкни «Налагодження USB»."), R.drawable.help_usb_debugging),
+            FaqStep(tr("Під'єднай кабель. MicBridge на ПК сам завантажить ADB, якщо його ще немає.")),
+            FaqStep(tr("Постав «Завжди дозволяти з цього комп'ютера» і натисни «Дозволити»."), R.drawable.help_usb_allow),
+            FaqStep(tr("У шторці з'явиться «Налагодження USB підключено». Тепер натисни мікрофон."), R.drawable.help_usb_connected),
+        ),
+        intro = tr("Найпростіше — майстер: «Комп'ютери» → «USB-кабель». Він проведе тими самими кроками й сам відкриє потрібні екрани."),
+        note = tr("Знімки з Motorola. На інших телефонах екрани трохи інші, але назви ті самі або схожі."),
     ),
-    tr("Велика затримка") to listOf(
-        tr("По кабелю затримка найменша."),
-        tr("У Wi‑Fi стань ближче до роутера або під'єднай ПК до роутера кабелем."),
+    FaqEntry(
+        tr("Велика затримка"),
+        listOf(
+            FaqStep(tr("По кабелю затримка найменша.")),
+            FaqStep(tr("У Wi‑Fi стань ближче до роутера або під'єднай ПК до роутера кабелем.")),
+        ),
     ),
-    tr("Телефон не бачить комп'ютер у Wi‑Fi") to listOf(
-        tr("Телефон і ПК мають бути в одній мережі (не гостьовій)."),
-        tr("У MicBridge на ПК → Під'єднання перевір, що брандмауер пропускає програму."),
-        tr("Або введи адресу ПК вручну у «Комп'ютерах»."),
+    FaqEntry(
+        tr("Телефон не бачить комп'ютер у Wi‑Fi"),
+        listOf(
+            FaqStep(tr("Телефон і ПК мають бути в одній мережі (не гостьовій).")),
+            FaqStep(tr("У MicBridge на ПК → Під'єднання перевір, що брандмауер пропускає програму.")),
+            FaqStep(tr("Або введи адресу ПК вручну у «Комп'ютерах».")),
+        ),
     ),
-    tr("Як увімкнути мікрофон, не відкриваючи застосунок") to listOf(
-        tr("У Налаштуваннях натисни «Плитка в шторці» → «Додати» (або додай плитку «MicBridge» у шторку вручну)."),
-        tr("Потягни шторку й натисни «MicBridge» — мікрофон увімкнеться для останнього ПК."),
-        tr("Ще один дотик вимикає; довге натискання відкриває застосунок."),
+    FaqEntry(
+        tr("Як увімкнути мікрофон, не відкриваючи застосунок"),
+        listOf(
+            FaqStep(tr("У Налаштуваннях натисни «Плитка в шторці» → «Додати» (або додай плитку «MicBridge» у шторку вручну).")),
+            FaqStep(tr("Потягни шторку й натисни «MicBridge» — мікрофон увімкнеться для останнього ПК.")),
+            FaqStep(tr("Ще один дотик вимикає; довге натискання відкриває застосунок.")),
+        ),
     ),
-    tr("Що буде, якщо мені подзвонять") to listOf(
-        tr("Поки телефон дзвонить і поки триває розмова (звичайна чи в Telegram), MicBridge ставить мікрофон на паузу: на комп'ютері тиша, мелодію й розмову там не чути."),
-        tr("Комп'ютер показує «Дзвінок на телефоні»."),
-        tr("Після дзвінка звук повертається сам, нічого натискати не треба."),
+    FaqEntry(
+        tr("Що буде, якщо мені подзвонять"),
+        listOf(
+            FaqStep(tr("Поки телефон дзвонить і поки триває розмова (звичайна чи в Telegram), MicBridge ставить мікрофон на паузу: на комп'ютері тиша, мелодію й розмову там не чути.")),
+            FaqStep(tr("Комп'ютер показує «Дзвінок на телефоні».")),
+            FaqStep(tr("Після дзвінка звук повертається сам, нічого натискати не треба.")),
+        ),
     ),
-    tr("Як змінити тему одразу на обох") to listOf(
-        tr("Під'єднай телефон до ПК і вибери тему на будь-якому з них."),
-        tr("MicBridge запитає «На обох?» — натисни «На обох»."),
-        tr("Галочка «Запам'ятати вибір» прибирає це питання надалі."),
+    FaqEntry(
+        tr("Як змінити тему одразу на обох"),
+        listOf(
+            FaqStep(tr("Під'єднай телефон до ПК і вибери тему на будь-якому з них.")),
+            FaqStep(tr("MicBridge запитає «На обох?» — натисни «На обох».")),
+            FaqStep(tr("Галочка «Запам'ятати вибір» прибирає це питання надалі.")),
+        ),
     ),
-    tr("Як вимкнути анімації") to listOf(
-        tr("MicBridge слухається телефона: Налаштування → Спеціальні можливості → «Прибрати анімацію»."),
-        tr("Після цього програма не рухається зовсім — ні переходи, ні сніг, ні кольори фону."),
-        tr("На ПК: Параметри Windows → Спеціальні можливості → Візуальні ефекти → «Ефекти анімації»."),
+    FaqEntry(
+        tr("Як вимкнути анімації"),
+        listOf(
+            FaqStep(tr("У MicBridge: Налаштування → Тема → внизу «Вимкнути анімації».")),
+            FaqStep(tr("Після цього програма не рухається зовсім — ні переходи, ні сніг, ні кольори фону.")),
+            FaqStep(tr("На ПК: «Вигляд» → внизу «Вимкнути анімації».")),
+            FaqStep(tr("MicBridge слухається й системного вимкнення анімацій — у телефоні та у Windows.")),
+        ),
     ),
 )
 
+/** Screenshot test: this help question starts open. */
+internal val LocalHelpOpen = staticCompositionLocalOf { -1 }
+
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HelpScreen(onBack: () -> Unit) {
     val p = Palette.Current
-    var open by remember { mutableIntStateOf(-1) }
+    val initial = LocalHelpOpen.current
+    var open by remember { mutableIntStateOf(initial) }
     ScreenColumn {
         SubHeader(tr("Допомога"), onBack)
         Text(tr("Короткі відповіді. Натисни питання, щоб розгорнути."), color = p.textSecondary, fontSize = 14.sp)
-        Faq.forEachIndexed { i, (question, steps) ->
-            Card(padding = 0.dp) {
+        Faq.forEachIndexed { i, entry ->
+            // an opened answer scrolls into view, pictures and all
+            val requester = remember { BringIntoViewRequester() }
+            LaunchedEffect(open == i) {
+                if (open == i) {
+                    withFrameNanos { } // once the answer is laid out
+                    requester.bringIntoView()
+                }
+            }
+            Card(Modifier.bringIntoViewRequester(requester), padding = 0.dp) {
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -550,12 +611,14 @@ fun HelpScreen(onBack: () -> Unit) {
                         .padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(question, color = p.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Text(entry.question, color = p.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     Icon(if (open == i) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = null, tint = p.textSecondary)
                 }
                 if (open == i) {
-                    Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
-                        Steps(steps.map { it to null })
+                    Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        entry.intro?.let { Text(it, color = p.textSecondary, fontSize = 14.sp, lineHeight = 20.sp) }
+                        Steps(entry.steps.map { it.text to null }, pictures = entry.steps.map { it.picture })
+                        entry.note?.let { Text(it, color = p.textMuted, fontSize = 12.sp, lineHeight = 17.sp) }
                     }
                 }
             }
