@@ -2,7 +2,9 @@
 
 [Українська](README.md) · **English**
 
-Turn your Android phone into a microphone for your Windows PC, over Wi‑Fi or a cable, with noise suppression and low latency. Discord, Zoom, OBS and Telegram see it as a regular mic.
+<img src="docs/mascot/arthur-small.png" width="120" align="right" alt="Arthur, the MicBridge elephant">
+
+**Hi, I'm Arthur, the MicBridge elephant.** My ears are big, so I hear everything you say into your Android phone and pass it on to your Windows PC: over Wi‑Fi or a cable, without the noise and with almost no delay. Discord, Zoom, OBS and Telegram never guess it isn't an ordinary microphone.
 
 [![Latest release](https://img.shields.io/github/v/release/GoosEK5/MicroBridge?label=release)](https://github.com/GoosEK5/MicroBridge/releases/latest)
 ![Android 10+](https://img.shields.io/badge/Android-10%2B-3DDC84)
@@ -11,7 +13,7 @@ Turn your Android phone into a microphone for your Windows PC, over Wi‑Fi or a
 
 ![MicBridge on a phone and a PC](docs/images/hero-en.png)
 
-> Idea and requirements by [GoosEK5](https://github.com/GoosEK5). Code, design and docs made with the help of **Claude** (an AI assistant by Anthropic). The project isn't an Anthropic product and isn't officially affiliated with Anthropic.
+> Idea, requirements and Arthur by [GoosEK5](https://github.com/GoosEK5). Code, design and docs made with the help of **Claude** (an AI assistant by Anthropic). The project isn't an Anthropic product and isn't officially affiliated with Anthropic.
 
 ## Download
 

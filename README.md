@@ -2,7 +2,9 @@
 
 **Українська** · [English](README.en.md)
 
-Телефон на Android стає мікрофоном для ПК з Windows: по Wi‑Fi або кабелю, з шумозаглушенням і малою затримкою. Discord, Zoom, OBS чи Telegram чують його як звичайний мікрофон.
+<img src="docs/mascot/arthur-small.png" width="120" align="right" alt="Артур, слоник MicBridge">
+
+**Привіт, я Артур, слоник MicBridge.** Вуха в мене великі, тож я чую все, що ти кажеш у телефон на Android, і передаю на ПК з Windows: по Wi‑Fi або кабелю, без шуму й майже без затримки. Discord, Zoom, OBS чи Telegram навіть не здогадуються, що це не звичайний мікрофон.
 
 [![Остання версія](https://img.shields.io/github/v/release/GoosEK5/MicroBridge?label=%D0%B2%D0%B5%D1%80%D1%81%D1%96%D1%8F)](https://github.com/GoosEK5/MicroBridge/releases/latest)
 ![Android 10+](https://img.shields.io/badge/Android-10%2B-3DDC84)
@@ -11,7 +13,7 @@
 
 ![MicBridge на телефоні й ПК](docs/images/hero-uk.png)
 
-> Ідея та вимоги — [GoosEK5](https://github.com/GoosEK5). Код, дизайн і документацію створено з допомогою **Claude** (ШІ-асистент від Anthropic). Проєкт не є продуктом Anthropic і офіційно з нею не пов'язаний.
+> Ідея, вимоги й Артур — [GoosEK5](https://github.com/GoosEK5). Код, дизайн і документацію створено з допомогою **Claude** (ШІ-асистент від Anthropic). Проєкт не є продуктом Anthropic і офіційно з нею не пов'язаний.
 
 ## Завантажити
 
