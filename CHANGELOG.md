@@ -1,5 +1,27 @@
 # Що нового
 
+## 3.9.1 — «Бублик», бета
+
+Друга бета перед 4.0. Як і 3.9.0, програми її самі не пропонують: її ставлять вручну з цієї сторінки.
+
+- **Різдвяна тема стала сценою.** На головному екрані зимова ніч з будиночком на пагорбі. В інших розділах ти всередині будиночка: камін, ялинка з вогниками, вікно в ту саму ніч і Артур на килимку. Коли переходиш, ніч наближається до вікна будиночка й відкривається кімната
+- **Артур — маскот MicBridge.** Слоника намалював автор програми. Вогонь у каміні мерехтить, вогники на ялинці переливаються, за вікном падає сніг, а Артур інколи кліпає
+- **Спокійніші кольори Різдвяної теми** замість яскравої м'яти й жовтого, а сніг падає рівно, без ривків
+- **«Вимкнути анімації».** Новий перемикач на телефоні внизу екрана «Тема», на ПК внизу сторінки «Вигляд». З ним переходи, сніг і вогонь завмирають
+- **Допомога з картинками.** У відповідях про USB-кабель і плитку в шторці тепер є знімки справжнього телефона, і на телефоні, і на ПК. Відкрите питання саме прокручується, щоб відповідь було видно
+- Майстер підключення кабелем знає, що на Motorola «Номер складання» лежить в «Ідентифікаторах пристрою»
+
+### English
+
+The second beta before 4.0. Like 3.9.0, the apps never offer it: install it by hand from this page.
+
+- **The Christmas theme is now a scene.** The main screen shows a winter night with a little house on the hill. Everywhere else you are inside that house: a fireplace, a tree with lights, a window onto the same night and Arthur on the rug. Moving between them, the night zooms into the house's window and the room opens up
+- **Arthur is the MicBridge mascot.** The little elephant was drawn by MicBridge's author. The fire flickers, the tree lights twinkle, it snows outside and Arthur blinks now and then
+- **Calmer Christmas colours** instead of bright mint and yellow, and the snow falls smoothly
+- **“Turn off animations”.** A new switch at the bottom of the Theme screen on the phone and of the Look page on the PC. With it on, transitions, snow and the fire stand still
+- **Help with pictures.** The answers about the USB cable and the quick-settings tile now show a real phone's screens, on the phone and on the PC. An opened question scrolls itself into view
+- The cable setup wizard knows that Motorola keeps “Build number” under “Device identifiers”
+
 ## 3.9.0 — «Бублик», бета
 
 Бета-версія для перевірки на справжніх телефонах перед 4.0. Програми самі її не пропонують: її ставлять вручну з цієї сторінки. Коли вийде 4.0, обидві програми запропонують оновитися як завжди.
