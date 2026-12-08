@@ -31,6 +31,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import com.micbridge.app.AppTheme
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -574,7 +577,7 @@ private fun BannerHero(link: LinkState, muted: Boolean, level: Float, connectFx:
     val animations = LocalAnimations.current
     val press = remember { Animatable(1f) }
     val scope = rememberCoroutineScope()
-    Box(
+    BoxWithConstraints(
         Modifier
             .fillMaxWidth()
             .height(280.dp)
@@ -582,6 +585,16 @@ private fun BannerHero(link: LinkState, muted: Boolean, level: Float, connectFx:
             .border(1.dp, Color(0xFF1A1A1B), RoundedCornerShape(4.dp)),
     ) {
         Image(painter, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+        // behind the grass ledge on the right (the picture's pixels 750, 320), cropped and centred like the picture
+        val k = maxOf(maxWidth.value / 960f, 280f / 480f)
+        val ledgeX = (maxWidth.value - 960f * k) / 2f + 750f * k
+        val ledgeY = (280f - 480f * k) / 2f + 320f * k
+        val aw = 56f * k
+        val shown = aw * ARTHUR_RATIO * 0.55f
+        PeekingArthur(
+            "banner", AppTheme.PIXEL, width = aw.dp, angle = 180f,
+            modifier = Modifier.offset(x = (ledgeX - aw / 2f).dp, y = (ledgeY - shown).dp).size(aw.dp, shown.dp),
+        ) { s -> Offset(s.width / 2, (aw * ARTHUR_RATIO / 2f).dp.toPx()) }
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.35f to Color.Transparent, 1f to Color(0xCC000000))))
         // square bits jump out of the picture when the computer answers
         Canvas(Modifier.matchParentSize()) { drawBlocks(connectFx.value, Offset(size.width / 2, size.height * 0.38f), Color(0xFF52A535)) }

@@ -189,6 +189,10 @@ fun SettingsTab(
                 }
                 .padding(bottom = 8.dp),
         )
+        PeekingArthur(
+            "settings", AppTheme.LIGHT, width = 54.dp, angle = 160f, clip = false,
+            modifier = Modifier.fillMaxWidth().height(40.dp),
+        ) { s -> Offset(s.width - 44.dp.toPx(), 52.dp.toPx()) }
     }
 }
 
@@ -620,6 +624,12 @@ fun HelpScreen(onBack: () -> Unit) {
                         entry.intro?.let { Text(it, color = p.textSecondary, fontSize = 14.sp, lineHeight = 20.sp) }
                         Steps(entry.steps.map { it.text to null }, pictures = entry.steps.map { it.picture })
                         entry.note?.let { Text(it, color = p.textMuted, fontSize = 12.sp, lineHeight = 17.sp) }
+                        if (i == Faq.lastIndex) {
+                            PeekingArthur(
+                                "help", AppTheme.INDIGO, width = 44.dp, angle = 90f, clip = false,
+                                modifier = Modifier.fillMaxWidth().height(44.dp),
+                            ) { s -> Offset(s.width + 3.dp.toPx(), s.height / 2) }
+                        }
                     }
                 }
             }

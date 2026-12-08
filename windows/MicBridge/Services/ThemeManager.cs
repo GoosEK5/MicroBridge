@@ -94,6 +94,9 @@ public static class ThemeManager
     /// <summary>The theme shown now (its id).</summary>
     public static string CurrentId { get; private set; } = Default;
 
+    /// <summary>After a theme is applied.</summary>
+    public static event Action? Changed;
+
     public static void Apply(string? id)
     {
         ThemeInfo theme = Get(id);
@@ -106,5 +109,6 @@ public static class ThemeManager
         Collection<ResourceDictionary> merged = Application.Current.Resources.MergedDictionaries;
         if (merged.Count > 0) merged[0] = dictionary;
         else merged.Add(dictionary);
+        Changed?.Invoke();
     }
 }

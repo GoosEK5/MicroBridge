@@ -1831,7 +1831,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             Tr.T("Після цього програма не рухається зовсім — ні переходи, ні сніг, ні кольори фону."),
             Tr.T("На телефоні: Налаштування → Тема → внизу «Вимкнути анімації»."),
             Tr.T("MicBridge слухається й системного вимкнення анімацій — у Windows та в телефоні."),
-        }),
+        }, Last: true),
     };
 
     public AppSettings Settings => _s;

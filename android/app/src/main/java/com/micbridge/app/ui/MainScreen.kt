@@ -220,7 +220,11 @@ fun MainScreen(
     val (d8, d12, d16) = with(density) { Triple(8.dp.roundToPx(), 12.dp.roundToPx(), 16.dp.roundToPx()) }
 
     // Christmas: the winter night belongs to the main screen; anywhere else you are inside the house
-    CompositionLocalProvider(LocalAnimations provides animations, LocalSceneInside provides (tab != Tab.MIC || sub != Sub.NONE)) {
+    CompositionLocalProvider(
+        LocalAnimations provides animations,
+        LocalSceneInside provides (tab != Tab.MIC || sub != Sub.NONE),
+        LocalAppTheme provides theme,
+    ) {
         ThemedBackground {
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val wide = maxWidth >= 720.dp
@@ -428,6 +432,10 @@ private fun BottomBar(tab: Tab, sub: Sub, onSelect: (Tab) -> Unit) {
                 NavButton(item, active = item.tab == tab, Modifier.weight(1f)) { onSelect(item.tab) }
             }
         }
+        PeekingArthur(
+            "sea", AppTheme.SUMMER, width = 44.dp, angle = 180f,
+            modifier = Modifier.align(Alignment.TopEnd).offset(x = (-56).dp, y = (-48).dp).size(48.dp),
+        ) { s -> Offset(s.width / 2, (2f + 44f * ARTHUR_RATIO / 2f).dp.toPx()) }
         if (p.summer) Waves(Modifier.fillMaxWidth().height(20.dp).align(Alignment.TopCenter).offset(y = (-19).dp))
     }
 }

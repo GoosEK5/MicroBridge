@@ -70,6 +70,7 @@ class ScreenshotTest {
         Shot("4-themes", Tab.SETTINGS, Sub.THEMES, paired = true, live = false),
         Shot("5-help", Tab.SETTINGS, Sub.HELP, paired = true, live = false),
         Shot("5b-help-usb", Tab.SETTINGS, Sub.HELP, paired = true, live = false, helpOpen = 3),
+        Shot("5c-help-last", Tab.SETTINGS, Sub.HELP, paired = true, live = false, helpOpen = 9),
         Shot("6-ask", Tab.MIC, Sub.NONE, paired = true, live = true, ask = true),
         Shot("7-call", Tab.MIC, Sub.NONE, paired = true, live = true, call = true),
         Shot("8-micmode", Tab.SETTINGS, Sub.MIC_MODE, paired = true, live = false),

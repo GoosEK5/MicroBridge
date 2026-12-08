@@ -110,6 +110,29 @@ internal static class SelfTest
                 Snap(window, folder, $"{theme.Id}-11-connected"); // after the animation: the README's picture
                 vm.ConnectForTest(false);
 
+                if (theme.Id == "indigo")
+                {
+                    vm.Page = "help";
+                    window.UpdateLayout();
+                    Expander? last = Descendants<Expander>(window).LastOrDefault();
+                    if (last != null)
+                    {
+                        last.IsExpanded = true;
+                        window.UpdateLayout();
+                        last.BringIntoView();
+                        Snap(window, folder, $"{theme.Id}-13-help-last");
+                        last.IsExpanded = false;
+                    }
+                }
+                if (theme.Id == "light" && window.FindName("PageScroll") is ScrollViewer pages)
+                {
+                    vm.Page = "app";
+                    window.UpdateLayout();
+                    pages.ScrollToEnd();
+                    Snap(window, folder, $"{theme.Id}-13-app-end");
+                    pages.ScrollToTop();
+                }
+
                 // help with the phone's screenshots: the USB answer opened, on a tall window to show it whole
                 if (theme.Id is "dark" or "light" or "xmas")
                 {

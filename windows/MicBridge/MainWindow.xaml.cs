@@ -317,6 +317,22 @@ public partial class MainWindow : Window
         Application.Current.Shutdown();
     }
 
+    // the blocky banner: he sits behind the grass ledge on the right (the picture's pixels 750, 320);
+    // the picture fills the banner (UniformToFill), centred and resting on the bottom
+    private void Banner_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        double w = e.NewSize.Width, h = e.NewSize.Height;
+        if (w <= 0 || h <= 0) return;
+        double k = Math.Max(w / 960, h / 480);
+        double x = (w - 960 * k) / 2 + 750 * k, y = h - 480 * k + 320 * k;
+        double aw = 56 * k, tall = aw * 894 / 619, shown = tall * 0.55;
+        BannerArthur.ArthurWidth = aw;
+        BannerArthur.BoxWidth = aw;
+        BannerArthur.BoxHeight = shown;
+        BannerArthur.CenterY = tall / 2;
+        BannerArthur.Margin = new Thickness(x - aw / 2, y - shown, 0, 0);
+    }
+
     private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
 
     private void Maximize_Click(object sender, RoutedEventArgs e) =>

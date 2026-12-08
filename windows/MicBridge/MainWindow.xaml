@@ -330,6 +330,8 @@
                     </Path.RenderTransform>
                 </Path>
             </Canvas>
+            <local:PeekingArthur Grid.Column="1" Id="sea" Theme="summer" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,120,0"
+                                 Angle="180" ArthurWidth="58" BoxWidth="64" BoxHeight="70" CenterY="42" />
             <Path Grid.ColumnSpan="2" Height="26" VerticalAlignment="Bottom" Stretch="Fill" Fill="#7CCFD6" IsHitTestVisible="False"
                   Visibility="{DynamicResource SummerVisibility}"
                   Data="M0,14 C60,2 120,2 180,14 S300,26 360,14 S480,2 540,14 S660,26 720,14 S840,2 900,14 S1020,26 1100,12 V26 H0 Z" />
@@ -530,10 +532,12 @@
                         <StackPanel Visibility="{Binding ShowDashboard, Converter={StaticResource BoolToVis}}">
 
                             <!-- blocky launcher: a picture with the big button on it -->
-                            <Grid Height="260" Margin="0,0,0,18" ClipToBounds="True" Visibility="{DynamicResource BannerVisibility}">
+                            <Grid Height="260" Margin="0,0,0,18" ClipToBounds="True" Visibility="{DynamicResource BannerVisibility}"
+                                  SizeChanged="Banner_SizeChanged">
                                 <Image Source="Assets/banner_blocks.png" Stretch="UniformToFill" VerticalAlignment="Bottom"
                                        RenderOptions.BitmapScalingMode="NearestNeighbor" />
-                                <Rectangle>
+                                <local:PeekingArthur x:Name="BannerArthur" Id="banner" Theme="pixel" HorizontalAlignment="Left" VerticalAlignment="Top" Angle="180" />
+                                <Rectangle IsHitTestVisible="False">
                                     <Rectangle.Fill>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                                             <GradientStop Color="#00000000" Offset="0.4" />
@@ -1195,6 +1199,14 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Expander Style="{StaticResource FaqExpander}" Header="{Binding Question}" Margin="0,0,0,10">
+                                        <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <local:PeekingArthur Grid.Column="1" Id="help" Theme="indigo" Angle="90" ArthurWidth="72" BoxWidth="112" BoxHeight="80"
+                                                             CutAtBox="False" VerticalAlignment="Center" Margin="8,0,0,0"
+                                                             Visibility="{Binding Last, Converter={StaticResource BoolToVis}}" />
                                         <StackPanel>
                                             <TextBlock Style="{StaticResource Body}" FontSize="14" LineHeight="22" TextWrapping="Wrap" Margin="0,0,0,10"
                                                        Text="{Binding Intro}" Visibility="{Binding Intro, Converter={StaticResource NullToVis}}" />
@@ -1216,6 +1228,7 @@
                                                        Foreground="{DynamicResource TextMutedBrush}"
                                                        Text="{Binding Note}" Visibility="{Binding Note, Converter={StaticResource NullToVis}}" />
                                         </StackPanel>
+                                        </Grid>
                                     </Expander>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -1224,6 +1237,10 @@
 
                     <TextBlock Style="{StaticResource Body}" FontSize="11.5" Margin="0,24,0,0" HorizontalAlignment="Center"
                                Foreground="{DynamicResource TextMutedBrush}" Text="Створено з допомогою Claude (Anthropic)" />
+                    <!-- the negative bottom margin puts his box's edge at the very end of the scroll -->
+                    <local:PeekingArthur Id="app" Theme="light" HorizontalAlignment="Center" Margin="-420,6,0,-40"
+                                         Angle="160" ArthurWidth="64" BoxWidth="96" BoxHeight="54" CenterX="48" CenterY="56"
+                                         Visibility="{Binding Page, Converter={StaticResource PageVis}, ConverterParameter=app}" />
                 </StackPanel>
             </ScrollViewer>
 

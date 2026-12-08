@@ -28,7 +28,7 @@ public sealed record LanguageOption(string Tag, string Name)
 }
 
 /// <summary>A help question: numbered steps (some with a phone screenshot under them), an optional line before and a small note after.</summary>
-public sealed record FaqItem(string Question, string[] Steps, string?[]? Pictures = null, string? Intro = null, string? Note = null)
+public sealed record FaqItem(string Question, string[] Steps, string?[]? Pictures = null, string? Intro = null, string? Note = null, bool Last = false)
 {
     public System.Collections.Generic.IEnumerable<FaqLine> Lines => System.Linq.Enumerable.Select(Steps, (s, i) => new FaqLine(
         $"{i + 1}.  {s}",
