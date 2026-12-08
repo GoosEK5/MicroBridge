@@ -27,7 +27,13 @@ public sealed record LanguageOption(string Tag, string Name)
     public override string ToString() => Name; // what the closed picker shows
 }
 
-public sealed record FaqItem(string Question, string[] Steps)
+/// <summary>A help question: numbered steps (some with a phone screenshot under them), an optional line before and a small note after.</summary>
+public sealed record FaqItem(string Question, string[] Steps, string?[]? Pictures = null, string? Intro = null, string? Note = null)
 {
-    public string StepsText => string.Join("\n", System.Linq.Enumerable.Select(Steps, (s, i) => $"{i + 1}.  {s}"));
+    public System.Collections.Generic.IEnumerable<FaqLine> Lines => System.Linq.Enumerable.Select(Steps, (s, i) => new FaqLine(
+        $"{i + 1}.  {s}",
+        Pictures != null && i < Pictures.Length && Pictures[i] != null ? $"pack://application:,,,/Assets/Help/{Pictures[i]}.png" : null));
 }
+
+/// <summary>One numbered step of a help answer; Picture is a screenshot from a real phone (by GoosEK5, Motorola).</summary>
+public sealed record FaqLine(string Text, string? Picture);

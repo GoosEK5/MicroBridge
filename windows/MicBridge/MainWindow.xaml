@@ -1195,7 +1195,27 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Expander Style="{StaticResource FaqExpander}" Header="{Binding Question}" Margin="0,0,0,10">
-                                        <TextBlock Style="{StaticResource Body}" FontSize="14" LineHeight="22" Text="{Binding StepsText}" />
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Body}" FontSize="14" LineHeight="22" TextWrapping="Wrap" Margin="0,0,0,10"
+                                                       Text="{Binding Intro}" Visibility="{Binding Intro, Converter={StaticResource NullToVis}}" />
+                                            <ItemsControl ItemsSource="{Binding Lines}" Focusable="False">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <StackPanel>
+                                                            <TextBlock Style="{StaticResource Body}" FontSize="14" LineHeight="22" TextWrapping="Wrap"
+                                                                       Foreground="{DynamicResource TextPrimaryBrush}" Text="{Binding Text}" />
+                                                            <!-- how it looks on a real phone -->
+                                                            <Image Source="{Binding Picture}" Visibility="{Binding Picture, Converter={StaticResource NullToVis}}"
+                                                                   MaxWidth="380" HorizontalAlignment="Left" Stretch="Uniform" Margin="22,6,0,12"
+                                                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <TextBlock Style="{StaticResource Body}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"
+                                                       Foreground="{DynamicResource TextMutedBrush}"
+                                                       Text="{Binding Note}" Visibility="{Binding Note, Converter={StaticResource NullToVis}}" />
+                                        </StackPanel>
                                     </Expander>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>

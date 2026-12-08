@@ -33,6 +33,7 @@
     <!-- original blocky landscape for the "Піксель" theme (drawn for MicBridge) -->
     <Resource Include="Assets\banner_blocks.png" />
     <Resource Include="Assets\arthur.png" />
+    <Resource Include="Assets\Help\*.png" />
     <!-- RNNoise, built by the GitHub workflow from the official 0.2 sources (see build.yml) -->
     <!-- version number and treat name, see Services/AppVersion.cs -->
     <EmbeddedResource Include="..\..\version.properties" Link="version.properties" LogicalName="version.properties" />

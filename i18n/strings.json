@@ -2394,20 +2394,10 @@
     "es": "Teléfono conectado por cable: descargando ADB desde Google (unos 7 MB)…",
     "zh": "手机已用数据线连接，正在从 Google 下载 ADB（约 7 MB）…"
   },
-  "На телефоні в «Комп'ютерах» вибери «USB-кабель»: майстер покаже, як увімкнути налагодження по USB, і сам відкриє потрібні екрани.": {
-    "en": "On the phone, in Computers, pick “USB cable”: a wizard shows how to turn on USB debugging and opens the right screens for you.",
-    "es": "En el teléfono, en «Computadoras», elige «Cable USB»: un asistente te muestra cómo activar la depuración USB y abre las pantallas necesarias.",
-    "zh": "在手机的“电脑”里选“USB 数据线”：向导会告诉你怎么打开 USB 调试，并帮你打开对应的设置页面。"
-  },
   "Під'єднай кабель. MicBridge на ПК сам завантажить ADB, якщо його ще немає.": {
     "en": "Plug in the cable. MicBridge on the PC downloads ADB by itself if it isn't there yet.",
     "es": "Conecta el cable. MicBridge en la computadora descarga ADB solo si aún no lo tiene.",
     "zh": "插上数据线。如果电脑上还没有 ADB，MicBridge 会自动下载。"
-  },
-  "На телефоні постав «Завжди дозволяти» й натисни «Дозволити», потім натисни мікрофон.": {
-    "en": "On the phone, tick “Always allow” and tap “Allow”, then tap the mic.",
-    "es": "En el teléfono, marca «Permitir siempre» y toca «Permitir»; luego toca el micrófono.",
-    "zh": "在手机上勾选“一律允许”并点“允许”，然后点麦克风。"
   },
   "MicBridge на ПК сам завантажить ADB, якщо його ще немає — це кілька секунд.": {
     "en": "MicBridge on the PC downloads ADB by itself if it isn't there yet — it takes a few seconds.",
@@ -2508,5 +2498,10 @@
     "en": "MicBridge also follows animations being turned off in Windows and on the phone.",
     "es": "MicBridge también respeta las animaciones desactivadas en Windows y en el teléfono.",
     "zh": "MicBridge 也会遵循 Windows 和手机系统中关闭动画的设置。"
+  },
+  "Найпростіше — майстер на телефоні: «Комп'ютери» → «USB-кабель». Він проведе тими самими кроками й сам відкриє потрібні екрани.": {
+    "en": "The easiest way is the wizard on the phone: \"Computers\" → \"USB cable\". It walks you through the same steps and opens the right screens for you.",
+    "es": "Lo más fácil es el asistente del teléfono: «Computadoras» → «Cable USB». Te guía por los mismos pasos y abre él mismo las pantallas necesarias.",
+    "zh": "最简单的是手机上的向导：“电脑”→“USB 数据线”。它会带你走完同样的步骤，并自动打开需要的界面。"
   }
 }

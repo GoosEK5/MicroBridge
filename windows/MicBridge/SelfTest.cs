@@ -109,6 +109,27 @@ internal static class SelfTest
                 Motion.FreezeAt = null;
                 Snap(window, folder, $"{theme.Id}-11-connected"); // after the animation: the README's picture
                 vm.ConnectForTest(false);
+
+                // help with the phone's screenshots: the USB answer opened, on a tall window to show it whole
+                if (theme.Id is "dark" or "light" or "xmas")
+                {
+                    vm.Page = "help";
+                    window.UpdateLayout();
+                    Expander? usb = Descendants<Expander>(window).FirstOrDefault(e => Equals(e.Header, Tr.T("Як під'єднати по USB-кабелю")));
+                    if (usb != null)
+                    {
+                        usb.IsExpanded = true;
+                        window.Height = 1500;
+                        Snap(window, folder, $"{theme.Id}-12-help-usb");
+                        usb.IsExpanded = false;
+                        window.Height = 720;
+                    }
+                    else
+                    {
+                        log.AppendLine("help: the USB question was not found");
+                        code = 1;
+                    }
+                }
             }
 
             // the app in the other languages (3.0): home, look and help; then back to Ukrainian
@@ -427,6 +448,16 @@ internal static class SelfTest
         };
         timer.Start();
         Dispatcher.PushFrame(frame);
+    }
+
+    private static IEnumerable<T> Descendants<T>(DependencyObject root) where T : DependencyObject
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            DependencyObject child = VisualTreeHelper.GetChild(root, i);
+            if (child is T match) yield return match;
+            foreach (T deeper in Descendants<T>(child)) yield return deeper;
+        }
     }
 
     private static void Snap(Window window, string folder, string name)
