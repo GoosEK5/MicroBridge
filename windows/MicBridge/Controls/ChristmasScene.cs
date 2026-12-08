@@ -117,8 +117,8 @@ public sealed class ChristmasScene : AmbientElement
         public double S(double v) => v * U;
 
         public double Horizon => Yb(Portrait ? 650 : 560);
-        public (double X, double Y, double R) Moon => Portrait ? (X(330), S(96), S(16)) : (X(930), H * 0.17, S(22));
-        public (double X, double Y, double K) Cottage => Portrait ? (X(300), Yb(660), 0.9) : (X(840), Yb(566), 1.0);
+        public (double X, double Y, double R) Moon => Portrait ? (X(330), S(96), S(16)) : (W - S(54), S(58), S(20));
+        public (double X, double Y, double K) Cottage => Portrait ? (X(300), Yb(660), 0.9) : (X(840), Yb(615), 1.0);
         public (double X, double Y, double H)[] Pines => Portrait
             ? new[] { (40.0, 690.0, 70.0), (82.0, 700.0, 52.0), (120.0, 712.0, 40.0), (352.0, 705.0, 60.0), (230.0, 720.0, 34.0) }
             : new[] { (300.0, 600.0, 80.0), (360.0, 612.0, 58.0), (640.0, 610.0, 52.0), (980.0, 600.0, 74.0), (700.0, 622.0, 40.0) };
@@ -131,10 +131,10 @@ public sealed class ChristmasScene : AmbientElement
 
         public double FloorY => Yb(Portrait ? 690 : 600);
         public Rect Window => Portrait ? new Rect(X(215), S(70), S(150), S(190)) : new Rect(X(330), S(90), S(190), S(210));
-        public (double X, double Y, double K) Fireplace => Portrait ? (X(110), Yb(692), 0.78) : (X(640), Yb(602), 0.95);
+        public (double X, double Y, double K) Fireplace => Portrait ? (X(110), Yb(692), 0.78) : (X(560), Yb(602), 0.95);
         public (double X, double Y, double K) Tree => Portrait ? (X(320), Yb(704), 0.82) : (X(900), Yb(610), 1.05);
-        public (double X, double Y, double K) Elephant => Portrait ? (X(176), Yb(716), 0.66) : (X(640), Yb(642), 0.8);
-        public Rect Rug => Portrait ? new Rect(X(52), Yb(708), S(240), S(52)) : new Rect(X(470), Yb(624), S(340), S(64));
+        public (double X, double Y, double K) Elephant => Portrait ? (X(176), Yb(716), 0.66) : (X(770), Yb(642), 0.8);
+        public Rect Rug => Portrait ? new Rect(X(52), Yb(708), S(240), S(52)) : new Rect(X(620), Yb(624), S(300), S(64));
     }
 
     // ------------------------------------------------------------------ brushes and shapes

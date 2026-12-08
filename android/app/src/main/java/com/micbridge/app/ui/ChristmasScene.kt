@@ -113,8 +113,8 @@ private class SceneFrame(val size: Size) {
 
     // night
     val horizon get() = yb(if (portrait) 650f else 560f)
-    val moon get() = if (portrait) Triple(x(330f), s(96f), s(16f)) else Triple(x(930f), size.height * 0.17f, s(22f))
-    val cottage get() = if (portrait) Triple(x(300f), yb(660f), 0.9f) else Triple(x(840f), yb(566f), 1.0f)
+    val moon get() = if (portrait) Triple(x(330f), s(96f), s(16f)) else Triple(size.width - s(54f), s(58f), s(20f))
+    val cottage get() = if (portrait) Triple(x(300f), yb(660f), 0.9f) else Triple(x(840f), yb(615f), 1.0f)
     val pines get() = if (portrait) listOf(Triple(40f, 690f, 70f), Triple(82f, 700f, 52f), Triple(120f, 712f, 40f), Triple(352f, 705f, 60f), Triple(230f, 720f, 34f))
     else listOf(Triple(300f, 600f, 80f), Triple(360f, 612f, 58f), Triple(640f, 610f, 52f), Triple(980f, 600f, 74f), Triple(700f, 622f, 40f))
 
@@ -126,11 +126,11 @@ private class SceneFrame(val size: Size) {
     // room
     val floorY get() = yb(if (portrait) 690f else 600f)
     val window get() = if (portrait) Rect(x(215f), s(70f), x(365f), s(260f)) else Rect(x(330f), s(90f), x(520f), s(300f))
-    val fireplace get() = if (portrait) Triple(x(110f), yb(692f), 0.78f) else Triple(x(640f), yb(602f), 0.95f)
+    val fireplace get() = if (portrait) Triple(x(110f), yb(692f), 0.78f) else Triple(x(560f), yb(602f), 0.95f)
     val tree get() = if (portrait) Triple(x(320f), yb(704f), 0.82f) else Triple(x(900f), yb(610f), 1.05f)
-    val arthur get() = if (portrait) Triple(x(176f), yb(716f), 0.66f) else Triple(x(640f), yb(642f), 0.8f)
+    val arthur get() = if (portrait) Triple(x(176f), yb(716f), 0.66f) else Triple(x(770f), yb(642f), 0.8f)
     val rug get() = if (portrait) Rect(x(172f - 120f), yb(734f - 26f), x(172f + 120f), yb(734f + 26f))
-    else Rect(x(640f - 170f), yb(656f - 32f), x(640f + 170f), yb(656f + 32f))
+    else Rect(x(770f - 150f), yb(656f - 32f), x(770f + 150f), yb(656f + 32f))
 }
 
 // ------------------------------------------------------------------------------ night
