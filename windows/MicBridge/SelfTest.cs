@@ -58,6 +58,7 @@ internal static class SelfTest
             // Opus (3.0): packets made by the phone's encoder (Concentus Java, the settings of OpusFrames.kt)
             // must decode here to the same 440 Hz tone; lost frames must be concealed without errors
             if (!OpusCheck(log)) code = 1;
+            if (!UsbCheck(log)) code = 1;
 
             Motion.TestMode = true; // still pictures; the connect shots below freeze each effect a third of the way
             ThemeManager.Apply(ThemeManager.Default);
@@ -207,6 +208,19 @@ internal static class SelfTest
         "8AhRZsvh4YXs8HmD4JatByVzPh8O/vKiGLoKZOHg0dXnhCw7CmeRekJx+vPcXxmdRGI80MXCDFoAuD3ISmVaoiOCmNO05eheF628SmQIfwGj",
         "8BI68hDjvABANB4ELPdYEZv0wgL3t05xxHZNjEsKNA3wKQxCFF6bsGHX9Z9zgiCuJEk/AgZNc35OV+MtvT8iLDWj7yWhW8loV+EzqICQJJGq",
     };
+
+    /// <summary>The ADB-interface signature is recognised and the USB scan runs on this Windows.</summary>
+    private static bool UsbCheck(StringBuilder log)
+    {
+        int count = UsbDevices.CountDevices();
+        bool ok = UsbDevices.IsAdbInterface(@"USB\Class_ff&SubClass_42&Prot_01")
+            && UsbDevices.IsAdbInterface(@"USB\CLASS_FF&SUBCLASS_42&PROT_01")
+            && !UsbDevices.IsAdbInterface(@"USB\Class_ff&SubClass_42&Prot_03")
+            && !UsbDevices.IsAdbInterface(@"USB\Class_08&SubClass_06&Prot_50")
+            && count >= 0;
+        log.AppendLine($"usb scan: {(ok ? "OK" : "FAILED")} ({count} USB devices, ADB interface: {UsbDevices.AdbInterfacePresent()})");
+        return ok;
+    }
 
     private static bool OpusCheck(StringBuilder log)
     {

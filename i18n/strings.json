@@ -839,11 +839,6 @@
     "es": "Idioma cambiado solo en la PC: el teléfono no está conectado ahora.",
     "zh": "只在电脑上改了语言：手机现在没连上。"
   },
-  "На телефоні в «Комп'ютерах» вибери «USB-кабель» і натисни мікрофон.": {
-    "en": "On the phone, in “Computers” pick “USB cable” and tap the mic.",
-    "es": "En el teléfono, en «Computadoras» elige «Cable USB» y toca el micro.",
-    "zh": "在手机的“电脑”页选“USB 数据线”，然后点麦克风。"
-  },
   "На телефоні дзвінок — мікрофон на паузі, після дзвінка звук повернеться сам": {
     "en": "Call on the phone — mic paused, sound comes back by itself after the call",
     "es": "Llamada en el teléfono: micro en pausa, el sonido vuelve solo al terminar",
@@ -868,11 +863,6 @@
     "en": "On the phone: Settings → “Quick Settings tile” → “Add”.",
     "es": "En el teléfono: Ajustes → «Botón en ajustes rápidos» → «Agregar».",
     "zh": "在手机上：设置 → “快捷设置开关” → “添加”。"
-  },
-  "На телефоні: Налаштування → Про телефон → 7 разів торкнись «Номер збірки», потім у «Для розробників» увімкни «Налагодження по USB».": {
-    "en": "On the phone: Settings → About phone → tap “Build number” 7 times, then turn on “USB debugging” in “Developer options”.",
-    "es": "En el teléfono: Ajustes → Acerca del teléfono → toca 7 veces «Número de compilación» y luego activa «Depuración por USB» en «Opciones para desarrolladores».",
-    "zh": "在手机上：设置 → 关于手机 → 连点 7 次“版本号”，然后在“开发者选项”里打开“USB 调试”。"
   },
   "На телефоні: Налаштування → Спеціальні можливості → «Прибрати анімацію».": {
     "en": "On the phone: Settings → Accessibility → “Remove animations”.",
@@ -1014,11 +1004,6 @@
     "es": "App",
     "zh": "应用"
   },
-  "Під'єднай кабель, на телефоні постав «Завжди дозволяти» й натисни «Дозволити».": {
-    "en": "Plug in the cable, tick “Always allow” on the phone and hit “Allow”.",
-    "es": "Conecta el cable, marca «Permitir siempre» en el teléfono y toca «Permitir».",
-    "zh": "插上数据线，在手机上勾选“始终允许”，再点“允许”。"
-  },
   "Під'єднай телефон і вибери тему на ПК або на телефоні.": {
     "en": "Connect the phone and pick a theme on the PC or the phone.",
     "es": "Conecta el teléfono y elige un tema en la PC o en el teléfono.",
@@ -1143,11 +1128,6 @@
     "en": "In MicBridge → Connection hit “Allow in firewall”.",
     "es": "En MicBridge → Conexión toca «Permitir en el firewall».",
     "zh": "在 MicBridge → 连接 里点“在防火墙中允许”。"
-  },
-  "У MicBridge → Під'єднання натисни «Завантажити ADB» (лише перший раз).": {
-    "en": "In MicBridge → Connection hit “Download ADB” (first time only).",
-    "es": "En MicBridge → Conexión toca «Descargar ADB» (solo la primera vez).",
-    "zh": "在 MicBridge → 连接 里点“下载 ADB”（只需第一次）。"
   },
   "У Wi‑Fi стань ближче до роутера або під'єднай ПК до роутера кабелем. Окремі загублені шматки звуку MicBridge відновлює сам («відновлено» на головній).": {
     "en": "On Wi‑Fi, move closer to the router or plug the PC into the router with a cable. MicBridge rebuilds single lost bits of sound by itself (“recovered” on the home page).",
@@ -2064,11 +2044,6 @@
     "es": "En la PC: Configuración de Windows → Accesibilidad → Efectos visuales → «Efectos de animación».",
     "zh": "电脑上：Windows 设置 → 辅助功能 → 视觉效果 → “动画效果”。"
   },
-  "На телефоні у «Комп'ютерах» вибери «USB-кабель» і натисни мікрофон.": {
-    "en": "On the phone, in “Computers” pick “USB cable” and tap the mic.",
-    "es": "En el teléfono, en «Computadoras» elige «Cable USB» y toca el micro.",
-    "zh": "在手机的“电脑”页选“USB 数据线”，然后点麦克风。"
-  },
   "Назад": {
     "en": "Back",
     "es": "Atrás",
@@ -2109,11 +2084,6 @@
     "es": "Baja la cortina dos veces, toca el lápiz y arrastra «MicBridge» a los botones.",
     "zh": "下拉通知栏两次，点铅笔图标，把“MicBridge”拖进开关区。"
   },
-  "Під'єднай кабель, постав «Завжди дозволяти» й натисни «Дозволити».": {
-    "en": "Plug in the cable, tick “Always allow” and hit “Allow”.",
-    "es": "Conecta el cable, marca «Permitir siempre» y toca «Permitir».",
-    "zh": "插上数据线，勾选“始终允许”，再点“允许”。"
-  },
   "Під'єднай телефон до ПК і вибери тему на будь-якому з них.": {
     "en": "Connect the phone to the PC and pick a theme on either one.",
     "es": "Conecta el teléfono a la PC y elige un tema en cualquiera de los dos.",
@@ -2143,11 +2113,6 @@
     "en": "In MicBridge on the PC → Sound hit “Reset sound settings”.",
     "es": "En MicBridge en la PC → Sonido toca «Restablecer ajustes de sonido».",
     "zh": "在电脑上的 MicBridge → 声音 里点“重置声音设置”。"
-  },
-  "У MicBridge на ПК → Під'єднання натисни «Завантажити ADB» (лише перший раз).": {
-    "en": "In MicBridge on the PC → Connection hit “Download ADB” (first time only).",
-    "es": "En MicBridge en la PC → Conexión toca «Descargar ADB» (solo la primera vez).",
-    "zh": "在电脑上的 MicBridge → 连接 里点“下载 ADB”（只需第一次）。"
   },
   "У MicBridge на ПК → Під'єднання перевір, що брандмауер пропускає програму.": {
     "en": "In MicBridge on the PC → Connection check that the firewall lets the app through.",
@@ -2424,11 +2389,6 @@
     "es": "Cable conectado",
     "zh": "数据线已连接"
   },
-  "На ПК у MicBridge, розділ «Під'єднання», натисни «Завантажити ADB» — лише перший раз.": {
-    "en": "On the PC, in MicBridge → Connection, hit “Download ADB” — first time only.",
-    "es": "En la computadora, en MicBridge → Conexión, toca «Descargar ADB»; solo la primera vez.",
-    "zh": "在电脑上的 MicBridge →“连接”里点“下载 ADB”，只需第一次。"
-  },
   "Коли телефон спитає про налагодження, постав «Завжди дозволяти з цього комп'ютера» і натисни «Дозволити».": {
     "en": "When the phone asks about debugging, tick “Always allow from this computer” and tap “Allow”.",
     "es": "Cuando el teléfono pregunte por la depuración, marca «Permitir siempre desde esta computadora» y toca «Permitir».",
@@ -2448,5 +2408,45 @@
     "en": "Done",
     "es": "Listo",
     "zh": "完成"
+  },
+  "ADB ще немає. Він завантажиться сам, щойно підключиш кабелем телефон з увімкненим налагодженням по USB. Можна й одразу: «Завантажити ADB». Потрібен лише для USB; через Wi‑Fi все працює й так.": {
+    "en": "No ADB yet. It downloads by itself as soon as you plug in a phone with USB debugging on. Or right away: “Download ADB”. Only needed for USB; Wi‑Fi works without it.",
+    "es": "Aún no hay ADB. Se descarga solo en cuanto conectes por cable un teléfono con la depuración USB activada. O ya mismo: «Descargar ADB». Solo hace falta para USB; por Wi‑Fi todo funciona igual.",
+    "zh": "还没有 ADB。只要用数据线连上已打开 USB 调试的手机，它就会自动下载。也可以直接点“下载 ADB”。只有 USB 需要它，Wi‑Fi 不需要。"
+  },
+  "Телефон під'єднано кабелем — завантажую ADB з сайту Google (близько 7 МБ)…": {
+    "en": "Phone plugged in by cable — downloading ADB from Google (about 7 MB)…",
+    "es": "Teléfono conectado por cable: descargando ADB desde Google (unos 7 MB)…",
+    "zh": "手机已用数据线连接，正在从 Google 下载 ADB（约 7 MB）…"
+  },
+  "На телефоні в «Комп'ютерах» вибери «USB-кабель»: майстер покаже, як увімкнути налагодження по USB, і сам відкриє потрібні екрани.": {
+    "en": "On the phone, in Computers, pick “USB cable”: a wizard shows how to turn on USB debugging and opens the right screens for you.",
+    "es": "En el teléfono, en «Computadoras», elige «Cable USB»: un asistente te muestra cómo activar la depuración USB y abre las pantallas necesarias.",
+    "zh": "在手机的“电脑”里选“USB 数据线”：向导会告诉你怎么打开 USB 调试，并帮你打开对应的设置页面。"
+  },
+  "Під'єднай кабель. MicBridge на ПК сам завантажить ADB, якщо його ще немає.": {
+    "en": "Plug in the cable. MicBridge on the PC downloads ADB by itself if it isn't there yet.",
+    "es": "Conecta el cable. MicBridge en la computadora descarga ADB solo si aún no lo tiene.",
+    "zh": "插上数据线。如果电脑上还没有 ADB，MicBridge 会自动下载。"
+  },
+  "На телефоні постав «Завжди дозволяти» й натисни «Дозволити», потім натисни мікрофон.": {
+    "en": "On the phone, tick “Always allow” and tap “Allow”, then tap the mic.",
+    "es": "En el teléfono, marca «Permitir siempre» y toca «Permitir»; luego toca el micrófono.",
+    "zh": "在手机上勾选“一律允许”并点“允许”，然后点麦克风。"
+  },
+  "У «Комп'ютерах» вибери «USB-кабель»: майстер покаже, як увімкнути налагодження по USB, і сам відкриє потрібні екрани.": {
+    "en": "In Computers, pick “USB cable”: a wizard shows how to turn on USB debugging and opens the right screens for you.",
+    "es": "En «Computadoras», elige «Cable USB»: un asistente te muestra cómo activar la depuración USB y abre las pantallas necesarias.",
+    "zh": "在“电脑”里选“USB 数据线”：向导会告诉你怎么打开 USB 调试，并帮你打开对应的设置页面。"
+  },
+  "Постав «Завжди дозволяти» й натисни «Дозволити», потім натисни мікрофон.": {
+    "en": "Tick “Always allow” and tap “Allow”, then tap the mic.",
+    "es": "Marca «Permitir siempre» y toca «Permitir»; luego toca el micrófono.",
+    "zh": "勾选“一律允许”并点“允许”，然后点麦克风。"
+  },
+  "MicBridge на ПК сам завантажить ADB, якщо його ще немає — це кілька секунд.": {
+    "en": "MicBridge on the PC downloads ADB by itself if it isn't there yet — it takes a few seconds.",
+    "es": "MicBridge en la computadora descarga ADB solo si aún no lo tiene; tarda unos segundos.",
+    "zh": "如果电脑上还没有 ADB，MicBridge 会自动下载，只需几秒。"
   }
 }

@@ -1057,19 +1057,23 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         AdbFound = _adbPath != null;
         AdbStatusText = AdbFound
             ? Tr.L("ADB готовий. Підключи телефон кабелем.")
-            : Tr.L("ADB ще немає. Натисни «Завантажити ADB» — це кілька секунд. Потрібен лише для USB; через Wi‑Fi все працює й так.");
+            : AutoUsb
+                ? Tr.L("ADB ще немає. Він завантажиться сам, щойно підключиш кабелем телефон з увімкненим налагодженням по USB. Можна й одразу: «Завантажити ADB». Потрібен лише для USB; через Wi‑Fi все працює й так.")
+                : Tr.L("ADB ще немає. Натисни «Завантажити ADB» — це кілька секунд. Потрібен лише для USB; через Wi‑Fi все працює й так.");
     }
 
     private bool _adbBusy;
 
-    private async Task DownloadAdb()
+    private async Task DownloadAdb(bool auto = false)
     {
         if (_adbBusy) return;
         _adbBusy = true;
         CommandManager.InvalidateRequerySuggested();
         try
         {
-            AdbStatusText = Tr.L("Завантажую ADB з сайту Google (близько 7 МБ)…");
+            AdbStatusText = auto
+                ? Tr.L("Телефон під'єднано кабелем — завантажую ADB з сайту Google (близько 7 МБ)…")
+                : Tr.L("Завантажую ADB з сайту Google (близько 7 МБ)…");
             string adb = await Installers.DownloadAdbAsync();
             _s.AdbPath = adb;
             _s.Save();
@@ -1103,6 +1107,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     private int _usbSkip;
     private int _usbIdleChecks;
+    private DateTime _adbAutoRetryAt;
 
     private async Task UsbTick(bool force)
     {
@@ -1111,7 +1116,17 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         if (_adbPath == null)
         {
             if (force) RefreshAdb();
-            if (_adbPath == null) return;
+            if (_adbPath == null)
+            {
+                // A phone with USB debugging on was plugged in: Windows already lists its ADB interface,
+                // so fetch ADB without waiting for a click. No internet: try again in a minute.
+                if (!_adbBusy && DateTime.UtcNow >= _adbAutoRetryAt && await Task.Run(UsbDevices.AdbInterfacePresent))
+                {
+                    await DownloadAdb(auto: true);
+                    if (_adbPath == null) _adbAutoRetryAt = DateTime.UtcNow.AddMinutes(1);
+                }
+                return;
+            }
         }
         // Nothing to do while the phone is already streaming over USB.
         if (!force && IsConnected && IsUsbConnection) return;
@@ -1752,10 +1767,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }),
         new FaqItem(Tr.T("Як під'єднати по USB-кабелю"), new[]
         {
-            Tr.T("На телефоні: Налаштування → Про телефон → 7 разів торкнись «Номер збірки», потім у «Для розробників» увімкни «Налагодження по USB»."),
-            Tr.T("У MicBridge → Під'єднання натисни «Завантажити ADB» (лише перший раз)."),
-            Tr.T("Під'єднай кабель, на телефоні постав «Завжди дозволяти» й натисни «Дозволити»."),
-            Tr.T("На телефоні в «Комп'ютерах» вибери «USB-кабель» і натисни мікрофон."),
+            Tr.T("На телефоні в «Комп'ютерах» вибери «USB-кабель»: майстер покаже, як увімкнути налагодження по USB, і сам відкриє потрібні екрани."),
+            Tr.T("Під'єднай кабель. MicBridge на ПК сам завантажить ADB, якщо його ще немає."),
+            Tr.T("На телефоні постав «Завжди дозволяти» й натисни «Дозволити», потім натисни мікрофон."),
         }),
         new FaqItem(Tr.T("Велика затримка"), new[]
         {

@@ -140,7 +140,7 @@ fun UsbWizard(link: LinkState, setup: UsbSetupState) {
                     color = if (setup.cable) p.live else p.textSecondary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
                 )
             }
-            Hint(tr("На ПК у MicBridge, розділ «Під'єднання», натисни «Завантажити ADB» — лише перший раз."))
+            Hint(tr("MicBridge на ПК сам завантажить ADB, якщо його ще немає — це кілька секунд."))
             Hint(tr("Коли телефон спитає про налагодження, постав «Завжди дозволяти з цього комп'ютера» і натисни «Дозволити»."))
             Hint(tr("Потім натисни мікрофон."))
         }
