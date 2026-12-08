@@ -25,7 +25,7 @@ public sealed class ChristmasScene : AmbientElement
     public bool Inside { get => (bool)GetValue(InsideProperty); set => SetValue(InsideProperty, value); }
 
     private double _from, _to, _startedAt = -10;
-    private static BitmapImage? _arthur;
+    private static BitmapImage? _arthur, _shadow;
 
     public ChristmasScene() : base(0)
     {
@@ -53,17 +53,21 @@ public sealed class ChristmasScene : AmbientElement
         return k * k * (3 - 2 * k);
     }
 
-    private static BitmapImage Arthur()
+    private static BitmapImage Load(string name)
     {
-        if (_arthur != null) return _arthur;
         var image = new BitmapImage();
         image.BeginInit();
-        image.UriSource = new Uri("pack://application:,,,/Assets/arthur.png");
+        image.UriSource = new Uri($"pack://application:,,,/Assets/{name}.png");
         image.CacheOption = BitmapCacheOption.OnLoad;
         image.EndInit();
         image.Freeze();
-        return _arthur = image;
+        return image;
     }
+
+    private static BitmapImage Arthur() => _arthur ??= Load("arthur");
+
+    /// <summary>A soft shadow of his outline, with a margin of 0.1208 of his width all round.</summary>
+    private static BitmapImage ArthurShadow() => _shadow ??= Load("arthur_shadow");
 
     protected override void OnRender(DrawingContext dc)
     {
@@ -133,8 +137,10 @@ public sealed class ChristmasScene : AmbientElement
         public Rect Window => Portrait ? new Rect(X(215), S(70), S(150), S(190)) : new Rect(X(330), S(90), S(190), S(210));
         public (double X, double Y, double K) Fireplace => Portrait ? (X(110), Yb(692), 0.78) : (X(560), Yb(602), 0.95);
         public (double X, double Y, double K) Tree => Portrait ? (X(320), Yb(704), 0.82) : (X(900), Yb(610), 1.05);
-        public (double X, double Y, double K) Elephant => Portrait ? (X(176), Yb(703), 0.66) : (X(770), Yb(626), 0.8);
-        public Rect Rug => Portrait ? new Rect(X(52), Yb(708), S(240), S(52)) : new Rect(X(620), Yb(624), S(300), S(64));
+        // Arthur lies across the rug, head towards the fire; his mug of cocoa stands by his trunk
+        public (double X, double Y, double K) Elephant => Portrait ? (X(196), Yb(736), 0.47) : (X(770), Yb(662), 0.686);
+        public Rect Rug => Portrait ? new Rect(X(86), Yb(698), S(220), S(80)) : new Rect(X(645), Yb(620), S(250), S(88));
+        public (double X, double Y, double K) Cocoa => Portrait ? (X(140), Yb(752), 0.8) : (X(688), Yb(680), 1.0);
     }
 
     // ------------------------------------------------------------------ brushes and shapes
@@ -350,6 +356,8 @@ public sealed class ChristmasScene : AmbientElement
         Tree(dc, tx, ty, f.S(tk), t);
         var (ax, ay, ak) = f.Elephant;
         Elephant(dc, ax, ay, f.S(140 * ak), t);
+        var (cx, cy, ck) = f.Cocoa;
+        Cocoa(dc, cx, cy, f.S(ck), t);
         dc.DrawRectangle(B(0x1F000000), null, new Rect(0, 0, w, h)); // a touch darker, so text over the room reads easily
     }
 
@@ -508,25 +516,79 @@ public sealed class ChristmasScene : AmbientElement
         dc.DrawRectangle(B(0xFFE9E4DA), null, new Rect(O(38, -24), new Size(6 * s, 22 * s)));
     }
 
-    /// <summary>Arthur lying on the rug, centred at (x, y), [width] wide; now and then he blinks.</summary>
+    /// <summary>
+    /// Arthur lying across the rug, centred at (x, y): his drawing [width] wide (as GoosEK5 drew it, never squashed),
+    /// turned a quarter clockwise so his head points at the fire. A soft shadow of his own outline keeps him on the rug;
+    /// now and then he blinks.
+    /// </summary>
     private static void Elephant(DrawingContext dc, double x, double y, double width, double t)
     {
         BitmapImage image = Arthur();
-        double height = width * image.PixelHeight / image.PixelWidth; // as GoosEK5 drew him: never stretched or squashed
-        dc.DrawEllipse(B(0x59000000), null, new Point(x, y + height * 0.36), width * 0.52, width * 0.12);
+        double height = width * image.PixelHeight / image.PixelWidth;
         var dst = new Rect(x - width / 2, y - height / 2, width, height);
-        dc.DrawImage(image, dst);
+        double pad = width * 0.1208;
 
+        // the fire is on the left: the shadow falls a little right and down
+        dc.PushTransform(new TranslateTransform(width * 0.02, width * 0.03));
+        dc.PushTransform(new RotateTransform(90, x, y));
+        dc.DrawImage(ArthurShadow(), new Rect(dst.Left - pad, dst.Top - pad, dst.Width + 2 * pad, dst.Height + 2 * pad));
+        dc.Pop();
+        dc.Pop();
+
+        dc.PushTransform(new RotateTransform(90, x, y));
+        dc.DrawImage(image, dst);
         double phase = t % 5.2;
-        if (phase >= 0.18) return;
-        double shut = Math.Sin(phase / 0.18 * Math.PI); // 0 → 1 → 0
-        foreach (var (cx, cy, rx, ry) in new[] { (0.2795, 0.6230, 0.110, 0.0783), (0.7011, 0.6275, 0.1228, 0.0727) })
+        if (phase < 0.18)
         {
-            var eye = new Rect(dst.Left + (cx - rx) * dst.Width, dst.Top + (cy - ry) * dst.Height, 2 * rx * dst.Width, 2 * ry * dst.Height);
-            dc.PushClip(new EllipseGeometry(eye));
-            dc.DrawRectangle(B(0xFFBDA689), null, new Rect(eye.Left, eye.Top, eye.Width, eye.Height * shut));
-            dc.DrawLine(P(0xFF8E7A5E, width * 0.012), new Point(eye.Left, eye.Top + eye.Height * shut), new Point(eye.Right, eye.Top + eye.Height * shut));
-            dc.Pop();
+            double shut = Math.Sin(phase / 0.18 * Math.PI); // 0 → 1 → 0
+            foreach (var (cx, cy, rx, ry) in new[] { (0.2795, 0.6230, 0.110, 0.0783), (0.7011, 0.6275, 0.1228, 0.0727) })
+            {
+                var eye = new Rect(dst.Left + (cx - rx) * dst.Width, dst.Top + (cy - ry) * dst.Height, 2 * rx * dst.Width, 2 * ry * dst.Height);
+                dc.PushClip(new EllipseGeometry(eye));
+                dc.DrawRectangle(B(0xFFBDA689), null, new Rect(eye.Left, eye.Top, eye.Width, eye.Height * shut));
+                dc.DrawLine(P(0xFF8E7A5E, width * 0.012), new Point(eye.Left, eye.Top + eye.Height * shut), new Point(eye.Right, eye.Top + eye.Height * shut));
+                dc.Pop();
+            }
+        }
+        dc.Pop();
+    }
+
+    /// <summary>A mug of hot cocoa by Arthur's trunk, its base centred at (x, y); s is pixels per design unit. The steam drifts up.</summary>
+    private static void Cocoa(DrawingContext dc, double x, double y, double s, double t)
+    {
+        Point O(double a, double b) => new(x + a * s, y + b * s);
+        dc.DrawEllipse(B(0x47000000), null, O(0, 0), 13 * s, 2.5 * s);
+        dc.DrawEllipse(null, P(0xFFB5453F, 2.6 * s), O(-10.5, -11), 5 * s, 5 * s); // the handle, away from Arthur
+        var body = new StreamGeometry();
+        using (var c = body.Open())
+        {
+            c.BeginFigure(O(-10, -20), true, true);
+            c.LineTo(O(10, -20), true, false);
+            c.LineTo(O(9, -2), true, false);
+            c.QuadraticBezierTo(O(9, 0), O(7, 0), true, true);
+            c.LineTo(O(-7, 0), true, false);
+            c.QuadraticBezierTo(O(-9, 0), O(-9, -2), true, true);
+        }
+        dc.DrawGeometry(B(0xFFB5453F), null, body);
+        dc.DrawRectangle(B(0xFFE9E4DA), null, new Rect(O(-9.6, -13), new Size(19.2 * s, 3 * s)));
+        dc.DrawEllipse(B(0xFFD9CFC0), null, O(0, -20), 10 * s, 2.5 * s);
+        dc.DrawEllipse(B(0xFF6B3F2A), null, O(0, -20), 8.5 * s, 1.8 * s);
+        dc.DrawRoundedRectangle(B(0xFFF4EFE6), null, new Rect(O(-5, -22.4), new Size(4.5 * s, 2.8 * s)), s, s);
+        dc.DrawRoundedRectangle(B(0xFFF4EFE6), null, new Rect(O(1, -22.9), new Size(4.5 * s, 2.8 * s)), s, s);
+        // steam: three wisps rising and fading, one after another
+        for (int i = 0; i < 3; i++)
+        {
+            double phase = (t * 0.35 + i / 3.0) % 1.0;
+            double alpha = Math.Sin(phase * Math.PI) * 0.45;
+            double bx = -4 + i * 4, y0 = -24 - phase * 14, sway = Math.Sin(t * 1.7 + i * 2.1) * 2;
+            var wisp = new StreamGeometry();
+            using (var c = wisp.Open())
+            {
+                c.BeginFigure(O(bx, y0), false, false);
+                c.QuadraticBezierTo(O(bx + 3 + sway, y0 - 5), O(bx + sway * 0.5, y0 - 10), true, true);
+                c.QuadraticBezierTo(O(bx - 3 + sway, y0 - 15), O(bx + sway, y0 - 20), true, true);
+            }
+            dc.DrawGeometry(null, P(WithAlpha(0xFFFFFFFF, alpha), 1.6 * s, round: true), wisp);
         }
     }
 }

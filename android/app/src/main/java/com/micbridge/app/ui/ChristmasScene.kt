@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
@@ -78,6 +79,7 @@ fun ChristmasScene(modifier: Modifier) {
         }
         if (p > 0f) {
             val arthur = ImageBitmap.imageResource(R.drawable.arthur)
+            val shadow = ImageBitmap.imageResource(R.drawable.arthur_shadow)
             val t by rememberFrameSeconds()
             Canvas(
                 Modifier.fillMaxSize().graphicsLayer {
@@ -86,7 +88,7 @@ fun ChristmasScene(modifier: Modifier) {
                     scaleX = s
                     scaleY = s
                 },
-            ) { drawRoom(f, t, arthur) }
+            ) { drawRoom(f, t, arthur, shadow) }
         }
     }
 }
@@ -128,9 +130,11 @@ private class SceneFrame(val size: Size) {
     val window get() = if (portrait) Rect(x(215f), s(70f), x(365f), s(260f)) else Rect(x(330f), s(90f), x(520f), s(300f))
     val fireplace get() = if (portrait) Triple(x(110f), yb(692f), 0.78f) else Triple(x(560f), yb(602f), 0.95f)
     val tree get() = if (portrait) Triple(x(320f), yb(704f), 0.82f) else Triple(x(900f), yb(610f), 1.05f)
-    val arthur get() = if (portrait) Triple(x(176f), yb(703f), 0.66f) else Triple(x(770f), yb(626f), 0.8f)
-    val rug get() = if (portrait) Rect(x(172f - 120f), yb(734f - 26f), x(172f + 120f), yb(734f + 26f))
-    else Rect(x(770f - 150f), yb(656f - 32f), x(770f + 150f), yb(656f + 32f))
+    // Arthur lies across the rug, head towards the fire; his mug of cocoa stands by his trunk
+    val arthur get() = if (portrait) Triple(x(196f), yb(736f), 0.47f) else Triple(x(770f), yb(662f), 0.686f)
+    val rug get() = if (portrait) Rect(x(196f - 110f), yb(738f - 40f), x(196f + 110f), yb(738f + 40f))
+    else Rect(x(770f - 125f), yb(664f - 44f), x(770f + 125f), yb(664f + 44f))
+    val cocoa get() = if (portrait) Triple(x(140f), yb(752f), 0.8f) else Triple(x(688f), yb(680f), 1.0f)
 }
 
 // ------------------------------------------------------------------------------ night
@@ -209,7 +213,7 @@ private val Bulbs = listOf(
     Triple(-34f, -86f, 0xFF8FB9D6), Triple(36f, -90f, 0xFFC95A64),
 )
 
-private fun DrawScope.drawRoom(f: SceneFrame, t: Float, elephant: ImageBitmap) {
+private fun DrawScope.drawRoom(f: SceneFrame, t: Float, elephant: ImageBitmap, shadow: ImageBitmap) {
     val w = size.width
     val h = size.height
     val fy = f.floorY
@@ -237,7 +241,9 @@ private fun DrawScope.drawRoom(f: SceneFrame, t: Float, elephant: ImageBitmap) {
     val (tx, ty, ts) = f.tree
     tree(tx, ty, f.s(ts), t)
     val (ax, ay, a) = f.arthur
-    arthur(elephant, ax, ay, f.s(140f * a), t)
+    arthur(elephant, shadow, ax, ay, f.s(140f * a), t)
+    val (cx, cy, ck) = f.cocoa
+    cocoa(cx, cy, f.s(ck), t)
 
     // a touch darker overall, so text over the room stays easy to read
     drawRect(c(0x1F000000))
@@ -375,29 +381,83 @@ private fun DrawScope.tree(x: Float, y: Float, s: Float, t: Float) = translate(x
     drawRect(c(0xFFE9E4DA), o(38f, -24f), Size(6 * s, 22 * s))
 }
 
-/** Arthur lying on the rug, centred at (x, y), [width] pixels wide; now and then he blinks. */
-private fun DrawScope.arthur(image: ImageBitmap, x: Float, y: Float, width: Float, t: Float) {
-    val height = width * image.height / image.width // as GoosEK5 drew him: never stretched or squashed
-    drawOval(c(0x59000000), Offset(x - width * 0.52f, y + height * 0.36f - width * 0.12f), Size(width * 1.04f, width * 0.24f))
+/**
+ * Arthur lying across the rug, centred at (x, y): his drawing [width] pixels wide (as GoosEK5 drew it,
+ * never squashed), turned a quarter clockwise so his head points at the fire. A soft shadow of his own
+ * outline keeps him on the rug; now and then he blinks.
+ */
+private fun DrawScope.arthur(image: ImageBitmap, shadow: ImageBitmap, x: Float, y: Float, width: Float, t: Float) {
+    val height = width * image.height / image.width
     val dst = Rect(x - width / 2, y - height / 2, x + width / 2, y + height / 2)
-    drawImage(
-        image,
-        srcOffset = IntOffset.Zero,
-        srcSize = IntSize(image.width, image.height),
-        dstOffset = IntOffset(dst.left.toInt(), dst.top.toInt()),
-        dstSize = IntSize(dst.width.toInt(), dst.height.toInt()),
-        filterQuality = FilterQuality.High,
-    )
-
-    val phase = t % 5.2f
-    if (phase >= 0.18f) return
-    val shut = sin(phase / 0.18f * PI.toFloat()) // 0 → 1 → 0
-    for ((cx, cy, rx, ry) in listOf(floatArrayOf(0.2795f, 0.6230f, 0.110f, 0.0783f), floatArrayOf(0.7011f, 0.6275f, 0.1228f, 0.0727f))) {
-        val eye = Rect(dst.left + (cx - rx) * dst.width, dst.top + (cy - ry) * dst.height, dst.left + (cx + rx) * dst.width, dst.top + (cy + ry) * dst.height)
-        clipPath(Path().apply { addOval(eye) }) {
-            drawRect(c(0xFFBDA689), eye.topLeft, Size(eye.width, eye.height * shut))
-            drawLine(c(0xFF8E7A5E), Offset(eye.left, eye.top + eye.height * shut), Offset(eye.right, eye.top + eye.height * shut), width * 0.012f)
+    val pad = width * 0.1208f // the shadow picture's margin around him
+    translate(width * 0.02f, width * 0.03f) { // the fire is on the left: the shadow falls a little right and down
+        rotate(90f, Offset(x, y)) {
+            drawImage(
+                shadow,
+                srcOffset = IntOffset.Zero,
+                srcSize = IntSize(shadow.width, shadow.height),
+                dstOffset = IntOffset((dst.left - pad).toInt(), (dst.top - pad).toInt()),
+                dstSize = IntSize((dst.width + 2 * pad).toInt(), (dst.height + 2 * pad).toInt()),
+                filterQuality = FilterQuality.High,
+            )
         }
+    }
+    rotate(90f, Offset(x, y)) {
+        drawImage(
+            image,
+            srcOffset = IntOffset.Zero,
+            srcSize = IntSize(image.width, image.height),
+            dstOffset = IntOffset(dst.left.toInt(), dst.top.toInt()),
+            dstSize = IntSize(dst.width.toInt(), dst.height.toInt()),
+            filterQuality = FilterQuality.High,
+        )
+        val phase = t % 5.2f
+        if (phase < 0.18f) {
+            val shut = sin(phase / 0.18f * PI.toFloat()) // 0 → 1 → 0
+            for ((cx, cy, rx, ry) in listOf(floatArrayOf(0.2795f, 0.6230f, 0.110f, 0.0783f), floatArrayOf(0.7011f, 0.6275f, 0.1228f, 0.0727f))) {
+                val eye = Rect(dst.left + (cx - rx) * dst.width, dst.top + (cy - ry) * dst.height, dst.left + (cx + rx) * dst.width, dst.top + (cy + ry) * dst.height)
+                clipPath(Path().apply { addOval(eye) }) {
+                    drawRect(c(0xFFBDA689), eye.topLeft, Size(eye.width, eye.height * shut))
+                    drawLine(c(0xFF8E7A5E), Offset(eye.left, eye.top + eye.height * shut), Offset(eye.right, eye.top + eye.height * shut), width * 0.012f)
+                }
+            }
+        }
+    }
+}
+
+/** A mug of hot cocoa by Arthur's trunk, its base centred at (x, y); s is pixels per design unit. The steam drifts up. */
+private fun DrawScope.cocoa(x: Float, y: Float, s: Float, t: Float) = translate(x, y) {
+    fun o(a: Float, b: Float) = Offset(a * s, b * s)
+    drawOval(c(0x47000000), o(-13f, -2.5f), Size(26 * s, 5 * s))
+    drawCircle(c(0xFFB5453F), 5 * s, o(-10.5f, -11f), style = Stroke(2.6f * s)) // the handle, away from Arthur
+    drawPath(
+        Path().apply {
+            moveTo(-10 * s, -20 * s); lineTo(10 * s, -20 * s); lineTo(9 * s, -2 * s)
+            quadraticTo(9 * s, 0f, 7 * s, 0f); lineTo(-7 * s, 0f); quadraticTo(-9 * s, 0f, -9 * s, -2 * s); close()
+        },
+        c(0xFFB5453F),
+    )
+    drawRect(c(0xFFE9E4DA), o(-9.6f, -13f), Size(19.2f * s, 3f * s))
+    drawOval(c(0xFFD9CFC0), o(-10f, -22.5f), Size(20 * s, 5 * s))
+    drawOval(c(0xFF6B3F2A), o(-8.5f, -21.8f), Size(17 * s, 3.6f * s))
+    drawRoundRect(c(0xFFF4EFE6), o(-5f, -22.4f), Size(4.5f * s, 2.8f * s), androidx.compose.ui.geometry.CornerRadius(1 * s))
+    drawRoundRect(c(0xFFF4EFE6), o(1f, -22.9f), Size(4.5f * s, 2.8f * s), androidx.compose.ui.geometry.CornerRadius(1 * s))
+    // steam: three wisps rising and fading, one after another
+    for (i in 0 until 3) {
+        val phase = (t * 0.35f + i / 3f) % 1f
+        val alpha = sin(phase * PI.toFloat()) * 0.45f
+        val bx = -4f + i * 4f
+        val y0 = -24f - phase * 14f
+        val sway = sin(t * 1.7f + i * 2.1f) * 2f
+        drawPath(
+            Path().apply {
+                moveTo(bx * s, y0 * s)
+                quadraticTo((bx + 3 + sway) * s, (y0 - 5) * s, (bx + sway * 0.5f) * s, (y0 - 10) * s)
+                quadraticTo((bx - 3 + sway) * s, (y0 - 15) * s, (bx + sway) * s, (y0 - 20) * s)
+            },
+            Color.White.copy(alpha = alpha),
+            style = Stroke(1.6f * s, cap = StrokeCap.Round),
+        )
     }
 }
 
