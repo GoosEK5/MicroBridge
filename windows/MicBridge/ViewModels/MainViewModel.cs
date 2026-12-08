@@ -1051,7 +1051,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void RefreshAdb()
+    /// <summary>Also called by the self-test, which never runs Start(): the USB card's status line.</summary>
+    internal void RefreshAdb()
     {
         _adbPath = Adb.Find(_s.AdbPath);
         AdbFound = _adbPath != null;

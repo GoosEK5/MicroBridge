@@ -65,6 +65,7 @@ internal static class SelfTest
             var testSettings = new AppSettings { Language = "uk" }; // the pictures are in Ukrainian; other languages below
             Translator.Instance.Apply(testSettings.Language);
             var vm = new MainViewModel(testSettings);
+            vm.RefreshAdb(); // Start() isn't run here; without this the USB card's status line stays empty
             vm.PrepareForTest();
             var window = new MainWindow(vm)
             {
