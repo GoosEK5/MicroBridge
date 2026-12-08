@@ -244,21 +244,6 @@
     "es": "Mis computadoras",
     "zh": "我的电脑"
   },
-  "На ПК натисни «Завантажити ADB»": {
-    "en": "On the PC, hit “Download ADB”",
-    "es": "En la PC, toca «Descargar ADB»",
-    "zh": "在电脑上点“下载 ADB”"
-  },
-  "Найменша затримка. Один раз потрібне «Налагодження по USB» на телефоні.": {
-    "en": "Lowest latency. Needs “USB debugging” on the phone once.",
-    "es": "La menor latencia. Hace falta activar «Depuración por USB» en el teléfono una vez.",
-    "zh": "延迟最低。手机上需要开一次“USB 调试”。"
-  },
-  "Налаштування → Про телефон → 7 разів торкнись «Номер збірки», потім «Для розробників».": {
-    "en": "Settings → About phone → tap “Build number” 7 times, then open “Developer options”.",
-    "es": "Ajustes → Acerca del teléfono → toca 7 veces «Número de compilación» y luego entra en «Opciones para desarrolladores».",
-    "zh": "设置 → 关于手机 → 连点 7 次“版本号”，然后进入“开发者选项”。"
-  },
   "Натисни мікрофон, і телефон спробує кабель": {
     "en": "Tap the mic and the phone will try the cable",
     "es": "Toca el micro y el teléfono probará el cable",
@@ -274,25 +259,10 @@
     "es": "Todavía no veo tu PC. Revisa que MicBridge esté abierto en la computadora y que ambos estén en el mismo Wi‑Fi. También puedes escribir la dirección de la PC.",
     "zh": "还没找到电脑。确认电脑上开着 MicBridge，并且手机和电脑连的是同一个 Wi‑Fi。也可以手动输入电脑地址。"
   },
-  "Постав «Завжди дозволяти» й натисни «Дозволити».": {
-    "en": "Tick “Always allow” and hit “Allow”.",
-    "es": "Marca «Permitir siempre» y toca «Permitir».",
-    "zh": "勾选“始终允许”，再点“允许”。"
-  },
-  "Під'єднай кабель і дозволь": {
-    "en": "Plug in the cable and allow it",
-    "es": "Conecta el cable y dale permiso",
-    "zh": "插上数据线并允许"
-  },
   "Під'єднано · {0}": {
     "en": "Connected · {0}",
     "es": "Conectado · {0}",
     "zh": "已连接 · {0}"
-  },
-  "Розділ «Під'єднання» в MicBridge, лише перший раз.": {
-    "en": "The “Connection” section in MicBridge — first time only.",
-    "es": "La sección «Conexión» de MicBridge, solo la primera vez.",
-    "zh": "MicBridge 的“连接”页面，只需第一次。"
   },
   "Сканувати QR-код": {
     "en": "Scan QR code",
@@ -318,11 +288,6 @@
     "en": "On the network · {0}",
     "es": "En la red · {0}",
     "zh": "在网络中 · {0}"
-  },
-  "Увімкни «Налагодження по USB»": {
-    "en": "Turn on “USB debugging”",
-    "es": "Activa «Depuración por USB»",
-    "zh": "打开“USB 调试”"
   },
   "Шукаю комп'ютери з MicBridge у цій мережі…": {
     "en": "Looking for computers with MicBridge on this network…",
@@ -2378,5 +2343,110 @@
     "en": "Read the licence",
     "es": "Ver la licencia",
     "zh": "查看许可证"
+  },
+  "Найменша затримка. Налаштувати треба лише один раз — далі кабель працюватиме сам.": {
+    "en": "Lowest latency. Set it up once — after that the cable just works.",
+    "es": "La menor latencia. Se configura una sola vez; después el cable funciona solo.",
+    "zh": "延迟最低。只需设置一次，之后插上线就能用。"
+  },
+  "Увімкни режим розробника": {
+    "en": "Turn on developer mode",
+    "es": "Activa el modo desarrollador",
+    "zh": "打开开发者模式"
+  },
+  "Режим розробника увімкнено": {
+    "en": "Developer mode is on",
+    "es": "Modo desarrollador activado",
+    "zh": "开发者模式已打开"
+  },
+  "Відкрий «Про телефон» і сім разів натисни «Номер збірки».": {
+    "en": "Open “About phone” and tap “Build number” seven times.",
+    "es": "Abre «Información del teléfono» y toca siete veces «Número de compilación».",
+    "zh": "打开“关于手机”，连续点 7 次“版本号”。"
+  },
+  "Відкрий «Про телефон» → «Відомості про ПЗ» і сім разів натисни «Номер збірки».": {
+    "en": "Open “About phone” → “Software information” and tap “Build number” seven times.",
+    "es": "Abre «Información del teléfono» → «Información de software» y toca siete veces «Número de compilación».",
+    "zh": "打开“关于手机”→“软件信息”，连续点 7 次“版本号”。"
+  },
+  "Відкрий «Про телефон» і сім разів натисни «Версія ОС» (на старіших телефонах — «Версія MIUI»).": {
+    "en": "Open “About phone” and tap “OS version” seven times (“MIUI version” on older phones).",
+    "es": "Abre «Sobre el teléfono» y toca siete veces «Versión del SO» («Versión de MIUI» en teléfonos más antiguos).",
+    "zh": "打开“关于手机”，连续点 7 次“OS 版本”（旧机型为“MIUI 版本”）。"
+  },
+  "Відкрий «Про пристрій» → «Версія» і сім разів натисни «Номер збірки».": {
+    "en": "Open “About device” → “Version” and tap “Build number” seven times.",
+    "es": "Abre «Acerca del dispositivo» → «Versión» y toca siete veces «Número de compilación».",
+    "zh": "打开“关于本机”→“版本信息”，连续点 7 次“版本号”。"
+  },
+  "Телефон може попросити PIN-код — це нормально. Потім повернись сюди: галочка з'явиться сама.": {
+    "en": "Your phone may ask for your PIN — that's normal. Then come back here: the tick shows up by itself.",
+    "es": "El teléfono puede pedirte el PIN; es normal. Luego vuelve aquí: la marca aparece sola.",
+    "zh": "手机可能会要求输入锁屏密码，这很正常。然后回到这里，对勾会自动出现。"
+  },
+  "Відкрити «Про телефон»": {
+    "en": "Open “About phone”",
+    "es": "Abrir «Información del teléfono»",
+    "zh": "打开“关于手机”"
+  },
+  "Увімкни налагодження по USB": {
+    "en": "Turn on USB debugging",
+    "es": "Activa la depuración USB",
+    "zh": "打开 USB 调试"
+  },
+  "Налагодження по USB увімкнено": {
+    "en": "USB debugging is on",
+    "es": "Depuración USB activada",
+    "zh": "USB 调试已打开"
+  },
+  "Знайди перемикач «Налагодження по USB», ввімкни його й повернись сюди.": {
+    "en": "Find the “USB debugging” switch, turn it on and come back here.",
+    "es": "Busca el interruptor «Depuración USB», actívalo y vuelve aquí.",
+    "zh": "找到“USB 调试”开关，打开后回到这里。"
+  },
+  "Відкрити налаштування розробника": {
+    "en": "Open developer options",
+    "es": "Abrir opciones de desarrollador",
+    "zh": "打开开发者选项"
+  },
+  "Підключи кабель і дозволь": {
+    "en": "Plug in the cable and allow",
+    "es": "Conecta el cable y permite",
+    "zh": "插上数据线并允许"
+  },
+  "Під'єднай телефон кабелем до комп'ютера.": {
+    "en": "Connect the phone to the PC with a cable.",
+    "es": "Conecta el teléfono a la computadora con un cable.",
+    "zh": "用数据线把手机连到电脑。"
+  },
+  "Кабель під'єднано": {
+    "en": "Cable connected",
+    "es": "Cable conectado",
+    "zh": "数据线已连接"
+  },
+  "На ПК у MicBridge, розділ «Під'єднання», натисни «Завантажити ADB» — лише перший раз.": {
+    "en": "On the PC, in MicBridge → Connection, hit “Download ADB” — first time only.",
+    "es": "En la computadora, en MicBridge → Conexión, toca «Descargar ADB»; solo la primera vez.",
+    "zh": "在电脑上的 MicBridge →“连接”里点“下载 ADB”，只需第一次。"
+  },
+  "Коли телефон спитає про налагодження, постав «Завжди дозволяти з цього комп'ютера» і натисни «Дозволити».": {
+    "en": "When the phone asks about debugging, tick “Always allow from this computer” and tap “Allow”.",
+    "es": "Cuando el teléfono pregunte por la depuración, marca «Permitir siempre desde esta computadora» y toca «Permitir».",
+    "zh": "手机询问是否允许 USB 调试时，勾选“一律允许使用这台计算机进行调试”，再点“允许”。"
+  },
+  "Потім натисни мікрофон.": {
+    "en": "Then tap the mic.",
+    "es": "Luego toca el micrófono.",
+    "zh": "然后点麦克风。"
+  },
+  "Це безпечно: доступ отримає лише комп'ютер, якому ти сам натиснеш «Дозволити». На чужих ПК і зарядках у публічних місцях не дозволяй. Вимкнути можна будь-коли тим самим перемикачем.": {
+    "en": "It's safe: only a computer you tap “Allow” for gets access. Don't allow it on other people's PCs or public chargers. You can turn it off anytime with the same switch.",
+    "es": "Es seguro: solo tendrá acceso la computadora a la que tú le des «Permitir». No lo permitas en computadoras ajenas ni en cargadores públicos. Puedes desactivarlo cuando quieras con el mismo interruptor.",
+    "zh": "这是安全的：只有你点了“允许”的电脑才能访问手机。别在别人的电脑或公共充电口上允许。随时可以用同一个开关关掉。"
+  },
+  "Готово": {
+    "en": "Done",
+    "es": "Listo",
+    "zh": "完成"
   }
 }

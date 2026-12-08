@@ -178,10 +178,12 @@ fun ComputersTab(
                     }
                 }
             } else {
-                Text(tr("Найменша затримка. Один раз потрібне «Налагодження по USB» на телефоні."), color = p.textSecondary, fontSize = 14.sp, lineHeight = 20.sp)
-                Spacer(Modifier.height(10.dp))
+                Text(tr("Найменша затримка. Налаштувати треба лише один раз — далі кабель працюватиме сам."), color = p.textSecondary, fontSize = 14.sp, lineHeight = 20.sp)
+                Spacer(Modifier.height(16.dp))
+                val setup = rememberUsbSetup()
                 val ok = link.viaUsb && link.status == LinkStatus.CONNECTED
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                // what the cable is doing right now matters once the phone is set up; before that the steps say it all
+                if (setup.debugging && !ok) Row(Modifier.padding(bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(if (ok) Icons.Rounded.CheckCircle else Icons.Rounded.Warning, contentDescription = null, tint = if (ok) p.live else p.warn, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(
@@ -193,14 +195,7 @@ fun ComputersTab(
                         color = if (ok) p.live else p.warn, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
                     )
                 }
-                Spacer(Modifier.height(10.dp))
-                Steps(
-                    listOf(
-                        tr("Увімкни «Налагодження по USB»") to tr("Налаштування → Про телефон → 7 разів торкнись «Номер збірки», потім «Для розробників»."),
-                        tr("На ПК натисни «Завантажити ADB»") to tr("Розділ «Під'єднання» в MicBridge, лише перший раз."),
-                        tr("Під'єднай кабель і дозволь") to tr("Постав «Завжди дозволяти» й натисни «Дозволити»."),
-                    ),
-                )
+                UsbWizard(link, setup)
                 TextButton(onClick = onHelp) { Text(tr("Детальніше в «Допомозі»"), color = linkColor()) }
             }
         }

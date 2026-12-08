@@ -19,6 +19,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.micbridge.app.ui.LocalUsbSetupPreview
+import com.micbridge.app.ui.UsbSetupState
 import com.micbridge.app.ui.MainScreen
 import com.micbridge.app.ui.MicBridgeTheme
 import com.micbridge.app.ui.Sub
@@ -52,6 +54,7 @@ class ScreenshotTest {
         val ask: Boolean = false,
         val call: Boolean = false,
         val end: Boolean = false, // scrolled to the bottom (version, attribution, licence)
+        val usb: UsbSetupState? = null, // cable mode, with the wizard showing this much done
     )
 
     private val shots = listOf(
@@ -66,6 +69,10 @@ class ScreenshotTest {
         Shot("7-call", Tab.MIC, Sub.NONE, paired = true, live = true, call = true),
         Shot("8-micmode", Tab.SETTINGS, Sub.MIC_MODE, paired = true, live = false),
         Shot("9-language", Tab.SETTINGS, Sub.LANGUAGE, paired = true, live = false),
+        Shot("11-usb-start", Tab.COMPUTERS, Sub.NONE, paired = true, live = false, end = true, usb = UsbSetupState(false, false, false)),
+        Shot("12-usb-debugging", Tab.COMPUTERS, Sub.NONE, paired = true, live = false, end = true, usb = UsbSetupState(true, false, false)),
+        Shot("13-usb-cable", Tab.COMPUTERS, Sub.NONE, paired = true, live = false, end = true, usb = UsbSetupState(true, true, true)),
+        Shot("14-usb-done", Tab.COMPUTERS, Sub.NONE, paired = true, live = true, end = true, usb = UsbSetupState(true, true, true)),
     )
 
     @Test
@@ -182,7 +189,7 @@ class ScreenshotTest {
         compose.setContent {
             MicBridgeTheme(theme) {
                 key(version) {
-                  CompositionLocalProvider(LocalStartAtEnd provides shot.end) {
+                  CompositionLocalProvider(LocalStartAtEnd provides shot.end, LocalUsbSetupPreview provides shot.usb) {
                     MainScreen(
                         settings = settings,
                         theme = theme,
@@ -222,6 +229,7 @@ class ScreenshotTest {
     }
 
     private fun prepare(settings: AppSettings, s: Shot) {
+        settings.mode = if (s.usb != null) ConnectionMode.USB else ConnectionMode.WIFI
         if (s.paired) {
             val pc = PairedPc("0123456789abcdef", "Ігровий ПК", "ABCDEFGHJKLMNPQR", listOf("192.168.0.10"))
             settings.savePaired(pc)
@@ -231,7 +239,7 @@ class ScreenshotTest {
         }
         AppState.bumpPairing()
         AppState.updateLink {
-            if (s.live) LinkState(streaming = true, status = LinkStatus.CONNECTED, pcName = "Ігровий ПК", target = "192.168.0.10", pingMs = 7, inCall = s.call)
+            if (s.live) LinkState(streaming = true, status = LinkStatus.CONNECTED, pcName = "Ігровий ПК", target = "192.168.0.10", pingMs = 7, inCall = s.call, viaUsb = s.usb != null)
             else LinkState()
         }
         AppState.level.value = if (s.live) 0.62f else 0f
