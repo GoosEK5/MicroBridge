@@ -89,6 +89,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.micbridge.app.AppSettings
 import com.micbridge.app.AppState
+import com.micbridge.app.net.FoundPc
 import com.micbridge.app.LinkState
 import com.micbridge.app.LinkStatus
 import com.micbridge.app.PairedPc
@@ -127,6 +128,8 @@ fun MicTab(
     onOpenComputers: () -> Unit,
     onUpdateAction: () -> Unit,
     onPostponeUpdate: () -> Unit,
+    found: List<FoundPc> = emptyList(),
+    onPairFound: (FoundPc) -> Unit = {},
 ) {
     val link by AppState.link.collectAsState()
     val muted by AppState.muted.collectAsState()
@@ -147,7 +150,15 @@ fun MicTab(
                 val toggle = { if (link.streaming) onStop() else onStart() }
                 // during a call the button looks paused, like when the sound is off
                 val quiet = muted || link.inCall
-                if (p.banner) BannerHero(link, quiet, level, connectFx, toggle) else Hero(link, quiet, level, connectFx, toggle)
+                // the level shows only once the sound really goes to the PC, never while still connecting
+                val shownLevel = if (link.status == LinkStatus.CONNECTED) level else 0f
+                if (p.banner) BannerHero(link, quiet, shownLevel, connectFx, toggle) else Hero(link, quiet, shownLevel, connectFx, toggle)
+
+                // the chosen PC isn't around, but another MicBridge PC is — most likely the one in front of you
+                val target = settings.targetPc()
+                val stranger = if (link.status == LinkStatus.CONNECTED || found.any { it.pcId == target?.id }) null
+                else found.firstOrNull { f -> paired.none { it.id == f.pcId } }
+                if (stranger != null) StrangerCard(stranger) { onPairFound(stranger) }
 
                 if (p.look == Look.HUD) {
                     HudReadouts(link)
@@ -175,6 +186,28 @@ fun MicTab(
 }
 
 // ------------------------------------------------------------------ first launch
+
+/** A MicBridge PC nearby that this phone hasn't been paired with: pairing is one tap away. */
+@Composable
+private fun StrangerCard(pc: FoundPc, onPair: () -> Unit) {
+    val p = Palette.Current
+    Card(padding = 16.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconTile(Icons.Rounded.Computer, 44.dp)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(tr("Поруч є «{0}»", pc.name), color = p.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    tr("Телефон ще не сполучений з ним, тому звук туди не йде."),
+                    color = p.textSecondary, fontSize = 13.sp, lineHeight = 18.sp,
+                )
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        PrimaryButton(tr("Сполучити"), onClick = onPair, modifier = Modifier.fillMaxWidth(), icon = Icons.Rounded.QrCodeScanner)
+    }
+}
 
 @Composable
 private fun Welcome(onScanQr: () -> Unit, onEnterCode: () -> Unit) {
