@@ -133,7 +133,7 @@ public sealed class ChristmasScene : AmbientElement
         public Rect Window => Portrait ? new Rect(X(215), S(70), S(150), S(190)) : new Rect(X(330), S(90), S(190), S(210));
         public (double X, double Y, double K) Fireplace => Portrait ? (X(110), Yb(692), 0.78) : (X(560), Yb(602), 0.95);
         public (double X, double Y, double K) Tree => Portrait ? (X(320), Yb(704), 0.82) : (X(900), Yb(610), 1.05);
-        public (double X, double Y, double K) Elephant => Portrait ? (X(176), Yb(716), 0.66) : (X(770), Yb(642), 0.8);
+        public (double X, double Y, double K) Elephant => Portrait ? (X(176), Yb(703), 0.66) : (X(770), Yb(626), 0.8);
         public Rect Rug => Portrait ? new Rect(X(52), Yb(708), S(240), S(52)) : new Rect(X(620), Yb(624), S(300), S(64));
     }
 
@@ -512,7 +512,7 @@ public sealed class ChristmasScene : AmbientElement
     private static void Elephant(DrawingContext dc, double x, double y, double width, double t)
     {
         BitmapImage image = Arthur();
-        double height = width * image.PixelHeight / image.PixelWidth * 0.8; // squashed a little: lying, seen from slightly above
+        double height = width * image.PixelHeight / image.PixelWidth; // as GoosEK5 drew him: never stretched or squashed
         dc.DrawEllipse(B(0x59000000), null, new Point(x, y + height * 0.36), width * 0.52, width * 0.12);
         var dst = new Rect(x - width / 2, y - height / 2, width, height);
         dc.DrawImage(image, dst);

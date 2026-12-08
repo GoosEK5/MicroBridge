@@ -128,7 +128,7 @@ private class SceneFrame(val size: Size) {
     val window get() = if (portrait) Rect(x(215f), s(70f), x(365f), s(260f)) else Rect(x(330f), s(90f), x(520f), s(300f))
     val fireplace get() = if (portrait) Triple(x(110f), yb(692f), 0.78f) else Triple(x(560f), yb(602f), 0.95f)
     val tree get() = if (portrait) Triple(x(320f), yb(704f), 0.82f) else Triple(x(900f), yb(610f), 1.05f)
-    val arthur get() = if (portrait) Triple(x(176f), yb(716f), 0.66f) else Triple(x(770f), yb(642f), 0.8f)
+    val arthur get() = if (portrait) Triple(x(176f), yb(703f), 0.66f) else Triple(x(770f), yb(626f), 0.8f)
     val rug get() = if (portrait) Rect(x(172f - 120f), yb(734f - 26f), x(172f + 120f), yb(734f + 26f))
     else Rect(x(770f - 150f), yb(656f - 32f), x(770f + 150f), yb(656f + 32f))
 }
@@ -377,7 +377,7 @@ private fun DrawScope.tree(x: Float, y: Float, s: Float, t: Float) = translate(x
 
 /** Arthur lying on the rug, centred at (x, y), [width] pixels wide; now and then he blinks. */
 private fun DrawScope.arthur(image: ImageBitmap, x: Float, y: Float, width: Float, t: Float) {
-    val height = width * image.height / image.width * 0.8f // squashed a little: lying, seen from slightly above
+    val height = width * image.height / image.width // as GoosEK5 drew him: never stretched or squashed
     drawOval(c(0x59000000), Offset(x - width * 0.52f, y + height * 0.36f - width * 0.12f), Size(width * 1.04f, width * 0.24f))
     val dst = Rect(x - width / 2, y - height / 2, x + width / 2, y + height / 2)
     drawImage(

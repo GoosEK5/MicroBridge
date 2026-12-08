@@ -11,6 +11,7 @@
 - **Маленький, і видно його тіло**, а не лише голову.
 - **Ніколи не в профіль.** У профіль він не милий.
 - **Не перемальовувати й не «стилізувати».** Беремо цей малюнок. Можна підтемнити або підсвітити, щоб він вписався в сцену, але форма й риси лишаються як є.
+- **Не сплющувати й не розтягувати.** Лише пропорційне зменшення чи збільшення.
 
 ## Де він у коді
 
@@ -22,4 +23,4 @@
 
 *Note for contributors and AI helpers (English):* Arthur is the MicBridge mascot, a small elephant drawn by GoosEK5.
 Use this drawing as it is. Show him only from the front or from above, small, with his body visible, and never in profile.
-Do not redraw or restyle him; light grading to fit a scene is fine.
+Do not redraw or restyle him, and never squash or stretch him (scale both ways equally); light grading to fit a scene is fine.
