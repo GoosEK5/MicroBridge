@@ -76,12 +76,12 @@ val LightPalette = AppPalette(
     textSecondary = Color(0xFF4F5869), textMuted = Color(0xFF5F687A), isLight = true,
 )
 
-/** A winter night among pines: deep evergreen, soft gold, cranberry and a calm green — nothing neon. */
+/** A winter night sky: deep ink blue with snow; pine green, soft gold and cranberry only as accents. */
 val ChristmasPalette = AppPalette(
-    bg = Color(0xFF0E1815), side = Color(0xFF0B1411), surface = Color(0xFF15221D), surfaceHigh = Color(0xFF1C2C26),
-    outline = Color(0xFF2B3D35), accent = Color(0xFFD7B56D), onAccent = Color(0xFF1C170D), live = Color(0xFF6DB58C),
-    warn = Color(0xFF8FB9D6), danger = Color(0xFFD9707A), textPrimary = Color(0xFFF2EDE1),
-    textSecondary = Color(0xFFB7C4BC), textMuted = Color(0xFF87988F), isLight = false, snow = true,
+    bg = Color(0xFF0F1522), side = Color(0xFF0C111C), surface = Color(0xFF161E2D), surfaceHigh = Color(0xFF1D2738),
+    outline = Color(0xFF2A3548), accent = Color(0xFFD7B56D), onAccent = Color(0xFF1C170D), live = Color(0xFF6DB58C),
+    warn = Color(0xFF8FB9D6), danger = Color(0xFFD9707A), textPrimary = Color(0xFFEEF1F6),
+    textSecondary = Color(0xFFAEB8C8), textMuted = Color(0xFF7F8AA0), isLight = false, snow = true,
 )
 
 val SummerPalette = AppPalette(
