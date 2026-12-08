@@ -1057,7 +1057,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         AdbFound = _adbPath != null;
         AdbStatusText = AdbFound
             ? Tr.L("ADB готовий. Підключи телефон кабелем.")
-            : Tr.L("ADB ще немає. Натисни «Завантажити ADB автоматично» — це кілька секунд. Потрібен лише для USB; через Wi‑Fi все працює й так.");
+            : Tr.L("ADB ще немає. Натисни «Завантажити ADB» — це кілька секунд. Потрібен лише для USB; через Wi‑Fi все працює й так.");
     }
 
     private bool _adbBusy;

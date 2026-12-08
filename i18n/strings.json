@@ -574,10 +574,10 @@
     "es": "ADB está listo. Conecta el teléfono con un cable.",
     "zh": "ADB 准备好了，用数据线连上手机吧。"
   },
-  "ADB ще немає. Натисни «Завантажити ADB автоматично» — це кілька секунд. Потрібен лише для USB; через Wi‑Fi все працює й так.": {
-    "en": "No ADB yet. Hit “Download ADB automatically” — takes a few seconds. Only needed for USB; Wi‑Fi works without it.",
-    "es": "Todavía no hay ADB. Toca «Descargar ADB automáticamente»: tarda unos segundos. Solo hace falta para USB; por Wi‑Fi todo funciona igual.",
-    "zh": "还没有 ADB。点“自动下载 ADB”，几秒就好。只有 USB 需要它，Wi‑Fi 不用。"
+  "ADB ще немає. Натисни «Завантажити ADB» — це кілька секунд. Потрібен лише для USB; через Wi‑Fi все працює й так.": {
+    "en": "No ADB yet. Hit “Download ADB” — takes a few seconds. Only needed for USB; Wi‑Fi works without it.",
+    "es": "Todavía no hay ADB. Toca «Descargar ADB»: tarda unos segundos. Solo hace falta para USB; por Wi‑Fi todo funciona igual.",
+    "zh": "还没有 ADB。点“下载 ADB”，几秒就好。只有 USB 需要它，Wi‑Fi 不用。"
   },
   "MicBridge запитає «На обох?» — натисни «На обох».": {
     "en": "MicBridge will ask “On both?” — hit “On both”.",

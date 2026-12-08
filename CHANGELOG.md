@@ -1,5 +1,19 @@
 # Що нового
 
+## 3.0.2 — «Сирник»
+
+- **Власний ключ підпису.** Застосунок для телефона тепер підписано приватним ключем, а не спільним, що лежав у репозиторії відкрито. Оновлення ставиться як завжди, перевстановлювати нічого не треба. Після нього підроблена версія, підписана старим ключем, уже не стане поверх MicBridge
+- **MicBridge — вільна програма за ліцензією GNU GPL 3.0.** Рядок про це з'явився внизу налаштувань на телефоні й у «Про програму» на ПК, разом із посиланням на текст ліцензії
+- Підказка про ADB тепер називає кнопку так само, як вона підписана: «Завантажити ADB»
+- Новий README з картинками й коротшими розділами
+
+### English
+
+- **Its own signing key.** The phone app is now signed with a private key instead of the shared one that sat in the repository in the open. The update installs as usual, no reinstall needed. After it, a fake version signed with the old key can no longer install over MicBridge
+- **MicBridge is free software under the GNU GPL 3.0.** A line about it now sits at the bottom of the phone's settings and in “About” on the PC, with a link to the licence text
+- The ADB hint now names the button exactly as it's labelled: “Download ADB”
+- A new README with pictures and shorter sections
+
 ## 3.0.1 — «Сирник»
 
 - **Бурштин із Trebuchet MS.** На ПК цим шрифтом тепер написані й логотип, і цифри на панелі (заряд, буфер, втрати). На телефон Trebuchet MS вбудувати не можна — це платний шрифт Microsoft, — тож там Бурштин отримав безкоштовний шрифт Ubuntu, близький за характером; ним же намальовані й цифри
