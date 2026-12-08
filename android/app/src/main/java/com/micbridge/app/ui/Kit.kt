@@ -26,6 +26,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -96,10 +98,13 @@ fun Card(modifier: Modifier = Modifier, padding: Dp = 16.dp, content: @Composabl
 private fun ButtonLabel(text: String, color: Color, size: TextUnit, primary: Boolean) {
     val p = Palette.Current
     val upper = p.look == Look.HUD || (p.look == Look.LAUNCHER && primary)
+    // a label too long for its button (a long word, a wide theme font) shrinks a little instead of being cut
+    var scale by remember(text, size, p.font) { mutableStateOf(1f) }
     Text(
         if (upper) text.uppercase() else text,
         color = color,
-        fontSize = size,
+        fontSize = size * scale,
+        onTextLayout = { if (it.hasVisualOverflow && scale > 0.72f) scale -= 0.04f },
         fontWeight = if (p.look == Look.AERO || (p.look == Look.CLASSIC && !primary)) FontWeight.Normal else FontWeight.SemiBold,
         letterSpacing = if (p.look == Look.HUD) 2.sp else 0.sp,
         maxLines = 1,

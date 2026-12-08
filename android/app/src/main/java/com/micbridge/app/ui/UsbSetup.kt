@@ -126,7 +126,7 @@ fun UsbWizard(link: LinkState, setup: UsbSetupState) {
             Hint(tr("Знайди перемикач «Налагодження по USB», ввімкни його й повернись сюди."))
             Spacer(Modifier.height(4.dp))
             PrimaryButton(
-                tr("Відкрити налаштування розробника"),
+                tr("Відкрити меню розробника"),
                 onClick = { open(context, Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS) },
                 modifier = Modifier.fillMaxWidth(),
             )

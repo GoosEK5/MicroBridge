@@ -183,7 +183,7 @@ fun ComputersTab(
                 val setup = rememberUsbSetup()
                 val ok = link.viaUsb && link.status == LinkStatus.CONNECTED
                 // what the cable is doing right now matters once the phone is set up; before that the steps say it all
-                if (setup.debugging && !ok) Row(Modifier.padding(bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (setup.debugging && link.streaming && !ok) Row(Modifier.padding(bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(if (ok) Icons.Rounded.CheckCircle else Icons.Rounded.Warning, contentDescription = null, tint = if (ok) p.live else p.warn, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(
