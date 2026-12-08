@@ -21,6 +21,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.micbridge.app.ui.LocalUsbSetupPreview
 import com.micbridge.app.ui.UsbSetupState
+import com.micbridge.app.net.FoundPc
 import com.micbridge.app.ui.MainScreen
 import com.micbridge.app.ui.MicBridgeTheme
 import com.micbridge.app.ui.Sub
@@ -55,6 +56,7 @@ class ScreenshotTest {
         val call: Boolean = false,
         val end: Boolean = false, // scrolled to the bottom (version, attribution, licence)
         val usb: UsbSetupState? = null, // cable mode, with the wizard showing this much done
+        val stranger: Boolean = false, // the paired PC isn't around, an unpaired one is
     )
 
     private val shots = listOf(
@@ -69,6 +71,7 @@ class ScreenshotTest {
         Shot("7-call", Tab.MIC, Sub.NONE, paired = true, live = true, call = true),
         Shot("8-micmode", Tab.SETTINGS, Sub.MIC_MODE, paired = true, live = false),
         Shot("9-language", Tab.SETTINGS, Sub.LANGUAGE, paired = true, live = false),
+        Shot("10-not-paired", Tab.MIC, Sub.NONE, paired = true, live = false, stranger = true),
         Shot("11-usb-start", Tab.COMPUTERS, Sub.NONE, paired = true, live = false, end = true, usb = UsbSetupState(false, false, false)),
         Shot("12-usb-debugging", Tab.COMPUTERS, Sub.NONE, paired = true, live = false, end = true, usb = UsbSetupState(true, false, false)),
         Shot("13-usb-cable", Tab.COMPUTERS, Sub.NONE, paired = true, live = false, end = true, usb = UsbSetupState(true, true, true)),
@@ -204,6 +207,7 @@ class ScreenshotTest {
                         initialTab = shot.tab,
                         initialSub = shot.sub,
                         initialPendingTheme = if (shot.ask) AppTheme.SUMMER else null,
+                        previewFound = if (shot.stranger) listOf(FoundPc("DESKTOP-7K2Q4LM", "192.168.1.23", 47820, "fedcba9876543210", 0L)) else emptyList(),
                     )
                   }
                 }
@@ -240,8 +244,10 @@ class ScreenshotTest {
         AppState.bumpPairing()
         AppState.updateLink {
             if (s.live) LinkState(streaming = true, status = LinkStatus.CONNECTED, pcName = "Ігровий ПК", target = "192.168.0.10", pingMs = 7, inCall = s.call, viaUsb = s.usb != null)
+            else if (s.stranger) LinkState(streaming = true, status = LinkStatus.CONNECTING, hint = tr("Шукаю {0} у мережі…", "Ігровий ПК"))
             else LinkState()
         }
-        AppState.level.value = if (s.live) 0.62f else 0f
+        // the stranger shot has the mic hearing you: the level must still stay empty until connected
+        AppState.level.value = if (s.live || s.stranger) 0.62f else 0f
     }
 }

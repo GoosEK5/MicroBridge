@@ -82,6 +82,7 @@ import com.micbridge.app.PairedPc
 import com.micbridge.app.SyncChoice
 import com.micbridge.app.UpdateState
 import com.micbridge.app.Updates
+import com.micbridge.app.net.FoundPc
 import com.micbridge.app.net.Discovery
 import com.micbridge.app.net.PairingKey
 import com.micbridge.app.tr
@@ -109,6 +110,7 @@ fun MainScreen(
     initialTab: Tab = Tab.MIC,
     initialSub: Sub = Sub.NONE,
     initialPendingTheme: AppTheme? = null,
+    previewFound: List<FoundPc> = emptyList(), // screenshot tests only: PCs "found" in the network
 ) {
     val link by AppState.link.collectAsState()
     val visible by AppState.uiVisible.collectAsState()
@@ -129,7 +131,8 @@ fun MainScreen(
         if (mode == ConnectionMode.WIFI && visible) discovery.start()
         onDispose { discovery.stop() }
     }
-    val found by discovery.found.collectAsState()
+    val foundLive by discovery.found.collectAsState()
+    val found = previewFound.ifEmpty { foundLive }
 
     fun setHost(newHost: String) {
         settings.host = newHost
@@ -244,6 +247,11 @@ fun MainScreen(
                                     onOpenComputers = { go(Tab.COMPUTERS) },
                                     onUpdateAction = onUpdateAction,
                                     onPostponeUpdate = onPostponeUpdate,
+                                    found = found,
+                                    onPairFound = { f ->
+                                        discovery.requestPairing(f.host, com.micbridge.app.StreamEngine.buildDeviceName(context))
+                                        onScanQr()
+                                    },
                                 )
                                 shownTab == Tab.COMPUTERS -> ComputersTab(
                                     settings = settings,

@@ -2448,5 +2448,15 @@
     "en": "MicBridge on the PC downloads ADB by itself if it isn't there yet — it takes a few seconds.",
     "es": "MicBridge en la computadora descarga ADB solo si aún no lo tiene; tarda unos segundos.",
     "zh": "如果电脑上还没有 ADB，MicBridge 会自动下载，只需几秒。"
+  },
+  "Поруч є «{0}»": {
+    "en": "“{0}” is nearby",
+    "es": "«{0}» está cerca",
+    "zh": "附近有“{0}”"
+  },
+  "Телефон ще не сполучений з ним, тому звук туди не йде.": {
+    "en": "Your phone isn't paired with it yet, so no sound goes there.",
+    "es": "Tu teléfono aún no está vinculado con él, así que el sonido no llega.",
+    "zh": "手机还没和它配对，所以声音传不过去。"
   }
 }
