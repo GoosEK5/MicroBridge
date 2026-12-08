@@ -29,6 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.ExpandLess
@@ -329,7 +330,13 @@ private fun openDeveloperSettings(context: Context) {
 // ------------------------------------------------------------------ themes
 
 @Composable
-fun ThemesScreen(current: AppTheme, onBack: () -> Unit, onPick: (AppTheme) -> Unit) {
+fun ThemesScreen(
+    current: AppTheme,
+    animationsOff: Boolean,
+    onAnimationsOff: (Boolean) -> Unit,
+    onBack: () -> Unit,
+    onPick: (AppTheme) -> Unit,
+) {
     ScreenColumn {
         SubHeader(tr("Тема"), onBack)
         BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -341,6 +348,15 @@ fun ThemesScreen(current: AppTheme, onBack: () -> Unit, onPick: (AppTheme) -> Un
                         repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
+            }
+        }
+        Card(padding = 0.dp) {
+            ListRow(
+                tr("Вимкнути анімації"),
+                Icons.Rounded.Animation,
+                subtitle = tr("Переходи, сніг і вогонь у каміні завмирають — так само, як коли анімації вимкнено в самому телефоні."),
+            ) {
+                ThemedToggle(animationsOff, onAnimationsOff)
             }
         }
     }

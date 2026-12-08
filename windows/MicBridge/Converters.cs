@@ -53,6 +53,16 @@ public sealed class EqualsToVisibilityConverter : IValueConverter
         throw new NotSupportedException();
 }
 
+/// <summary>True when the value is not the parameter: Christmas is "inside the house" on every page but home.</summary>
+public sealed class NotEqualsConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        !string.Equals(value?.ToString(), parameter?.ToString(), StringComparison.Ordinal);
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
 /// <summary>Voice level to the opacity of the ring around the status icon (main themes): faint, brighter when loud.</summary>
 public sealed class LevelToRingOpacityConverter : IValueConverter
 {

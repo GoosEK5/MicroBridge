@@ -23,6 +23,7 @@
         <local:NullToVisibilityConverter x:Key="NullToVis" />
         <local:FractionToMarginConverter x:Key="FractionToMargin" />
         <local:EqualsToVisibilityConverter x:Key="PageVis" />
+        <local:NotEqualsConverter x:Key="NotEquals" />
         <local:LevelToRingOpacityConverter x:Key="RingOpacity" />
         <local:LevelToRayScaleConverter x:Key="RayScale" />
 
@@ -311,6 +312,10 @@
 
             <!-- moving colours behind the glass theme -->
             <local:MovingColours Grid.ColumnSpan="2" Visibility="{DynamicResource GlassVisibility}" />
+
+            <!-- Christmas: a winter night on the main page; on every other page you are inside the house with Arthur -->
+            <local:ChristmasScene Grid.ColumnSpan="2" Visibility="{DynamicResource SnowVisibility}"
+                                  Inside="{Binding Page, Converter={StaticResource NotEquals}, ConverterParameter=home}" />
 
             <!-- summer: sun in the corner, sea along the bottom -->
             <Canvas Grid.Column="1" Width="110" Height="110" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,18,0"
@@ -1099,6 +1104,17 @@
                                            Text="{local:Loc 'Переклад зроблено з української. Якщо щось звучить дивно\, напиши про це на GitHub — виправимо.'}" />
                             </StackPanel>
                         </UniformGrid>
+
+                        <!-- the app's own "no animations", for whoever finds the fire and the snow too busy -->
+                        <ContentControl Style="{StaticResource Card}" Padding="16">
+                            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AnimationsOff}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Title}" Text="{local:Loc 'Вимкнути анімації'}" />
+                                    <TextBlock Style="{StaticResource Body}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap"
+                                               Text="{local:Loc 'Переходи\, сніг і вогонь у каміні завмирають — так само\, як коли анімації вимкнено в самій Windows.'}" />
+                                </StackPanel>
+                            </CheckBox>
+                        </ContentControl>
                     </StackPanel>
 
                     <!-- ================================================= APP -->
@@ -1190,9 +1206,6 @@
                                Foreground="{DynamicResource TextMutedBrush}" Text="Створено з допомогою Claude (Anthropic)" />
                 </StackPanel>
             </ScrollViewer>
-
-            <!-- Christmas snow over everything -->
-            <local:SnowCanvas Grid.ColumnSpan="2" Visibility="{DynamicResource SnowVisibility}" />
 
             <!-- amber: the scan line when a phone connects (Motion.cs) -->
             <Canvas x:Name="ScreenFx" Grid.Column="1" ClipToBounds="True" IsHitTestVisible="False" />

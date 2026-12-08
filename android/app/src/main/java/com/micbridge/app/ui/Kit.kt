@@ -91,7 +91,7 @@ fun Card(modifier: Modifier = Modifier, padding: Dp = 16.dp, content: @Composabl
         Look.GLASS -> base.clip(shape).background(GlassFill).border(1.dp, GlassRim, shape)
         Look.AERO, Look.LAUNCHER -> base.clip(shape).background(p.surface).border(1.dp, p.outline, shape)
         Look.CLASSIC -> base.background(p.surface).bevel(raised = false, light = p.bevelLight, dark = p.bevelDark)
-        else -> base.clip(shape).background(p.surface)
+        else -> base.clip(shape).background(if (p.snow) p.surface.copy(alpha = 0.86f) else p.surface) // Christmas: the room shows through
     }
     Column(styled.padding(padding), content = content)
 }
@@ -356,7 +356,7 @@ fun ThemedBackground(modifier: Modifier = Modifier, content: @Composable BoxScop
     Box(modifier.fillMaxSize().then(base)) {
         if (p.look == Look.GLASS) MovingColours(Modifier.matchParentSize())
         if (p.summer) Sun(Modifier.align(Alignment.TopEnd).padding(top = 28.dp, end = 10.dp).size(96.dp))
-        if (p.snow) Snowfall(Modifier.matchParentSize())
+        if (p.snow) ChristmasScene(Modifier.matchParentSize())
         content()
     }
 }

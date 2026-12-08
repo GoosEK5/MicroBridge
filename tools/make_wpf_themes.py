@@ -231,6 +231,10 @@ def tokens(t):
     # ---------------------------------------------------------------- per look
     if t.get('summer'):
         B['WindowBgBrush'] = ('layered_summer',)  # sunny corner, drawn in write()
+    if t.get('snow'):
+        # Christmas: the night and the house (ChristmasScene.cs) show a little through the cards and the side menu
+        B['SurfaceBrush'] = solid('#DB' + t['surface'][1:])
+        B['SideBrush'] = solid('#E6' + t['side'][1:])
 
     if k == 'glass':
         # glass lit from above with a bright rim, and a sidebar that floats like on a modern Mac

@@ -20,6 +20,8 @@ public sealed class AppSettings
     public bool WarnWhenMicLost { get; set; } = true;
     public bool StartMinimized { get; set; }
     public bool TrayHintShown { get; set; }
+    /// <summary>The app's own "no animations" (Look page): everything stands still, as with Windows' setting off.</summary>
+    public bool AnimationsOff { get; set; }
     /// <summary>Theme id, shared with the phone (dark, light, xmas, summer, indigo, glass, aero, amber, olive, navy, pixel).</summary>
     public string Theme { get; set; } = "dark";
     /// <summary>Language: uk, en, es, zh, or "system" (the Windows display language).</summary>

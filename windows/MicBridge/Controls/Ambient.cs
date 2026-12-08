@@ -33,11 +33,13 @@ public abstract class AmbientElement : FrameworkElement
         {
             _window = Window.GetWindow(this);
             if (_window != null) _window.StateChanged += OnWindowStateChanged;
+            Motion.UserOffChanged += OnUserOffChanged;
             UpdateRunning();
         };
         Unloaded += (_, _) =>
         {
             if (_window != null) _window.StateChanged -= OnWindowStateChanged;
+            Motion.UserOffChanged -= OnUserOffChanged;
             Run(false);
         };
     }
@@ -70,10 +72,12 @@ public abstract class AmbientElement : FrameworkElement
 
     private void OnWindowStateChanged(object? sender, EventArgs e) => UpdateRunning();
 
+    private void OnUserOffChanged(object? sender, EventArgs e) => UpdateRunning();
+
     private void UpdateRunning()
     {
-        // Windows' "Show animations" off: drawn once and standing still
-        bool run = SystemParameters.ClientAreaAnimation && IsVisible && IsLoaded && _window?.WindowState != WindowState.Minimized;
+        // Windows' "Show animations" off, or "Вимкнути анімації" here: drawn once and standing still
+        bool run = SystemParameters.ClientAreaAnimation && !Motion.UserOff && IsVisible && IsLoaded && _window?.WindowState != WindowState.Minimized;
         if (!run && IsVisible) InvalidateVisual();
         if (run)
         {

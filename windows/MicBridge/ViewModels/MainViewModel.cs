@@ -56,6 +56,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _monitor = settings.Monitor;
         _autoUsb = settings.AutoUsb;
         _closeToTray = settings.CloseToTray;
+        _animationsOff = settings.AnimationsOff;
+        Motion.UserOff = _animationsOff;
         _warnWhenMicLost = settings.WarnWhenMicLost;
         _startMinimized = settings.StartMinimized;
         _autostart = SystemIntegration.IsAutostartEnabled();
@@ -1274,6 +1276,20 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         {
             if (!Set(ref _closeToTray, value)) return;
             _s.CloseToTray = value;
+            ScheduleSave();
+        }
+    }
+
+    private bool _animationsOff;
+    /// <summary>"Вимкнути анімації": transitions, snow and the fireplace stand still.</summary>
+    public bool AnimationsOff
+    {
+        get => _animationsOff;
+        set
+        {
+            if (!Set(ref _animationsOff, value)) return;
+            _s.AnimationsOff = value;
+            Motion.UserOff = value;
             ScheduleSave();
         }
     }

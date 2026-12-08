@@ -214,11 +214,13 @@ fun MainScreen(
         }
     }
 
-    val animations = rememberSystemAnimations()
+    var animationsOff by remember { mutableStateOf(settings.animationsOff) }
+    val animations = rememberSystemAnimations() && !animationsOff
     val density = LocalDensity.current
     val (d8, d12, d16) = with(density) { Triple(8.dp.roundToPx(), 12.dp.roundToPx(), 16.dp.roundToPx()) }
 
-    CompositionLocalProvider(LocalAnimations provides animations) {
+    // Christmas: the winter night belongs to the main screen; anywhere else you are inside the house
+    CompositionLocalProvider(LocalAnimations provides animations, LocalSceneInside provides (tab != Tab.MIC || sub != Sub.NONE)) {
         ThemedBackground {
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val wide = maxWidth >= 720.dp
@@ -232,7 +234,13 @@ fun MainScreen(
                     ) { (shownTab, shownSub) ->
                         Box(Modifier.fillMaxSize()) {
                             when {
-                                shownSub == Sub.THEMES -> ThemesScreen(theme, onBack = { sub = Sub.NONE }, onPick = { pickTheme(it) })
+                                shownSub == Sub.THEMES -> ThemesScreen(
+                                    theme,
+                                    animationsOff = animationsOff,
+                                    onAnimationsOff = { animationsOff = it; settings.animationsOff = it },
+                                    onBack = { sub = Sub.NONE },
+                                    onPick = { pickTheme(it) },
+                                )
                                 shownSub == Sub.MIC_MODE -> MicModeScreen(settings, onBack = { sub = Sub.NONE })
                                 shownSub == Sub.LANGUAGE -> LanguageScreen(languageChoice, onPick = { pickLanguage(it) }, onBack = { sub = Sub.NONE })
                                 shownSub == Sub.HELP -> HelpScreen(onBack = { sub = Sub.NONE })
@@ -384,7 +392,7 @@ private fun navBackground(): Modifier {
             Brush.verticalGradient(0f to Color(0xFF4F6C8C), 0.45f to Color(0xFF2F4A69), 0.5f to Color(0xFF22395A), 1f to Color(0xFF1A2F4B)),
         )
         Look.CLASSIC -> Modifier.background(p.side).bevel(raised = true, light = p.bevelLight, dark = p.bevelDark)
-        else -> Modifier.background(p.side)
+        else -> Modifier.background(if (p.snow) p.side.copy(alpha = 0.9f) else p.side)
     }
 }
 

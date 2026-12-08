@@ -37,8 +37,25 @@ public static class Motion
     /// <summary>Self-test: animations on whatever Windows says, to click through the app as a person would.</summary>
     internal static bool ForceOn { get; set; }
 
-    /// <summary>Off when Windows' "Show animations" is off: then the app stands still too.</summary>
-    public static bool Enabled => FreezeAt.HasValue || ForceOn || (!TestMode && SystemParameters.ClientAreaAnimation);
+    private static bool _userOff;
+
+    /// <summary>"Вимкнути анімації" on the Look page.</summary>
+    public static bool UserOff
+    {
+        get => _userOff;
+        set
+        {
+            if (_userOff == value) return;
+            _userOff = value;
+            UserOffChanged?.Invoke(null, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>The backdrops (snow, glass colours, the Christmas scene) start or stop.</summary>
+    public static event EventHandler? UserOffChanged;
+
+    /// <summary>Off when Windows' "Show animations" is off, or the user turned them off here: then the app stands still too.</summary>
+    public static bool Enabled => FreezeAt.HasValue || ForceOn || (!TestMode && !UserOff && SystemParameters.ClientAreaAnimation);
 
     public static MotionStyle Style => ThemeManager.CurrentId switch
     {

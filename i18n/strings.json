@@ -2458,5 +2458,20 @@
     "en": "Your phone isn't paired with it yet, so no sound goes there.",
     "es": "Tu teléfono aún no está vinculado con él, así que el sonido no llega.",
     "zh": "手机还没和它配对，所以声音传不过去。"
+  },
+  "Вимкнути анімації": {
+    "en": "Turn off animations",
+    "es": "Desactivar animaciones",
+    "zh": "关闭动画"
+  },
+  "Переходи, сніг і вогонь у каміні завмирають — так само, як коли анімації вимкнено в самому телефоні.": {
+    "en": "Transitions, snow and the fire in the fireplace stand still — just like when animations are off on the phone itself.",
+    "es": "Las transiciones, la nieve y el fuego de la chimenea se quedan quietos, igual que cuando las animaciones están desactivadas en el propio teléfono.",
+    "zh": "过渡、雪花和壁炉里的火都会静止，就像在手机系统里关闭动画一样。"
+  },
+  "Переходи, сніг і вогонь у каміні завмирають — так само, як коли анімації вимкнено в самій Windows.": {
+    "en": "Transitions, snow and the fire in the fireplace stand still — just like when animations are off in Windows itself.",
+    "es": "Las transiciones, la nieve y el fuego de la chimenea se quedan quietos, igual que cuando las animaciones están desactivadas en el propio Windows.",
+    "zh": "过渡、雪花和壁炉里的火都会静止，就像在 Windows 系统里关闭动画一样。"
   }
 }

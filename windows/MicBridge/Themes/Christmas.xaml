@@ -4,14 +4,14 @@
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
     <SolidColorBrush x:Key="WindowBgBrush" Color="#0F1522" />
     <SolidColorBrush x:Key="BgBrush" Color="#0F1522" />
-    <SolidColorBrush x:Key="SideBrush" Color="#0C111C" />
+    <SolidColorBrush x:Key="SideBrush" Color="#E60C111C" />
     <SolidColorBrush x:Key="SideBorderBrush" Color="#2A3548" />
     <SolidColorBrush x:Key="TitleBarBrush" Color="#0C111C" />
     <SolidColorBrush x:Key="TitleGlossBrush" Color="#00000000" />
     <SolidColorBrush x:Key="TitleTextBrush" Color="#EEF1F6" />
     <SolidColorBrush x:Key="CaptionBrush" Color="#AEB8C8" />
     <SolidColorBrush x:Key="WindowBorderBrush" Color="#2A3548" />
-    <SolidColorBrush x:Key="SurfaceBrush" Color="#161E2D" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#DB161E2D" />
     <SolidColorBrush x:Key="SurfaceHighBrush" Color="#1D2738" />
     <SolidColorBrush x:Key="OutlineBrush" Color="#2A3548" />
     <SolidColorBrush x:Key="CardBorderBrush" Color="#00000000" />

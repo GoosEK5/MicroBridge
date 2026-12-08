@@ -135,6 +135,11 @@ class AppSettings(context: Context) {
         get() = prefs.getBoolean("autoBlack", false)
         set(value) = prefs.edit().putBoolean("autoBlack", value).apply()
 
+    /** The app's own "no animations": transitions, snow and the fireplace stand still (like the system setting). */
+    var animationsOff: Boolean
+        get() = prefs.getBoolean("animationsOff", false)
+        set(value) = prefs.edit().putBoolean("animationsOff", value).apply()
+
     /** Buzz when the link to the PC drops in the middle of streaming (and once when it is back). */
     var warnWhenPcLost: Boolean
         get() = prefs.getBoolean("warnWhenPcLost", true)
