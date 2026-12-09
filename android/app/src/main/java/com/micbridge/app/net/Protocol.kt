@@ -41,8 +41,11 @@ object Protocol {
      */
     const val T_AUDIO_OPUS: Byte = 18
     const val PC_FLAG_OPUS = 4
-    const val OPUS_BITRATE = 64_000
-    const val OPUS_COMPLEXITY = 3
+
+    /** PONG flag (4.0): the PC removes noise itself; the phone switches its own suppressor off (no double suppression). */
+    const val PC_FLAG_DENOISE = 8
+    const val OPUS_BITRATE = 96_000 // 4.0: was 64 kbit/s
+    const val OPUS_COMPLEXITY = 10 // 4.0: the encoder's best; was 3
     const val OPUS_MAX_BYTES = 400
 
     // inner packets (sent inside SECURE)

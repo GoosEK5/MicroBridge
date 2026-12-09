@@ -138,6 +138,11 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
         _noiseSuppression = settings.NoiseSuppression && Rnnoise.IsAvailable;
         _audio.Dsp.NoiseSuppression = _noiseSuppression;
+        _server.PcDenoises = _noiseSuppression;
+        _denoiseStrength = Math.Clamp(settings.DenoiseStrength, 0, 100);
+        _audio.Dsp.DenoiseStrength = (float)(_denoiseStrength / 100);
+        _voiceCloser = settings.VoiceCloser;
+        _audio.Dsp.VoiceCloser = _voiceCloser;
         TogglePairingCommand = new RelayCommand(() =>
         {
             if (!ShowPairing) BuildQr();
@@ -618,7 +623,40 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         {
             if (!Set(ref _noiseSuppression, value)) return;
             _audio.Dsp.NoiseSuppression = value;
+            _server.PcDenoises = value; // the phone switches its own suppressor off while this one works
             _s.NoiseSuppression = value;
+            ScheduleSave();
+        }
+    }
+
+    private double _denoiseStrength;
+    /// <summary>0..100 %: how much of RNNoise's result is used; less keeps the voice more natural.</summary>
+    public double DenoiseStrength
+    {
+        get => _denoiseStrength;
+        set
+        {
+            value = Math.Round(Math.Clamp(value, 0, 100));
+            if (!Set(ref _denoiseStrength, value)) return;
+            _audio.Dsp.DenoiseStrength = (float)(value / 100);
+            _s.DenoiseStrength = value;
+            OnPropertyChanged(nameof(DenoiseStrengthText));
+            ScheduleSave();
+        }
+    }
+
+    public string DenoiseStrengthText => Tr.T("{0:0} %", DenoiseStrength);
+
+    private bool _voiceCloser;
+    /// <summary>"Голос ближче": EQ, leveller and compressor.</summary>
+    public bool VoiceCloser
+    {
+        get => _voiceCloser;
+        set
+        {
+            if (!Set(ref _voiceCloser, value)) return;
+            _audio.Dsp.VoiceCloser = value;
+            _s.VoiceCloser = value;
             ScheduleSave();
         }
     }
@@ -990,6 +1028,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         BufferMs = 40;
         Monitor = false;
         if (NoiseSuppressionAvailable) NoiseSuppression = true;
+        DenoiseStrength = 90;
+        VoiceCloser = true;
         OutputDevice? cable = Devices.FirstOrDefault(d => d.IsVirtualCable);
         if (cable != null && _selectedDevice?.Id != cable.Id) SelectedDevice = cable;
         _audio.ClearBuffers();
@@ -1781,6 +1821,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             Tr.T("У MicBridge → Звук натисни «Скинути налаштування звуку»."),
             Tr.T("У Discord вимкни його власне шумозаглушення — MicBridge уже прибирає шум."),
             Tr.T("Говори в навушниках, щоб телефон не чув динаміків."),
+            Tr.T("Голос «здалеку» чи «під водою»: на ПК у «Звук» увімкни «Голос ближче» і зменш «Силу» шумозаглушення. Говори в нижній край телефона з 20–30 см."),
         }),
         new FaqItem(Tr.T("Як під'єднати по USB-кабелю"), new[]
         {
@@ -1818,6 +1859,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             Tr.T("Поки телефон дзвонить і поки триває розмова (звичайна чи в Telegram), MicBridge ставить мікрофон на паузу: на ПК тиша, мелодію й розмову там не чути."),
             Tr.T("ПК показує «Дзвінок на телефоні» і надсилає сповіщення."),
             Tr.T("Після дзвінка звук повертається сам, нічого натискати не треба."),
+            Tr.T("Якщо телефон не помітив, що розмова скінчилась, натисни «Дзвінок закінчився» у сповіщенні MicBridge."),
+            Tr.T("Хочеш, щоб після дзвінка мікрофон чекав, доки ти його увімкнеш? Вимкни «Після дзвінка вмикати звук сам» у налаштуваннях."),
         }),
         new FaqItem(Tr.T("Як змінити тему одразу на обох"), new[]
         {

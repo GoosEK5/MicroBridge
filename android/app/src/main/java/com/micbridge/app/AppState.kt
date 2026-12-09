@@ -29,6 +29,9 @@ object AppState {
 
     val muted = MutableStateFlow(false)
 
+    /** "Звук назад" during a call: the person says the call is over (until the phone's audio mode agrees). */
+    val callOver = MutableStateFlow(false)
+
     /** Input level 0..1 (‑60…0 dBFS), updated ~30 times a second while streaming. */
     val level = MutableStateFlow(0f)
 

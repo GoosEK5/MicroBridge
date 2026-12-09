@@ -36,6 +36,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DeleteOutline
@@ -101,6 +102,7 @@ fun SettingsTab(
     var autoGain by remember { mutableStateOf(settings.autoGain) }
     var autoBlack by remember { mutableStateOf(settings.autoBlackScreen) }
     var warnPcLost by remember { mutableStateOf(settings.warnWhenPcLost) }
+    var resumeAfterCall by remember { mutableStateOf(settings.resumeAfterCall) }
     var askUninstall by remember { mutableStateOf(false) }
     var tileMessage by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
@@ -113,7 +115,11 @@ fun SettingsTab(
         Group(tr("Звук")) {
             ListRow(tr("Режим мікрофона"), Icons.Rounded.Mic, onClick = { onOpen(Sub.MIC_MODE) }) { Value(settings.micSource.title) }
             RowDivider()
-            ListRow(tr("Шумозаглушення телефона"), Icons.Rounded.GraphicEq) {
+            ListRow(
+                tr("Шумозаглушення телефона"),
+                Icons.Rounded.GraphicEq,
+                subtitle = tr("Поки шум прибирає ПК (MicBridge 4.0 і новіший), телефонне відпочиває: так голос чистіший"),
+            ) {
                 ThemedToggle(noiseSuppression) {
                     noiseSuppression = it
                     settings.noiseSuppression = it
@@ -130,7 +136,7 @@ fun SettingsTab(
             }
         }
         Group(tr("Екран")) {
-            ListRow(tr("Чорний екран сам через 5 с"), Icons.Rounded.DarkMode, subtitle = tr("Економить батарею; двічі торкнись, щоб вийти")) {
+            ListRow(tr("Чорний екран сам через 5 с"), Icons.Rounded.DarkMode, subtitle = tr("Економить батарею; за 10 хвилин телефон сам вимкне екран, а звук іде далі. Двічі торкнись, щоб вийти")) {
                 ThemedToggle(autoBlack) {
                     autoBlack = it
                     settings.autoBlackScreen = it
@@ -146,6 +152,17 @@ fun SettingsTab(
                 ThemedToggle(warnPcLost) {
                     warnPcLost = it
                     settings.warnWhenPcLost = it
+                }
+            }
+            RowDivider()
+            ListRow(
+                tr("Після дзвінка вмикати звук сам"),
+                Icons.Rounded.Call,
+                subtitle = tr("Вимкни, щоб після дзвінка мікрофон чекав, доки ти його увімкнеш"),
+            ) {
+                ThemedToggle(resumeAfterCall) {
+                    resumeAfterCall = it
+                    settings.resumeAfterCall = it
                 }
             }
         }
@@ -521,6 +538,7 @@ val Faq: List<FaqEntry> get() = listOf(
             FaqStep(tr("У MicBridge на ПК → Звук натисни «Скинути налаштування звуку».")),
             FaqStep(tr("У Discord вимкни його власне шумозаглушення — MicBridge уже прибирає шум.")),
             FaqStep(tr("Говори в навушниках, щоб телефон не чув динаміків.")),
+            FaqStep(tr("Голос «здалеку» чи «під водою»: на ПК у «Звук» увімкни «Голос ближче» і зменш «Силу» шумозаглушення. Говори в нижній край телефона з 20–30 см.")),
         ),
     ),
     FaqEntry(
@@ -565,6 +583,8 @@ val Faq: List<FaqEntry> get() = listOf(
             FaqStep(tr("Поки телефон дзвонить і поки триває розмова (звичайна чи в Telegram), MicBridge ставить мікрофон на паузу: на комп'ютері тиша, мелодію й розмову там не чути.")),
             FaqStep(tr("Комп'ютер показує «Дзвінок на телефоні».")),
             FaqStep(tr("Після дзвінка звук повертається сам, нічого натискати не треба.")),
+            FaqStep(tr("Якщо телефон не помітив, що розмова скінчилась, натисни «Дзвінок закінчився» у сповіщенні MicBridge.")),
+            FaqStep(tr("Хочеш, щоб після дзвінка мікрофон чекав, доки ти його увімкнеш? Вимкни «Після дзвінка вмикати звук сам» у налаштуваннях.")),
         ),
     ),
     FaqEntry(

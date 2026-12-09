@@ -62,6 +62,9 @@ public static class Protocol
     /// <summary>PONG flag: this PC decodes TAudioOpus.</summary>
     public const byte PcFlagOpus = 4;
 
+    /// <summary>PONG flag (4.0): this PC removes noise itself, so the phone switches its own suppressor off (no double suppression).</summary>
+    public const byte PcFlagDenoise = 8;
+
     /// <summary>Samples in one 10 ms frame.</summary>
     public const int FrameSamples = 480;
 

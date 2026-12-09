@@ -54,6 +54,9 @@ class StreamEngine(private val context: Context) {
     /** The PC understands Opus (3.0 and later): Wi‑Fi audio is compressed. */
     @Volatile private var pcDecodesOpus = false
 
+    /** The PC runs its own noise suppression (4.0): the phone's suppressor stays off meanwhile. */
+    @Volatile private var pcDenoises = false
+
     fun start() {
         if (running) return
         running = true
@@ -108,8 +111,7 @@ class StreamEngine(private val context: Context) {
         var lastModeCheck = 0L
         var callEndedAt = 0L
         var nextSilentFrameAt = 0L
-        var recorderOpenedAt = 0L
-        var ownModeSuspicion = 0
+        AppState.callOver.value = false
 
         try {
             while (running) {
@@ -120,18 +122,25 @@ class StreamEngine(private val context: Context) {
                     val modeNow = SystemClock.elapsedRealtime()
                     if (modeNow - lastModeCheck >= 250) {
                         lastModeCheck = modeNow
-                        val mode = audioManager?.mode ?: AudioManager.MODE_NORMAL
-                        // Safety net: if "a call" starts right after we open the microphone, again and again,
-                        // this phone switches the mode because of our own recording; then only real phone
-                        // calls and ringing count, not "communication" mode.
-                        if (mode == AudioManager.MODE_IN_COMMUNICATION && !inCall && modeNow - recorderOpenedAt < 1500) {
-                            ownModeSuspicion++
-                        }
-                        val calling = mode > AudioManager.MODE_NORMAL &&
-                            !(ownModeSuspicion >= 2 && mode == AudioManager.MODE_IN_COMMUNICATION)
+                        val am = audioManager
+                        val mode = am?.mode ?: AudioManager.MODE_NORMAL
+                        // A phone call rings or goes on: the modem's own modes. "Communication" mode alone
+                        // proves nothing: some phones switch to it for our own recording, and some stay in it
+                        // after a call has ended (then MicBridge waited forever). It counts as a call only
+                        // while another app really plays a call's voice (Telegram, WhatsApp, Viber...).
+                        val phoneCall = mode == AudioManager.MODE_RINGTONE || mode == AudioManager.MODE_IN_CALL ||
+                            mode > AudioManager.MODE_IN_COMMUNICATION
+                        val voipCall = mode == AudioManager.MODE_IN_COMMUNICATION && am != null && callVoicePlays(am)
+                        // "Звук назад" in the notification: the person says the call is over; until the phone agrees
+                        if (mode == AudioManager.MODE_NORMAL) AppState.callOver.value = false
+                        val calling = (phoneCall || voipCall) && !AppState.callOver.value
                         if (calling != inCall) {
                             inCall = calling
-                            if (!calling) callEndedAt = modeNow
+                            if (!calling) {
+                                callEndedAt = modeNow
+                                // "Після дзвінка вмикати звук сам" off: the microphone waits to be switched on by hand
+                                if (!settings.resumeAfterCall) AppState.muted.value = true
+                            }
                             AppState.updateLink { if (running) it.copy(inCall = calling) else it }
                         }
                     }
@@ -158,7 +167,6 @@ class StreamEngine(private val context: Context) {
                             recorder = null
                             configVersion = AppState.audioConfigVersion.value
                             recorder = Recorder.open(context, settings)
-                            recorderOpenedAt = SystemClock.elapsedRealtime()
                             if (recorder == null) {
                                 AppState.updateLink {
                                     if (running) it.copy(hint = tr("Не вдалося відкрити мікрофон. Можливо, його зайняла інша програма.")) else it
@@ -168,6 +176,8 @@ class StreamEngine(private val context: Context) {
                             }
                         }
                         val rec = recorder ?: continue
+                        // three suppressors in a row (the call mode's, this one and the PC's) make a voice thin and far
+                        rec.phoneSuppressor(settings.noiseSuppression && !pcDenoises)
 
                         n = rec.read(frame)
                         if (n <= 0) {
@@ -432,6 +442,7 @@ class StreamEngine(private val context: Context) {
                     is Protocol.Pong -> {
                         pcRebuildsLoss = im.pcFlags and Protocol.PC_FLAG_REDUNDANCY != 0
                         pcDecodesOpus = im.pcFlags and Protocol.PC_FLAG_OPUS != 0
+                        pcDenoises = im.pcFlags and Protocol.PC_FLAG_DENOISE != 0
                         val ping = ((System.nanoTime() - im.sentAtNanos) / 1_000_000L).toInt()
                         AppState.updateLink { if (running) it.copy(pingMs = ping) else it }
                     }
@@ -593,10 +604,37 @@ class StreamEngine(private val context: Context) {
     }
 }
 
+/** Another app plays a call's voice right now (a messenger call; a phone call plays inside the modem). */
+private fun callVoicePlays(am: AudioManager): Boolean = try {
+    am.activePlaybackConfigurations.any {
+        it.audioAttributes.usage == android.media.AudioAttributes.USAGE_VOICE_COMMUNICATION ||
+            it.audioAttributes.usage == android.media.AudioAttributes.USAGE_NOTIFICATION_RINGTONE
+    }
+} catch (e: Exception) {
+    true // cannot tell: better to pause than to talk over a call
+}
+
 /** AudioRecord plus the platform effects attached to it. */
 private class Recorder(private val record: AudioRecord, private val effects: List<AudioEffect>) {
 
     fun read(buf: ShortArray): Int = record.read(buf, 0, buf.size)
+
+    private var suppressorOn: Boolean? = null
+
+    /** Switches the phone's own noise suppressor (if it has one) on or off while recording. */
+    fun phoneSuppressor(on: Boolean) {
+        if (suppressorOn == on) return
+        suppressorOn = on
+        for (e in effects) {
+            if (e is NoiseSuppressor) {
+                try {
+                    e.enabled = on
+                } catch (ex: Exception) {
+                    // the effect went away with the session
+                }
+            }
+        }
+    }
 
     fun release() {
         for (e in effects) {

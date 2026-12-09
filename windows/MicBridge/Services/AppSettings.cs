@@ -39,6 +39,10 @@ public sealed class AppSettings
     public bool RequirePairing { get; set; } = true;
     public bool PairedOnce { get; set; }
     public bool NoiseSuppression { get; set; } = true;
+    /// <summary>Per cent of RNNoise's result in the mix (4.0); the rest is the untouched voice.</summary>
+    public double DenoiseStrength { get; set; } = 90;
+    /// <summary>"Голос ближче" (4.0): EQ, leveller and compressor.</summary>
+    public bool VoiceCloser { get; set; } = true;
     public bool AutoUpdate { get; set; } = true;
     /// <summary>A version the user hid with "Пізніше"; its card is not shown again by itself.</summary>
     public string? PostponedUpdate { get; set; }

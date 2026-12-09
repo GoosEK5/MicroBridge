@@ -170,6 +170,9 @@ public sealed class NetServer : IDisposable
     /// <summary>Sent to the phone in every PONG so it can show that the PC muted it.</summary>
     public bool PcMuted { get; set; }
 
+    /// <summary>RNNoise is on here: told to the phone in every PONG.</summary>
+    public bool PcDenoises { get; set; }
+
     public long PacketsReceived => Interlocked.Read(ref _received);
     public long PacketsLost => Interlocked.Read(ref _lost);
     /// <summary>Lost packets rebuilt from the backup in the next one (not counted as lost).</summary>
@@ -434,7 +437,7 @@ public sealed class NetServer : IDisposable
 
             case Protocol.TPing:
                 if (!IsActiveOrClaim(ch)) break;
-                ch.Send(Protocol.Pong(p, (byte)((PcMuted ? 1 : 0) | Protocol.PcFlagRedundancy | Protocol.PcFlagOpus)));
+                ch.Send(Protocol.Pong(p, (byte)((PcMuted ? 1 : 0) | Protocol.PcFlagRedundancy | Protocol.PcFlagOpus | (PcDenoises ? Protocol.PcFlagDenoise : 0))));
                 if (p.Length >= 12) BatteryReceived?.Invoke(p[10], p[11] != 0);
                 break;
 

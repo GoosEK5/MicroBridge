@@ -912,6 +912,25 @@
                                         <TextBlock Style="{StaticResource Body}" Margin="0,6,0,0" Foreground="{DynamicResource WarnBrush}"
                                                    Text="{Binding NoiseSuppressionNote}"
                                                    Visibility="{Binding NoiseSuppressionNote, Converter={StaticResource NullToVis}}" />
+                                        <StackPanel Margin="0,12,0,0" Visibility="{Binding NoiseSuppression, Converter={StaticResource BoolToVis}}">
+                                            <Grid>
+                                                <TextBlock Style="{StaticResource Body}" Text="{local:Loc 'Сила'}" />
+                                                <TextBlock HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{DynamicResource LinkBrush}"
+                                                           Text="{Binding DenoiseStrengthText}" />
+                                            </Grid>
+                                            <Slider Margin="0,4,0,0" Minimum="0" Maximum="100" SmallChange="5" LargeChange="10"
+                                                    Value="{Binding DenoiseStrength}" />
+                                            <TextBlock Style="{StaticResource Body}" FontSize="12"
+                                                       Text="{local:Loc 'Якщо голос звучить «під водою» — зменш. Телефон, поки це ввімкнено, своє шумозаглушення вимикає.'}" />
+                                        </StackPanel>
+                                        <Border Style="{StaticResource Divider}" />
+                                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding VoiceCloser}">
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource Title}" Text="{local:Loc 'Голос ближче'}" />
+                                                <TextBlock Style="{StaticResource Body}" FontSize="12"
+                                                           Text="{local:Loc 'Вирівнює гучність\, додає розбірливості й прибирає «бубнявість»: голос звучить рівно й близько.'}" />
+                                            </StackPanel>
+                                        </CheckBox>
                                         <Border Style="{StaticResource Divider}" />
                                         <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding HighPass}">
                                             <StackPanel>

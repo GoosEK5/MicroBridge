@@ -276,11 +276,16 @@ class MainActivity : ComponentActivity() {
         AppState.update.value = UpdateState.None
     }
 
+    /** The black screen keeps the phone awake for 10 minutes; then the phone may turn the screen off as usual (the sound goes on). */
+    private val letScreenSleep = Runnable { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+
     private fun applyBlackWindow(on: Boolean) {
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         val attrs = window.attributes
+        window.decorView.removeCallbacks(letScreenSleep)
         if (on) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            window.decorView.postDelayed(letScreenSleep, 10 * 60_000L)
             attrs.screenBrightness = 0.01f
             controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             controller.hide(WindowInsetsCompat.Type.systemBars())

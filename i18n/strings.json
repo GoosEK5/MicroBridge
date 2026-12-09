@@ -2503,5 +2503,75 @@
     "en": "The easiest way is the wizard on the phone: \"Computers\" → \"USB cable\". It walks you through the same steps and opens the right screens for you.",
     "es": "Lo más fácil es el asistente del teléfono: «Computadoras» → «Cable USB». Te guía por los mismos pasos y abre él mismo las pantallas necesarias.",
     "zh": "最简单的是手机上的向导：“电脑”→“USB 数据线”。它会带你走完同样的步骤，并自动打开需要的界面。"
+  },
+  "Дзвінок закінчився": {
+    "en": "Call is over",
+    "es": "La llamada terminó",
+    "zh": "通话已结束"
+  },
+  "Після дзвінка мікрофон чекатиме, доки його увімкнуть": {
+    "en": "After the call the microphone will wait to be switched on",
+    "es": "Después de la llamada, el micrófono esperará a que lo actives",
+    "zh": "通话结束后，麦克风会等你手动打开"
+  },
+  "Після дзвінка вмикати звук сам": {
+    "en": "Turn the sound back on after a call",
+    "es": "Reactivar el sonido tras una llamada",
+    "zh": "通话后自动恢复声音"
+  },
+  "Вимкни, щоб після дзвінка мікрофон чекав, доки ти його увімкнеш": {
+    "en": "Turn off to keep the microphone muted after a call until you switch it on",
+    "es": "Desactívalo para que, tras una llamada, el micrófono espere a que lo actives tú",
+    "zh": "关闭后，通话结束时麦克风会保持静音，直到你手动打开"
+  },
+  "Економить батарею; за 10 хвилин телефон сам вимкне екран, а звук іде далі. Двічі торкнись, щоб вийти": {
+    "en": "Saves battery; after 10 minutes the phone turns the screen off and the sound goes on. Double-tap to leave",
+    "es": "Ahorra batería; a los 10 minutos el teléfono apaga la pantalla y el sonido sigue. Toca dos veces para salir",
+    "zh": "省电；10 分钟后手机会自动关闭屏幕，声音照常传输。轻点两下退出"
+  },
+  "Якщо телефон не помітив, що розмова скінчилась, натисни «Дзвінок закінчився» у сповіщенні MicBridge.": {
+    "en": "If the phone has not noticed that the call is over, tap \"Call is over\" in the MicBridge notification.",
+    "es": "Si el teléfono no ha notado que la llamada terminó, toca «La llamada terminó» en la notificación de MicBridge.",
+    "zh": "如果手机没有发现通话已结束，请点按 MicBridge 通知中的“通话已结束”。"
+  },
+  "Хочеш, щоб після дзвінка мікрофон чекав, доки ти його увімкнеш? Вимкни «Після дзвінка вмикати звук сам» у налаштуваннях.": {
+    "en": "Want the microphone to wait after a call until you switch it on? Turn off \"Turn the sound back on after a call\" in the settings.",
+    "es": "¿Quieres que, tras una llamada, el micrófono espere a que lo actives? Desactiva «Reactivar el sonido tras una llamada» en los ajustes.",
+    "zh": "想让麦克风在通话后等你手动打开？请在设置中关闭“通话后自动恢复声音”。"
+  },
+  "Сила": {
+    "en": "Strength",
+    "es": "Intensidad",
+    "zh": "强度"
+  },
+  "{0:0} %": {
+    "en": "{0:0} %",
+    "es": "{0:0} %",
+    "zh": "{0:0}%"
+  },
+  "Якщо голос звучить «під водою» — зменш. Телефон, поки це ввімкнено, своє шумозаглушення вимикає.": {
+    "en": "If the voice sounds \"underwater\", turn it down. While this is on, the phone switches its own noise suppression off.",
+    "es": "Si la voz suena «bajo el agua», bájala. Mientras esto está activado, el teléfono desactiva su propia supresión de ruido.",
+    "zh": "如果声音听起来像“在水下”，就调低一些。开启时，手机会关闭自身的降噪。"
+  },
+  "Голос ближче": {
+    "en": "Voice closer",
+    "es": "Voz más cercana",
+    "zh": "声音更近"
+  },
+  "Вирівнює гучність, додає розбірливості й прибирає «бубнявість»: голос звучить рівно й близько.": {
+    "en": "Evens out the volume, adds clarity and removes the boominess: the voice sounds steady and close.",
+    "es": "Iguala el volumen, añade claridad y quita la resonancia: la voz suena uniforme y cercana.",
+    "zh": "平衡音量、提升清晰度并去除闷声：声音平稳而贴近。"
+  },
+  "Голос «здалеку» чи «під водою»: на ПК у «Звук» увімкни «Голос ближче» і зменш «Силу» шумозаглушення. Говори в нижній край телефона з 20–30 см.": {
+    "en": "Voice sounds \"far away\" or \"underwater\": on the PC, in \"Sound\", turn on \"Voice closer\" and lower the noise suppression \"Strength\". Speak into the bottom edge of the phone from 20–30 cm.",
+    "es": "¿La voz suena «lejana» o «bajo el agua»? En el PC, en «Sonido», activa «Voz más cercana» y baja la «Intensidad» de la supresión de ruido. Habla hacia el borde inferior del teléfono a 20–30 cm.",
+    "zh": "声音听起来“很远”或“像在水下”：在电脑的“声音”中打开“声音更近”，并调低降噪“强度”。对着手机底部、相距 20–30 厘米说话。"
+  },
+  "Поки шум прибирає ПК (MicBridge 4.0 і новіший), телефонне відпочиває: так голос чистіший": {
+    "en": "While the PC removes the noise (MicBridge 4.0 and newer), the phone's own rests: the voice is cleaner that way",
+    "es": "Mientras el PC quita el ruido (MicBridge 4.0 o posterior), la del teléfono descansa: así la voz suena más limpia",
+    "zh": "当电脑负责降噪时（MicBridge 4.0 及以上），手机自身的降噪会暂停：这样声音更干净"
   }
 }

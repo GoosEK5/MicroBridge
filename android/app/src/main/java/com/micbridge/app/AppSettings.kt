@@ -169,6 +169,11 @@ class AppSettings(context: Context) {
         get() = enumOr(prefs.getString("micSource", null), MicSource.VOICE)
         set(value) = prefs.edit().putString("micSource", value.name).apply()
 
+    /** After a call the microphone comes back by itself; off: it waits, muted, to be switched on by hand. */
+    var resumeAfterCall: Boolean
+        get() = prefs.getBoolean("resumeAfterCall", true)
+        set(value) = prefs.edit().putBoolean("resumeAfterCall", value).apply()
+
     var noiseSuppression: Boolean
         get() = prefs.getBoolean("ns", true)
         set(value) = prefs.edit().putBoolean("ns", value).apply()

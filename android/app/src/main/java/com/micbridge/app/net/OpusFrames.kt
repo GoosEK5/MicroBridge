@@ -13,7 +13,7 @@ class OpusFrames {
     private val encoder = OpusEncoder(Protocol.SAMPLE_RATE, 1, OpusApplication.OPUS_APPLICATION_AUDIO).apply {
         bitrate = Protocol.OPUS_BITRATE
         useVBR = true
-        complexity = Protocol.OPUS_COMPLEXITY // light on the battery; the sound is the same to the ear
+        complexity = Protocol.OPUS_COMPLEXITY // the best the encoder does; a 10 ms mono frame is still quick to encode
     }
     private val previous = ByteArray(Protocol.OPUS_MAX_BYTES)
     private var previousLength = 0

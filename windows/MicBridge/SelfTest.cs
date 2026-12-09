@@ -59,6 +59,7 @@ internal static class SelfTest
             // must decode here to the same 440 Hz tone; lost frames must be concealed without errors
             if (!OpusCheck(log)) code = 1;
             if (!UsbCheck(log)) code = 1;
+            if (!VoiceCheck(log)) code = 1;
 
             Motion.TestMode = true; // still pictures; the connect shots below freeze each effect a third of the way
             ThemeManager.Apply(ThemeManager.Default);
@@ -255,6 +256,46 @@ internal static class SelfTest
     };
 
     /// <summary>The ADB-interface signature is recognised and the USB scan runs on this Windows.</summary>
+    /// <summary>
+    /// "Голос ближче" and the denoise mix: a quiet "voice" comes out louder, a loud one calmer,
+    /// never above the limiter's ceiling and never NaN (with RNNoise mixed in, too).
+    /// </summary>
+    private static bool VoiceCheck(StringBuilder log)
+    {
+        bool ok = true;
+        foreach (bool denoise in new[] { false, true })
+        {
+            using var dsp = new MicBridge.Audio.Dsp(48000) { VoiceCloser = true, NoiseSuppression = denoise, DenoiseStrength = 0.6f };
+            var random = new Random(5);
+            double Run(double db, int seconds)
+            {
+                double sum = 0;
+                int n = 0;
+                float amp = (float)Math.Pow(10, db / 20) * 1.4f;
+                var frame = new float[480];
+                for (int f = 0; f < seconds * 100; f++)
+                {
+                    bool syllable = f / 15 % 2 == 0; // 150 ms on, 150 ms off
+                    for (int i = 0; i < frame.Length; i++)
+                        frame[i] = syllable ? amp * (float)Math.Sin(2 * Math.PI * 200 * (f * 480 + i) / 48000.0) : 0.0005f * (float)(random.NextDouble() - 0.5);
+                    dsp.Process(frame);
+                    foreach (float v in frame)
+                    {
+                        if (float.IsNaN(v) || Math.Abs(v) > 0.9f) ok = false;
+                        if (f >= seconds * 50 && syllable) { sum += v * v; n++; }
+                    }
+                }
+                return 10 * Math.Log10(sum / Math.Max(n, 1) + 1e-12);
+            }
+            double quiet = Run(-40, 8), loud = Run(-10, 8);
+            log.AppendLine($"voice (denoise {denoise}): quiet −40 → {quiet:0.0} dB, loud −10 → {loud:0.0} dB");
+            // RNNoise may take a steady tone for noise: there only "no NaN, no clipping" counts
+            if (!denoise && (quiet < -36 || loud > -9)) ok = false;
+        }
+        if (!ok) log.AppendLine("FAILED: voice chain");
+        return ok;
+    }
+
     private static bool UsbCheck(StringBuilder log)
     {
         int count = UsbDevices.CountDevices();

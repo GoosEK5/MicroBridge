@@ -47,6 +47,7 @@ class StreamService : Service() {
             ACTION_STOP -> stopStreaming()
             // A tap on a stale notification after the app was killed: nothing to mute, just go away.
             ACTION_TOGGLE_MUTE -> if (engine != null) AppState.toggleMute() else stopSelf()
+            ACTION_CALL_OVER -> if (engine != null) AppState.callOver.value = true else stopSelf()
             else -> startStreaming()
         }
         return START_NOT_STICKY
@@ -199,6 +200,9 @@ class StreamService : Service() {
         val stop = PendingIntent.getService(
             this, 2, Intent(this, StreamService::class.java).setAction(ACTION_STOP), flags,
         )
+        val callOver = PendingIntent.getService(
+            this, 3, Intent(this, StreamService::class.java).setAction(ACTION_CALL_OVER), flags,
+        )
 
         val title = when {
             link.inCall -> tr("Дзвінок — мікрофон на паузі")
@@ -207,7 +211,7 @@ class StreamService : Service() {
             else -> tr("Підключаюся до ПК…")
         }
         val text = when {
-            link.inCall -> tr("Після дзвінка звук повернеться сам")
+            link.inCall -> if (AppSettings(this).resumeAfterCall) tr("Після дзвінка звук повернеться сам") else tr("Після дзвінка мікрофон чекатиме, доки його увімкнуть")
             link.status == LinkStatus.CONNECTED -> if (link.viaUsb) tr("Через USB") else tr("Через Wi‑Fi")
             else -> link.hint ?: tr("Шукаю MicBridge на комп'ютері")
         }
@@ -222,7 +226,11 @@ class StreamService : Service() {
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setContentIntent(open)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .addAction(0, if (muted) tr("Увімкнути звук") else tr("Вимкнути звук"), mute)
+            .apply {
+                // during a call: one tap if the phone has not noticed that the call is over
+                if (link.inCall) addAction(0, tr("Дзвінок закінчився"), callOver)
+                else addAction(0, if (muted) tr("Увімкнути звук") else tr("Вимкнути звук"), mute)
+            }
             .addAction(0, tr("Зупинити"), stop)
             .build()
     }
@@ -233,6 +241,7 @@ class StreamService : Service() {
         const val ACTION_START = "com.micbridge.app.START"
         const val ACTION_STOP = "com.micbridge.app.STOP"
         const val ACTION_TOGGLE_MUTE = "com.micbridge.app.TOGGLE_MUTE"
+        const val ACTION_CALL_OVER = "com.micbridge.app.CALL_OVER"
 
         fun start(context: Context) {
             ContextCompat.startForegroundService(
