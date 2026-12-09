@@ -1,5 +1,61 @@
 # Що нового
 
+## 4.0.0 — «Бублик»
+
+Велике оновлення: кращий звук, простіше підключення кабелем і Різдвяна тема з Артуром. Тут усе, що перевіряли в бетах 3.9.0 і 3.9.1, і ще трохи.
+
+**Звук**
+- **Якісніший звук по Wi‑Fi.** Стиснення Opus тепер працює в найкращому режимі й на 96 кбіт/с замість 64
+- **«Голос ближче»** (ПК → «Звук», увімкнено одразу). Вирівнює гучність, м'яко стискає гучні склади, додає розбірливості й прибирає «бубнявість»: голос звучить рівно й близько
+- **Сила шумозаглушення.** Повзунок замість простого «увімкнено»: якщо голос звучить «під водою», зменш його
+- **Без подвійного шумозаглушення.** Поки шум прибирає ПК, телефон своє вимикає, і голос не стає тонким і «далеким»
+
+**Підключення**
+- **Майстер підключення кабелем.** У «Комп'ютерах» → «USB-кабель» три кроки з галочками й кнопками, які відкривають потрібні екрани налаштувань. Підказки підлаштовані під марку телефона, зокрема Motorola й Xiaomi
+- **ПК сам завантажує ADB,** щойно під'єднати кабелем телефон з увімкненим налагодженням по USB
+- **«Ще не сполучено».** Смужка рівня лишається порожньою, поки звук не дійшов до ПК. Якщо поруч є ПК з MicBridge, з яким телефон ще не сполучений, з'являється картка з кнопкою «Сполучити»
+- **«Допомога» з картинками.** У відповідях про кабель і плитку в шторці є знімки справжніх телефонів, Motorola і POCO. Пояснено й страшне попередження Xiaomi «Загроза»
+
+**Дзвінки й екран**
+- **Після дзвінка звук повертається надійніше.** Деякі телефони після розмови лишалися в «режимі дзвінка», і MicBridge чекав, доки його увімкнуть руками. Якщо телефон усе ж не помітить, що розмова скінчилась, у сповіщенні є кнопка «Дзвінок закінчився»
+- **«Після дзвінка вмикати звук сам».** Новий перемикач: вимкни його, якщо хочеш після дзвінка вмикати мікрофон руками
+- **Чорний екран** тримає телефон увімкненим не довше 10 хвилин. Далі екран гасне сам, а звук іде далі
+
+**Вигляд**
+- **Різдвяна тема стала сценою.** На головному екрані зимова ніч з будиночком на пагорбі, в інших розділах ти всередині: камін, ялинка з вогниками, вікно в ту саму ніч і Артур з чашкою какао на килимку. Кольори спокійніші, сніг падає рівно
+- **Артур — маскот MicBridge.** Слоника намалював автор програми
+- **«Вимкнути анімації».** Перемикач на телефоні внизу екрана «Тема», на ПК внизу сторінки «Вигляд»
+- Різдвяна сцена малює нерухоме один раз, а щокадру лише те, що рухається: менше роботи процесору й батареї
+- Текст на кнопках трохи зменшується, якщо не влазить
+
+### English
+
+A big update: better sound, easier cable setup and a Christmas theme with Arthur. Everything tested in betas 3.9.0 and 3.9.1, plus a bit more.
+
+**Sound**
+- **Better sound over Wi‑Fi.** Opus now runs at its best setting and at 96 kbit/s instead of 64
+- **“Voice closer”** (PC → Sound, on from the start). Evens out the volume, gently tames loud syllables, adds clarity and removes the boominess: the voice sounds steady and close
+- **Noise suppression strength.** A slider instead of a plain on switch: if the voice sounds “underwater”, turn it down
+- **No double noise suppression.** While the PC removes the noise, the phone switches its own off, so the voice doesn't turn thin and “far away”
+
+**Connection**
+- **Cable setup wizard.** In Computers → USB cable: three steps with ticks and buttons that open the right settings screens. Hints match the phone's maker, Motorola and Xiaomi included
+- **The PC downloads ADB by itself** as soon as a phone with USB debugging on is plugged in
+- **“Not paired yet”.** The level stays empty until the sound reaches the PC. If a MicBridge PC this phone isn't paired with is nearby, a card offers “Pair”
+- **Help with pictures.** The answers about the cable and the quick-settings tile show screens of real phones, a Motorola and a POCO. Xiaomi's scary “Threat” warning is explained too
+
+**Calls and screen**
+- **The sound comes back after a call more reliably.** Some phones stayed in “call mode” after the call, and MicBridge waited to be switched on by hand. If a phone still misses the end of a call, the notification has a “Call is over” button
+- **“Turn the sound back on after a call”.** A new switch: turn it off to switch the microphone on by hand after a call
+- **The black screen** keeps the phone awake for 10 minutes at most. Then the screen turns off by itself and the sound goes on
+
+**Look**
+- **The Christmas theme is a scene.** A winter night with a little house on the hill on the main screen; everywhere else you are inside: a fireplace, a tree with lights, a window onto the same night and Arthur with a mug of cocoa on the rug. Calmer colours, smooth snow
+- **Arthur is the MicBridge mascot.** The little elephant was drawn by MicBridge's author
+- **“Turn off animations”.** A switch at the bottom of the Theme screen on the phone and of the Look page on the PC
+- The Christmas scene draws what stands still once and only redraws what moves: less work for the processor and the battery
+- Button labels shrink a little when they don't fit
+
 ## 3.9.1 — «Бублик», бета
 
 Друга бета перед 4.0. Як і 3.9.0, програми її самі не пропонують: її ставлять вручну з цієї сторінки.

@@ -60,7 +60,8 @@ class OpusTest {
         // with encryption (22) and UDP/IP (28): bytes per second on the air
         val kbits = 100 * (avg + 22 + 28) * 8 / 1000
         println("Opus: %.0f bytes a packet, %.0f kbit/s on the air (PCM with backup: 1007)".format(avg, kbits))
-        assertTrue("$avg bytes a packet is too much", avg < 200)
+        // 4.0: 96 kbit/s, so about 250 bytes with the backup (3.x: 64 kbit/s, about 170)
+        assertTrue("$avg bytes a packet is too much", avg < 300)
         assertTrue(all.all { it.size + 22 <= 1452 })
     }
 

@@ -22,7 +22,7 @@
 | Phone | **[MicBridge.apk](https://github.com/GoosEK5/MicroBridge/releases/latest/download/MicBridge.apk)** | Android 10 or newer |
 | PC | **[MicBridge.exe](https://github.com/GoosEK5/MicroBridge/releases/latest/download/MicBridge.exe)** | Windows 10/11 (64-bit), nothing else |
 
-From then on, both apps update themselves. Each version's changes are in [CHANGELOG.md](CHANGELOG.md). Major updates are named after Ukrainian treats: «Пампушка» 1.x, «Вареник» 2.x, «Сирник» 3.x.
+From then on, both apps update themselves. Each version's changes are in [CHANGELOG.md](CHANGELOG.md). Major updates are named after Ukrainian treats: «Пампушка» 1.x, «Вареник» 2.x, «Сирник» 3.x, «Бублик» 4.x.
 
 ## Get started
 
@@ -34,29 +34,33 @@ From then on, both apps update themselves. Each version's changes are in [CHANGE
 ## What it does
 
 **Sound**
-- Noise suppression on the phone, plus RNNoise neural noise suppression on the PC: keyboard, fan and street noise gone.
+- RNNoise neural noise suppression on the PC: keyboard, fan and street noise gone. Its strength can be lowered to keep the voice natural, and meanwhile the phone switches its own off, so the noise isn't removed twice.
+- “Voice closer”: levelling, gentle compression and clarity, so the voice sounds steady and close.
 - Gain, hum removal, noise gate and a limiter, so loud sounds don't crackle.
 - Four mic modes: Voice, Standard, Raw, Camcorder.
 - “Hear yourself” in headphones to check how you sound.
 
 **Connection**
 - Wi‑Fi or USB. The phone finds the PC by itself, no IP needed (but you can type one).
-- Over Wi‑Fi the sound is compressed with Opus, almost six times less traffic. A lost packet is rebuilt from the copy in the next one.
+- A wizard with ticks sets up the cable, and the PC downloads ADB by itself. Over the cable the sound goes uncompressed.
+- Over Wi‑Fi the sound is compressed with Opus at 96 kbit/s, at its best setting. A lost packet is rebuilt from the copy in the next one.
 - A tunable buffer: lower latency or more stability. The PC shows how much sound got lost.
-- During a call, regular or Telegram, the mic pauses itself. If the connection drops, the phone vibrates and the PC warns you.
+- During a call, regular or Telegram, the mic pauses itself and comes back after it (or waits, if you prefer). If the connection drops, the phone vibrates and the PC warns you.
 
 **Convenience**
 - A Quick Settings tile turns the mic on with one tap, without opening the app.
 - **Ctrl+Alt+M** mutes and unmutes from the PC, even with the window minimized. Mute applies on both devices.
-- Works with the screen off. A black screen mode saves battery.
+- Works with the screen off. A black screen mode saves battery; after 10 minutes the phone turns the screen off itself.
 - The PC shows the phone's battery and warns you when it runs low.
 - On the PC: tray icon, start with Windows, automatic USB connection.
 - Both apps update themselves. On the PC, MicBridge uninstalls in one click along with everything it set up.
+- Help with answers and screenshots of real phones (a Motorola and a POCO).
 
 **Look and language**
 - 11 themes, the same on the phone and the PC. You can switch theme and language on both devices at once.
 - Українська, English, Español, 中文.
-- Light animations that turn off along with the system ones.
+- Light animations that turn off along with the system ones or with the “Turn off animations” switch.
+- The Christmas theme is a whole scene: a winter night on the main screen, and elsewhere a little house with a fireplace, a tree and Arthur.
 - On tablets and a wide PC window, sections sit in two columns.
 
 **Security**
@@ -157,9 +161,9 @@ Port 47820. Every packet starts with `0xA7` and a type. Pairing: the QR code hol
 |---|---|---|
 | `0x05` | `[A7][05][seq][flags][PCM s16le]` | USB; Wi‑Fi to a PC older than 2.2 |
 | `0x11` | `[A7][11][seq][flags][length][previous frame μ-law 24 kHz][PCM s16le]` | Wi‑Fi to a 2.2–2.x PC |
-| `0x12` | `[A7][12][seq][flags][length][previous Opus frame][this Opus frame]` | Wi‑Fi to a 3.0+ PC, ≈177 kbit/s instead of ≈1 Mbit/s |
+| `0x12` | `[A7][12][seq][flags][length][previous Opus frame][this Opus frame]` | Wi‑Fi to a 3.0+ PC, ≈250 kbit/s (Opus at 96 kbit/s plus a copy of the previous frame) instead of ≈1 Mbit/s |
 
-Packet flags: 1 — muted, 2 — call on the phone. In its pong the PC says what it can do: 2 — rebuild losses from the copy, 4 — Opus. Details are in `SecureLink.kt`, `Security.cs`, `Protocol.kt` and `Protocol.cs`.
+Packet flags: 1 — muted, 2 — call on the phone. In its pong the PC says what it can do: 2 — rebuild losses from the copy, 4 — Opus, 8 — it removes noise itself (the phone then switches its own suppression off). Details are in `SecureLink.kt`, `Security.cs`, `Protocol.kt` and `Protocol.cs`.
 </details>
 
 <details>
