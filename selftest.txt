@@ -1,0 +1,7 @@
+OK
+Opus: rms 5650, 880 crossings/s, concealment 1920 bytes
+usb scan: OK (0 USB devices, ADB interface: False)
+voice (denoise False): quiet −40 → -28.0 dB, loud −10 → -17.8 dB
+voice (denoise True): quiet −40 → -28.6 dB, loud −10 → -18.4 dB
+translations on screen: OK
+menu clicks: OK
