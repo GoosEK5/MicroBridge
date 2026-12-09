@@ -30,10 +30,13 @@ public sealed record LanguageOption(string Tag, string Name)
 /// <summary>A help question: numbered steps (some with a phone screenshot under them), an optional line before and a small note after.</summary>
 public sealed record FaqItem(string Question, string[] Steps, string?[]? Pictures = null, string? Intro = null, string? Note = null, bool Last = false)
 {
+    // a step's pictures are separated by "|": the same screen on a Motorola and on a POCO, side by side
     public System.Collections.Generic.IEnumerable<FaqLine> Lines => System.Linq.Enumerable.Select(Steps, (s, i) => new FaqLine(
         $"{i + 1}.  {s}",
-        Pictures != null && i < Pictures.Length && Pictures[i] != null ? $"pack://application:,,,/Assets/Help/{Pictures[i]}.png" : null));
+        Pictures != null && i < Pictures.Length && Pictures[i] is string names
+            ? System.Array.ConvertAll(names.Split('|'), n => $"pack://application:,,,/Assets/Help/{n}.png")
+            : System.Array.Empty<string>()));
 }
 
-/// <summary>One numbered step of a help answer; Picture is a screenshot from a real phone (by GoosEK5, Motorola).</summary>
-public sealed record FaqLine(string Text, string? Picture);
+/// <summary>One numbered step of a help answer; Pictures are screenshots from real phones (by GoosEK5: a Motorola and a POCO).</summary>
+public sealed record FaqLine(string Text, string[] Pictures);

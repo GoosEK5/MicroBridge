@@ -509,7 +509,14 @@ fun LanguageScreen(chosen: String, onPick: (String) -> Unit, onBack: () -> Unit)
 // ------------------------------------------------------------------ help
 
 /** One step of a help answer; [picture] shows it on a real phone (screenshots by GoosEK5, Motorola). */
-class FaqStep(val text: String, @DrawableRes val picture: Int? = null)
+class FaqStep(
+    val text: String,
+    @DrawableRes val picture: Int? = null,
+    /** The same screen on Xiaomi, Redmi and POCO (screenshots from a POCO). */
+    @DrawableRes val xiaomiPicture: Int? = null,
+    /** Shown only on Xiaomi, Redmi and POCO. */
+    val onlyXiaomi: Boolean = false,
+)
 
 /** A help question: an optional line before the steps, the steps, an optional small note after them. */
 class FaqEntry(val question: String, val steps: List<FaqStep>, val intro: String? = null, val note: String? = null)
@@ -544,14 +551,21 @@ val Faq: List<FaqEntry> get() = listOf(
     FaqEntry(
         tr("Як під'єднати по USB-кабелю"),
         listOf(
-            FaqStep(tr("Увімкни режим розробника: у «Про телефон» сім разів натисни «Номер збірки». На Motorola це «Ідентифікатори пристрою» → «Номер складання»."), R.drawable.help_usb_build),
-            FaqStep(tr("У «Параметрах розробника» увімкни «Налагодження USB»."), R.drawable.help_usb_debugging),
+            FaqStep(
+                tr("Увімкни режим розробника: у «Про телефон» сім разів натисни «Номер збірки». На Motorola це «Ідентифікатори пристрою» → «Номер складання», на Xiaomi і POCO — «Версія ОС» («Версія системи»)."),
+                R.drawable.help_usb_build, R.drawable.help_poco_build,
+            ),
+            FaqStep(tr("У «Параметрах розробника» увімкни «Налагодження USB»."), R.drawable.help_usb_debugging, R.drawable.help_poco_debugging),
+            FaqStep(
+                tr("Xiaomi покаже «Загроза» — це звичайне попередження про режим розробника. Постав галочку й натисни OK: MicBridge користується налагодженням лише для звуку по кабелю."),
+                xiaomiPicture = R.drawable.help_poco_warning, onlyXiaomi = true,
+            ),
             FaqStep(tr("Під'єднай кабель. MicBridge на ПК сам завантажить ADB, якщо його ще немає.")),
             FaqStep(tr("Постав «Завжди дозволяти з цього комп'ютера» і натисни «Дозволити»."), R.drawable.help_usb_allow),
-            FaqStep(tr("У шторці з'явиться «Налагодження USB підключено». Тепер натисни мікрофон."), R.drawable.help_usb_connected),
+            FaqStep(tr("У шторці з'явиться сповіщення про налагодження USB. Тепер натисни мікрофон."), R.drawable.help_usb_connected, R.drawable.help_poco_connected),
         ),
         intro = tr("Найпростіше — майстер: «Комп'ютери» → «USB-кабель». Він проведе тими самими кроками й сам відкриє потрібні екрани."),
-        note = tr("Знімки з Motorola. На інших телефонах екрани трохи інші, але назви ті самі або схожі."),
+        note = tr("Знімки з Motorola і POCO. На інших телефонах екрани трохи інші, але назви ті самі або схожі."),
     ),
     FaqEntry(
         tr("Велика затримка"),
@@ -642,7 +656,10 @@ fun HelpScreen(onBack: () -> Unit) {
                 if (open == i) {
                     Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         entry.intro?.let { Text(it, color = p.textSecondary, fontSize = 14.sp, lineHeight = 20.sp) }
-                        Steps(entry.steps.map { it.text to null }, pictures = entry.steps.map { it.picture })
+                        // this phone's own screens where we have them (Xiaomi family: a POCO's)
+                        val xiaomi = isXiaomi()
+                        val steps = entry.steps.filter { !it.onlyXiaomi || xiaomi }
+                        Steps(steps.map { it.text to null }, pictures = steps.map { if (xiaomi) it.xiaomiPicture ?: it.picture else it.picture })
                         entry.note?.let { Text(it, color = p.textMuted, fontSize = 12.sp, lineHeight = 17.sp) }
                         if (i == Faq.lastIndex) {
                             PeekingArthur(

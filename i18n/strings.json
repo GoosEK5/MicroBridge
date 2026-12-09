@@ -1999,11 +1999,6 @@
     "es": "Ayuda y preguntas",
     "zh": "帮助与常见问题"
   },
-  "Економить батарею; двічі торкнись, щоб вийти": {
-    "en": "Saves battery; double-tap to exit",
-    "es": "Ahorra batería; toca dos veces para salir",
-    "zh": "省电；双击退出"
-  },
   "Екран": {
     "en": "Screen",
     "es": "Pantalla",
@@ -2314,11 +2309,6 @@
     "es": "Abre «Información del teléfono» → «Información de software» y toca siete veces «Número de compilación».",
     "zh": "打开“关于手机”→“软件信息”，连续点 7 次“版本号”。"
   },
-  "Відкрий «Про телефон» і сім разів натисни «Версія ОС» (на старіших телефонах — «Версія MIUI»).": {
-    "en": "Open “About phone” and tap “OS version” seven times (“MIUI version” on older phones).",
-    "es": "Abre «Sobre el teléfono» y toca siete veces «Versión del SO» («Versión de MIUI» en teléfonos más antiguos).",
-    "zh": "打开“关于手机”，连续点 7 次“OS 版本”（旧机型为“MIUI 版本”）。"
-  },
   "Відкрий «Про пристрій» → «Версія» і сім разів натисни «Номер збірки».": {
     "en": "Open “About device” → “Version” and tap “Build number” seven times.",
     "es": "Abre «Acerca del dispositivo» → «Versión» y toca siete veces «Número de compilación».",
@@ -2429,11 +2419,6 @@
     "es": "Las transiciones, la nieve y el fuego de la chimenea se quedan quietos, igual que cuando las animaciones están desactivadas en el propio Windows.",
     "zh": "过渡、雪花和壁炉里的火都会静止，就像在 Windows 系统里关闭动画一样。"
   },
-  "Увімкни режим розробника: у «Про телефон» сім разів натисни «Номер збірки». На Motorola це «Ідентифікатори пристрою» → «Номер складання».": {
-    "en": "Turn on developer mode: in \"About phone\", tap \"Build number\" seven times. On Motorola it is \"Device identifiers\" → \"Build number\".",
-    "es": "Activa el modo desarrollador: en «Información del teléfono», toca siete veces «Número de compilación». En Motorola está en «Identificadores del dispositivo» → «Número de compilación».",
-    "zh": "开启开发者模式：在“关于手机”中连续点按“版本号”七次。在 Motorola 上是“设备标识符”→“版本号”。"
-  },
   "У «Параметрах розробника» увімкни «Налагодження USB».": {
     "en": "In \"Developer options\", turn on \"USB debugging\".",
     "es": "En «Opciones de desarrollador», activa «Depuración por USB».",
@@ -2443,11 +2428,6 @@
     "en": "Tick \"Always allow from this computer\" and tap \"Allow\".",
     "es": "Marca «Permitir siempre desde esta computadora» y toca «Permitir».",
     "zh": "勾选“一律允许使用这台计算机进行调试”，然后点按“允许”。"
-  },
-  "У шторці з'явиться «Налагодження USB підключено». Тепер натисни мікрофон.": {
-    "en": "\"USB debugging connected\" appears in the notification shade. Now tap the microphone.",
-    "es": "En el panel de notificaciones aparecerá «Depuración por USB conectada». Ahora toca el micrófono.",
-    "zh": "通知栏会出现“已连接 USB 调试”。现在点按麦克风。"
   },
   "Найпростіше — майстер: «Комп'ютери» → «USB-кабель». Він проведе тими самими кроками й сам відкриє потрібні екрани.": {
     "en": "The easiest way is the wizard: \"Computers\" → \"USB cable\". It walks you through the same steps and opens the right screens for you.",
@@ -2573,5 +2553,30 @@
     "en": "While the PC removes the noise (MicBridge 4.0 and newer), the phone's own rests: the voice is cleaner that way",
     "es": "Mientras el PC quita el ruido (MicBridge 4.0 o posterior), la del teléfono descansa: así la voz suena más limpia",
     "zh": "当电脑负责降噪时（MicBridge 4.0 及以上），手机自身的降噪会暂停：这样声音更干净"
+  },
+  "Відкрий «Про телефон» і сім разів натисни «Версія ОС» (на POCO — «Версія системи», на старіших — «Версія MIUI»).": {
+    "en": "Open \"About phone\" and tap \"OS version\" seven times (on POCO \"System version\", on older phones \"MIUI version\").",
+    "es": "Abre «Información del teléfono» y toca siete veces «Versión del SO» (en POCO, «Versión del sistema»; en los más antiguos, «Versión de MIUI»).",
+    "zh": "打开“关于手机”，连续点按“OS 版本”七次（POCO 上是“系统版本”，较旧的手机上是“MIUI 版本”）。"
+  },
+  "Xiaomi покаже «Загроза» — це звичайне попередження про режим розробника. Постав галочку й натисни OK: MicBridge користується налагодженням лише для звуку по кабелю.": {
+    "en": "Xiaomi will show \"Threat\": it is the usual warning about developer mode. Tick the box and tap OK: MicBridge uses debugging only for sound over the cable.",
+    "es": "Xiaomi mostrará «Amenaza»: es la advertencia habitual del modo desarrollador. Marca la casilla y toca OK: MicBridge usa la depuración solo para el sonido por cable.",
+    "zh": "小米会显示“威胁”：这是关于开发者模式的常规警告。勾选复选框并点按“确定”：MicBridge 只把调试用于通过数据线传输声音。"
+  },
+  "Увімкни режим розробника: у «Про телефон» сім разів натисни «Номер збірки». На Motorola це «Ідентифікатори пристрою» → «Номер складання», на Xiaomi і POCO — «Версія ОС» («Версія системи»).": {
+    "en": "Turn on developer mode: in \"About phone\", tap \"Build number\" seven times. On Motorola it is \"Device identifiers\" → \"Build number\", on Xiaomi and POCO \"OS version\" (\"System version\").",
+    "es": "Activa el modo desarrollador: en «Información del teléfono», toca siete veces «Número de compilación». En Motorola está en «Identificadores del dispositivo» → «Número de compilación»; en Xiaomi y POCO es «Versión del SO» («Versión del sistema»).",
+    "zh": "开启开发者模式：在“关于手机”中连续点按“版本号”七次。在 Motorola 上是“设备标识符”→“版本号”，在小米和 POCO 上是“OS 版本”（“系统版本”）。"
+  },
+  "У шторці з'явиться сповіщення про налагодження USB. Тепер натисни мікрофон.": {
+    "en": "A notification about USB debugging appears in the shade. Now tap the microphone.",
+    "es": "En el panel aparecerá una notificación sobre la depuración por USB. Ahora toca el micrófono.",
+    "zh": "通知栏会出现关于 USB 调试的通知。现在点按麦克风。"
+  },
+  "Знімки з Motorola і POCO. На інших телефонах екрани трохи інші, але назви ті самі або схожі.": {
+    "en": "Screenshots from a Motorola and a POCO. Other phones look a little different, but the names are the same or similar.",
+    "es": "Capturas de un Motorola y un POCO. En otros teléfonos las pantallas son algo distintas, pero los nombres son iguales o parecidos.",
+    "zh": "截图来自 Motorola 和 POCO。其他手机的界面会略有不同，但名称相同或相近。"
   }
 }

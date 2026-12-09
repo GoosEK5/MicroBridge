@@ -1235,10 +1235,20 @@
                                                         <StackPanel>
                                                             <TextBlock Style="{StaticResource Body}" FontSize="14" LineHeight="22" TextWrapping="Wrap"
                                                                        Foreground="{DynamicResource TextPrimaryBrush}" Text="{Binding Text}" />
-                                                            <!-- how it looks on a real phone -->
-                                                            <Image Source="{Binding Picture}" Visibility="{Binding Picture, Converter={StaticResource NullToVis}}"
-                                                                   MaxWidth="380" HorizontalAlignment="Left" Stretch="Uniform" Margin="22,6,0,12"
-                                                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                                                            <!-- how it looks on real phones: a Motorola and a POCO, side by side -->
+                                                            <ItemsControl ItemsSource="{Binding Pictures}" Focusable="False" Margin="22,0,0,0">
+                                                                <ItemsControl.ItemsPanel>
+                                                                    <ItemsPanelTemplate>
+                                                                        <WrapPanel />
+                                                                    </ItemsPanelTemplate>
+                                                                </ItemsControl.ItemsPanel>
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate>
+                                                                        <Image Source="{Binding}" MaxWidth="340" Stretch="Uniform" Margin="0,6,12,12" VerticalAlignment="Top"
+                                                                               RenderOptions.BitmapScalingMode="HighQuality" />
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
                                                         </StackPanel>
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>

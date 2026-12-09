@@ -1801,7 +1801,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(StatusPill));
     }
 
-    /// <summary>Short answers, the same as on the phone. Pictures come later.</summary>
+    /// <summary>Short answers, the same as on the phone, with the same phone screenshots.</summary>
     public IReadOnlyList<FaqItem> Faq => new[]
     {
         new FaqItem(Tr.T("Як під'єднати телефон уперше"), new[]
@@ -1825,15 +1825,16 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }),
         new FaqItem(Tr.T("Як під'єднати по USB-кабелю"), new[]
         {
-            Tr.T("Увімкни режим розробника: у «Про телефон» сім разів натисни «Номер збірки». На Motorola це «Ідентифікатори пристрою» → «Номер складання»."),
+            Tr.T("Увімкни режим розробника: у «Про телефон» сім разів натисни «Номер збірки». На Motorola це «Ідентифікатори пристрою» → «Номер складання», на Xiaomi і POCO — «Версія ОС» («Версія системи»)."),
             Tr.T("У «Параметрах розробника» увімкни «Налагодження USB»."),
+            Tr.T("Xiaomi покаже «Загроза» — це звичайне попередження про режим розробника. Постав галочку й натисни OK: MicBridge користується налагодженням лише для звуку по кабелю."),
             Tr.T("Під'єднай кабель. MicBridge на ПК сам завантажить ADB, якщо його ще немає."),
             Tr.T("Постав «Завжди дозволяти з цього комп'ютера» і натисни «Дозволити»."),
-            Tr.T("У шторці з'явиться «Налагодження USB підключено». Тепер натисни мікрофон."),
+            Tr.T("У шторці з'явиться сповіщення про налагодження USB. Тепер натисни мікрофон."),
         },
-            new[] { "usb_build", "usb_debugging", null, "usb_allow", "usb_connected" },
+            new[] { "usb_build|poco_build", "usb_debugging|poco_debugging", "poco_warning", null, "usb_allow", "usb_connected|poco_connected" },
             Intro: Tr.T("Найпростіше — майстер на телефоні: «Комп'ютери» → «USB-кабель». Він проведе тими самими кроками й сам відкриє потрібні екрани."),
-            Note: Tr.T("Знімки з Motorola. На інших телефонах екрани трохи інші, але назви ті самі або схожі.")),
+            Note: Tr.T("Знімки з Motorola і POCO. На інших телефонах екрани трохи інші, але назви ті самі або схожі.")),
         new FaqItem(Tr.T("Велика затримка"), new[]
         {
             Tr.T("По кабелю затримка найменша."),

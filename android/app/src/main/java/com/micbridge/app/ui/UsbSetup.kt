@@ -81,10 +81,13 @@ fun rememberUsbSetup(): UsbSetupState {
     return preview ?: state
 }
 
+/** Xiaomi, Redmi and POCO: their own menus, names and a scary warning. */
+internal fun isXiaomi() = Build.MANUFACTURER.lowercase() in setOf("xiaomi", "redmi", "poco")
+
 /** Where "Build number" hides on this phone's maker. */
 private fun buildNumberHint(): String = when (Build.MANUFACTURER.lowercase()) {
     "samsung" -> tr("Відкрий «Про телефон» → «Відомості про ПЗ» і сім разів натисни «Номер збірки».")
-    "xiaomi", "redmi", "poco" -> tr("Відкрий «Про телефон» і сім разів натисни «Версія ОС» (на старіших телефонах — «Версія MIUI»).")
+    "xiaomi", "redmi", "poco" -> tr("Відкрий «Про телефон» і сім разів натисни «Версія ОС» (на POCO — «Версія системи», на старіших — «Версія MIUI»).")
     "motorola" -> tr("Відкрий «Про телефон» → «Ідентифікатори пристрою» і сім разів натисни «Номер складання».")
     "oneplus", "oppo", "realme" -> tr("Відкрий «Про пристрій» → «Версія» і сім разів натисни «Номер збірки».")
     else -> tr("Відкрий «Про телефон» і сім разів натисни «Номер збірки».")
@@ -125,6 +128,7 @@ fun UsbWizard(link: LinkState, setup: UsbSetupState) {
         }
         WizardStep(2, if (second == Step.DONE) tr("Налагодження по USB увімкнено") else tr("Увімкни налагодження по USB"), second) {
             Hint(tr("Знайди перемикач «Налагодження USB» (або «Налагодження по USB»), ввімкни його й повернись сюди."))
+            if (isXiaomi()) Hint(tr("Xiaomi покаже «Загроза» — це звичайне попередження про режим розробника. Постав галочку й натисни OK: MicBridge користується налагодженням лише для звуку по кабелю."))
             Spacer(Modifier.height(4.dp))
             PrimaryButton(
                 tr("Відкрити меню розробника"),

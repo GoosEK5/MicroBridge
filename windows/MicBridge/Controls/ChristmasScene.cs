@@ -29,6 +29,50 @@ public sealed class ChristmasScene : AmbientElement
 
     public ChristmasScene() : base(0)
     {
+        // nothing to keep while the theme is not Christmas
+        IsVisibleChanged += (_, _) =>
+        {
+            if (!IsVisible) _nightStill = _roomStill = null;
+        };
+    }
+
+    // The still parts of the night and of the room, drawn once per size into bitmaps; every frame then only
+    // paints the bitmap and the few things that move. During the walk into the house everything is drawn
+    // as shapes, so the zoom stays sharp.
+    private RenderTargetBitmap? _nightStill, _roomStill;
+    private Size _stillSize;
+
+    protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+    {
+        base.OnDpiChanged(oldDpi, newDpi);
+        _nightStill = _roomStill = null;
+    }
+
+    private RenderTargetBitmap Still(bool room, SceneFrame f)
+    {
+        var size = new Size(f.W, f.H);
+        if (_stillSize != size)
+        {
+            _nightStill = _roomStill = null;
+            _stillSize = size;
+        }
+        RenderTargetBitmap? cached = room ? _roomStill : _nightStill;
+        if (cached != null) return cached;
+        var visual = new DrawingVisual();
+        using (DrawingContext c = visual.RenderOpen())
+        {
+            if (room) DrawRoom(c, f, 0, moving: false);
+            else DrawNight(c, f);
+        }
+        DpiScale dpi = VisualTreeHelper.GetDpi(this);
+        var bitmap = new RenderTargetBitmap(
+            Math.Max(1, (int)Math.Ceiling(f.W * dpi.DpiScaleX)), Math.Max(1, (int)Math.Ceiling(f.H * dpi.DpiScaleY)),
+            dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
+        bitmap.Render(visual);
+        bitmap.Freeze();
+        if (room) _roomStill = bitmap;
+        else _nightStill = bitmap;
+        return bitmap;
     }
 
     private void OnInsideChanged()
@@ -83,7 +127,9 @@ public sealed class ChristmasScene : AmbientElement
             double zoom = 1 + 6 * p * p;
             dc.PushTransform(new ScaleTransform(zoom, zoom, door.X, door.Y));
             dc.PushOpacity(1 - Smooth(0.45, 1, p));
-            DrawNight(dc, f, t);
+            if (p <= 0) dc.DrawImage(Still(false, f), new Rect(0, 0, w, h));
+            else DrawNight(dc, f);
+            Snow(dc, f, t);
             dc.Pop();
             dc.Pop();
         }
@@ -92,7 +138,10 @@ public sealed class ChristmasScene : AmbientElement
             double s = 1.1 - 0.1 * p;
             dc.PushTransform(new ScaleTransform(s, s, w / 2, h / 2));
             dc.PushOpacity(Smooth(0.3, 0.95, p));
-            DrawRoom(dc, f, t);
+            if (p >= 1) dc.DrawImage(Still(true, f), new Rect(0, 0, w, h));
+            else DrawRoom(dc, f, t, moving: false);
+            DrawRoom(dc, f, t, moving: true);
+            dc.DrawRectangle(B(0x1F000000), null, new Rect(0, 0, w, h)); // a touch darker, so text over the room reads easily
             dc.Pop();
             dc.Pop();
         }
@@ -208,7 +257,8 @@ public sealed class ChristmasScene : AmbientElement
         return stars;
     }
 
-    private void DrawNight(DrawingContext dc, SceneFrame f, double t)
+    /// <summary>The night without its snow (the snow is drawn on top, every frame).</summary>
+    private static void DrawNight(DrawingContext dc, SceneFrame f)
     {
         double w = f.W, h = f.H;
         dc.DrawRectangle(VGrad(0, h, (0, 0xFF090E1B), (1, 0xFF18223B)), null, new Rect(0, 0, w, h));
@@ -245,7 +295,6 @@ public sealed class ChristmasScene : AmbientElement
         foreach (var (px, py, ph) in f.Pines) Pine(dc, f.X(px), f.Yb(py), f.S(ph));
         var (cx, cy, k) = f.Cottage;
         Cottage(dc, cx, cy, f.S(k));
-        Snow(dc, f, t);
     }
 
     private static void Pine(DrawingContext dc, double x, double y, double h, uint dark = 0xFF0E1828, uint snow = 0xFF6C7891)
@@ -336,9 +385,27 @@ public sealed class ChristmasScene : AmbientElement
 
     private static double Twinkle(double t, int i) => 0.55 + 0.45 * (0.5 + 0.5 * Math.Sin(t * 1.3 + i * 1.7));
 
-    private void DrawRoom(DrawingContext dc, SceneFrame f, double t)
+    /// <summary>
+    /// The room in two passes: moving false draws what stands still (into the bitmap), true draws what moves
+    /// on top of it every frame: snow behind the window panes, the fire's flicker, lights, a blink, the steam.
+    /// The darkening over everything is the caller's.
+    /// </summary>
+    private static void DrawRoom(DrawingContext dc, SceneFrame f, double t, bool moving)
     {
         double w = f.W, h = f.H, fy = f.FloorY;
+        if (moving)
+        {
+            DrawWindow(dc, f, t, moving: true);
+            var (mx, my, mk) = f.Fireplace;
+            Fireplace(dc, mx, my, f.S(mk), t, moving: true);
+            var (mtx, mty, mtk) = f.Tree;
+            Tree(dc, mtx, mty, f.S(mtk), t, moving: true);
+            var (max, may, mak) = f.Elephant;
+            Elephant(dc, max, may, f.S(140 * mak), t, moving: true);
+            var (mcx, mcy, mck) = f.Cocoa;
+            Cocoa(dc, mcx, mcy, f.S(mck), t, moving: true);
+            return;
+        }
         dc.DrawRectangle(VGrad(0, fy, (0, 0xFF141A2B), (1, 0xFF1D1A28)), null, new Rect(0, 0, w, Math.Max(fy, 0)));
         for (double sx = 0; sx < w; sx += f.S(44)) dc.DrawRectangle(B(0x05FFFFFF), null, new Rect(sx, 0, f.S(14), Math.Max(fy, 0)));
         dc.DrawRectangle(B(0xFF1A1826), null, new Rect(0, fy - f.S(70), w, f.S(70)));
@@ -346,24 +413,43 @@ public sealed class ChristmasScene : AmbientElement
         dc.DrawRectangle(VGrad(fy, h, (0, 0xFF2B2019), (1, 0xFF1B140F)), null, new Rect(0, fy, w, Math.Max(h - fy, 0)));
         for (double py = fy + f.S(16); py < h; py += f.S(22)) dc.DrawLine(P(0x38000000, f.S(2)), new Point(0, py), new Point(w, py));
 
-        DrawWindow(dc, f, t);
+        DrawWindow(dc, f, t, moving: false);
         var (fx, fyy, fk) = f.Fireplace;
-        Fireplace(dc, fx, fyy, f.S(fk), t);
+        Fireplace(dc, fx, fyy, f.S(fk), t, moving: false);
         Rect rug = f.Rug;
         dc.DrawEllipse(B(0xFF6B2732), null, new Point(rug.X + rug.Width / 2, rug.Y + rug.Height / 2), rug.Width / 2, rug.Height / 2);
         dc.DrawEllipse(null, P(0xFF8A3A44, f.S(3)), new Point(rug.X + rug.Width / 2, rug.Y + rug.Height / 2), rug.Width / 2 - f.S(12), rug.Height / 2 - f.S(6));
         var (tx, ty, tk) = f.Tree;
-        Tree(dc, tx, ty, f.S(tk), t);
+        Tree(dc, tx, ty, f.S(tk), t, moving: false);
         var (ax, ay, ak) = f.Elephant;
-        Elephant(dc, ax, ay, f.S(140 * ak), t);
+        Elephant(dc, ax, ay, f.S(140 * ak), t, moving: false);
         var (cx, cy, ck) = f.Cocoa;
-        Cocoa(dc, cx, cy, f.S(ck), t);
-        dc.DrawRectangle(B(0x1F000000), null, new Rect(0, 0, w, h)); // a touch darker, so text over the room reads easily
+        Cocoa(dc, cx, cy, f.S(ck), t, moving: false);
     }
 
-    private static void DrawWindow(DrawingContext dc, SceneFrame f, double t)
+    private static void DrawWindow(DrawingContext dc, SceneFrame f, double t, bool moving)
     {
         Rect r = f.Window;
+        void Bars()
+        {
+            dc.DrawRoundedRectangle(null, P(0xFF3A2C24, f.S(9)), r, f.S(4), f.S(4));
+            dc.DrawLine(P(0xFF3A2C24, f.S(6)), new Point(r.Left + r.Width / 2, r.Top), new Point(r.Left + r.Width / 2, r.Bottom));
+            dc.DrawLine(P(0xFF3A2C24, f.S(6)), new Point(r.Left, r.Top + r.Height * 0.45), new Point(r.Right, r.Top + r.Height * 0.45));
+        }
+        if (moving)
+        {
+            // snow outside, then the frame again over it: the flakes stay behind the glass
+            dc.PushClip(new RectangleGeometry(r));
+            foreach (double[] s in WindowSnow)
+            {
+                double y = r.Top + (s[1] * r.Height + f.S(s[2]) * t) % (r.Height + f.S(4)) - f.S(2);
+                double x = r.Left + s[0] * r.Width + Math.Sin(t * 0.7 + s[3]) * f.S(2);
+                dc.DrawEllipse(B(0xCCFFFFFF), null, new Point(x, y), f.S(s[4]), f.S(s[4]));
+            }
+            dc.Pop();
+            Bars();
+            return;
+        }
         dc.PushClip(new RectangleGeometry(r));
         dc.DrawRectangle(VGrad(r.Top, r.Bottom, (0, 0xFF090E1B), (1, 0xFF18223B)), null, r);
         for (int i = 0; i < 14; i++)
@@ -385,16 +471,8 @@ public sealed class ChristmasScene : AmbientElement
         Pine(dc, r.Left + r.Width * 0.22, r.Top + r.Height * 0.82, r.Height * 0.34);
         Pine(dc, r.Left + r.Width * 0.4, r.Top + r.Height * 0.8, r.Height * 0.26);
         Pine(dc, r.Left + r.Width * 0.8, r.Top + r.Height * 0.84, r.Height * 0.3);
-        foreach (double[] s in WindowSnow)
-        {
-            double y = r.Top + (s[1] * r.Height + f.S(s[2]) * t) % (r.Height + f.S(4)) - f.S(2);
-            double x = r.Left + s[0] * r.Width + Math.Sin(t * 0.7 + s[3]) * f.S(2);
-            dc.DrawEllipse(B(0xCCFFFFFF), null, new Point(x, y), f.S(s[4]), f.S(s[4]));
-        }
         dc.Pop();
-        dc.DrawRoundedRectangle(null, P(0xFF3A2C24, f.S(9)), r, f.S(4), f.S(4));
-        dc.DrawLine(P(0xFF3A2C24, f.S(6)), new Point(r.Left + r.Width / 2, r.Top), new Point(r.Left + r.Width / 2, r.Bottom));
-        dc.DrawLine(P(0xFF3A2C24, f.S(6)), new Point(r.Left, r.Top + r.Height * 0.45), new Point(r.Right, r.Top + r.Height * 0.45));
+        Bars();
         dc.DrawRoundedRectangle(B(0xFF46362C), null, new Rect(r.Left - f.S(10), r.Bottom, r.Width + f.S(20), f.S(9)), f.S(2), f.S(2));
         dc.DrawRoundedRectangle(B(0xBFC9D1DE), null, new Rect(r.Left - f.S(6), r.Bottom - f.S(4), r.Width + f.S(12), f.S(5)), f.S(3), f.S(3));
     }
@@ -407,12 +485,22 @@ public sealed class ChristmasScene : AmbientElement
         dc.DrawEllipse(B(0xFF000000u | ((uint)(c.R * (1 - dim)) << 16) | ((uint)(c.G * (1 - dim)) << 8) | (uint)(c.B * (1 - dim))), null, at, r, r);
     }
 
-    private static void Fireplace(DrawingContext dc, double x, double y, double s, double t)
+    private static void Fireplace(DrawingContext dc, double x, double y, double s, double t, bool moving)
     {
         Point O(double a, double b) => new(x + a * s, y + b * s);
-        double breathe = 0.26 + 0.05 * Math.Sin(t * 3.1) + 0.03 * Math.Sin(t * 7.3);
-        dc.DrawEllipse(Radial(O(0, -60), 240 * s, (0, WithAlpha(0xFFFF9A4A, breathe)), (0.5, WithAlpha(0xFFFF9A4A, breathe * 0.33)), (1, 0x00FF9A4A)),
+        void Glow(double alpha) => dc.DrawEllipse(
+            Radial(O(0, -60), 240 * s, (0, WithAlpha(0xFFFF9A4A, alpha)), (0.5, WithAlpha(0xFFFF9A4A, alpha * 0.33)), (1, 0x00FF9A4A)),
             null, O(0, -60), 240 * s, 240 * s);
+        if (moving)
+        {
+            // the warm light breathes over the still glow
+            Glow(Math.Max(0, 0.06 + 0.05 * Math.Sin(t * 3.1) + 0.03 * Math.Sin(t * 7.3)));
+            Flames(dc, O, t);
+            var lights = new[] { (-62.0, -191.0, 0xFFD7B56Du), (-14.0, -193.0, 0xFFC95A64u), (30.0, -192.0, 0xFF8FB9D6u), (72.0, -191.0, 0xFFD7B56Du) };
+            for (int i = 0; i < lights.Length; i++) Bulb(dc, O(lights[i].Item1, lights[i].Item2), 4 * s, lights[i].Item3, Twinkle(t, i + 20));
+            return;
+        }
+        Glow(0.2);
         dc.DrawRectangle(B(0xFF3B3337), null, new Rect(O(-85, -185), new Size(170 * s, 185 * s)));
         Pen joint = P(0xFF2C2629, 2 * s);
         dc.DrawLine(joint, O(-85, -150), O(85, -150));
@@ -437,8 +525,12 @@ public sealed class ChristmasScene : AmbientElement
         dc.PushTransform(new RotateTransform(-8, O(0, -18).X, O(0, -18).Y));
         dc.DrawRoundedRectangle(B(0xFF5A3826), null, new Rect(O(-30, -22), new Size(60 * s, 9 * s)), 4 * s, 4 * s);
         dc.Pop();
+        Mantel(dc, O, s);
+    }
 
-        // the flames: their tips sway and stretch a little
+    /// <summary>The fire: its tips sway and stretch a little.</summary>
+    private static void Flames(DrawingContext dc, Func<double, double, Point> O, double t)
+    {
         double a1 = Math.Sin(t * 5.1), a2 = Math.Sin(t * 4.3 + 1), b1 = Math.Sin(t * 7.3), b2 = Math.Sin(t * 6.1 + 2);
         var outer = new StreamGeometry();
         using (var c = outer.Open())
@@ -457,7 +549,11 @@ public sealed class ChristmasScene : AmbientElement
             c.BezierTo(O(6, -38), O(14, -32), O(12, -14), true, true);
         }
         dc.DrawGeometry(B(0xE6FFE7A8), null, inner);
+    }
 
+    /// <summary>The garland on the mantel (its lights twinkle in the moving pass) and a stocking.</summary>
+    private static void Mantel(DrawingContext dc, Func<double, double, Point> O, double s)
+    {
         var swag = new StreamGeometry();
         using (var c = swag.Open())
         {
@@ -467,8 +563,6 @@ public sealed class ChristmasScene : AmbientElement
             c.QuadraticBezierTo(O(60, -186), O(96, -200), true, true);
         }
         dc.DrawGeometry(null, P(0xFF1F5A42, 9 * s, round: true), swag);
-        var lights = new[] { (-62.0, -191.0, 0xFFD7B56Du), (-14.0, -193.0, 0xFFC95A64u), (30.0, -192.0, 0xFF8FB9D6u), (72.0, -191.0, 0xFFD7B56Du) };
-        for (int i = 0; i < lights.Length; i++) Bulb(dc, O(lights[i].Item1, lights[i].Item2), 4 * s, lights[i].Item3, Twinkle(t, i + 20));
 
         // a stocking
         Point S0(double a, double b) => O(55 + a, -182 + b);
@@ -488,9 +582,15 @@ public sealed class ChristmasScene : AmbientElement
         dc.DrawRoundedRectangle(B(0xFFE9E4DA), null, new Rect(S0(-2, -4), new Size(22 * s, 9 * s)), 2 * s, 2 * s);
     }
 
-    private static void Tree(DrawingContext dc, double x, double y, double s, double t)
+    private static void Tree(DrawingContext dc, double x, double y, double s, double t, bool moving)
     {
         Point O(double a, double b) => new(x + a * s, y + b * s);
+        if (moving)
+        {
+            for (int i = 0; i < Bulbs.Length; i++) Bulb(dc, O(Bulbs[i].X, Bulbs[i].Y), 5 * s, Bulbs[i].Colour, Twinkle(t, i));
+            dc.DrawEllipse(B(WithAlpha(0xFFE7C877, 0.12 + 0.08 * Math.Sin(t * 1.1))), null, O(0, -224), 18 * s, 18 * s);
+            return;
+        }
         dc.DrawRectangle(B(0xFF3B291E), null, new Rect(O(-9, -28), new Size(18 * s, 28 * s)));
         dc.DrawGeometry(B(0xFF1D5340), null, Poly(O(-62, -28), O(0, -120), O(62, -28)));
         dc.DrawGeometry(B(0xFF22614B), null, Poly(O(-50, -84), O(0, -170), O(50, -84)));
@@ -506,8 +606,6 @@ public sealed class ChristmasScene : AmbientElement
             }
             dc.DrawGeometry(null, tinsel, g);
         }
-        for (int i = 0; i < Bulbs.Length; i++) Bulb(dc, O(Bulbs[i].X, Bulbs[i].Y), 5 * s, Bulbs[i].Colour, Twinkle(t, i));
-        dc.DrawEllipse(B(WithAlpha(0xFFE7C877, 0.12 + 0.08 * Math.Sin(t * 1.1))), null, O(0, -224), 18 * s, 18 * s);
         dc.DrawGeometry(B(0xFFE7C877), null, Poly(O(0, -240), O(6, -228), O(19, -226), O(9, -217), O(12, -204), O(0, -211), O(-12, -204), O(-9, -217), O(-19, -226), O(-6, -228)));
         dc.DrawRectangle(B(0xFFA83A46), null, new Rect(O(-58, -32), new Size(36 * s, 30 * s)));
         dc.DrawRectangle(B(0xFFD7B56D), null, new Rect(O(-43, -32), new Size(6 * s, 30 * s)));
@@ -521,12 +619,17 @@ public sealed class ChristmasScene : AmbientElement
     /// turned a quarter clockwise so his head points at the fire. A soft shadow of his own outline keeps him on the rug;
     /// now and then he blinks.
     /// </summary>
-    private static void Elephant(DrawingContext dc, double x, double y, double width, double t)
+    private static void Elephant(DrawingContext dc, double x, double y, double width, double t, bool moving)
     {
         BitmapImage image = Arthur();
         double height = width * image.PixelHeight / image.PixelWidth;
         var dst = new Rect(x - width / 2, y - height / 2, width, height);
         double pad = width * 0.1208;
+        if (moving)
+        {
+            Blink(dc, x, y, width, dst, t);
+            return;
+        }
 
         // the fire is on the left: the shadow falls a little right and down
         dc.PushTransform(new TranslateTransform(width * 0.02, width * 0.03));
@@ -537,8 +640,14 @@ public sealed class ChristmasScene : AmbientElement
 
         dc.PushTransform(new RotateTransform(90, x, y));
         dc.DrawImage(image, dst);
+        dc.Pop();
+    }
+
+    private static void Blink(DrawingContext dc, double x, double y, double width, Rect dst, double t)
+    {
         double phase = t % 5.2;
-        if (phase < 0.18)
+        if (phase >= 0.18) return;
+        dc.PushTransform(new RotateTransform(90, x, y));
         {
             double shut = Math.Sin(phase / 0.18 * Math.PI); // 0 → 1 → 0
             foreach (var (cx, cy, rx, ry) in new[] { (0.2795, 0.6230, 0.110, 0.0783), (0.7011, 0.6275, 0.1228, 0.0727) })
@@ -554,9 +663,14 @@ public sealed class ChristmasScene : AmbientElement
     }
 
     /// <summary>A mug of hot cocoa by Arthur's trunk, its base centred at (x, y); s is pixels per design unit. The steam drifts up.</summary>
-    private static void Cocoa(DrawingContext dc, double x, double y, double s, double t)
+    private static void Cocoa(DrawingContext dc, double x, double y, double s, double t, bool moving)
     {
         Point O(double a, double b) => new(x + a * s, y + b * s);
+        if (moving)
+        {
+            Steam(dc, O, s, t);
+            return;
+        }
         dc.DrawEllipse(B(0x47000000), null, O(0, 0), 13 * s, 2.5 * s);
         dc.DrawEllipse(null, P(0xFFB5453F, 2.6 * s), O(-10.5, -11), 5 * s, 5 * s); // the handle, away from Arthur
         var body = new StreamGeometry();
@@ -575,7 +689,11 @@ public sealed class ChristmasScene : AmbientElement
         dc.DrawEllipse(B(0xFF6B3F2A), null, O(0, -20), 8.5 * s, 1.8 * s);
         dc.DrawRoundedRectangle(B(0xFFF4EFE6), null, new Rect(O(-5, -22.4), new Size(4.5 * s, 2.8 * s)), s, s);
         dc.DrawRoundedRectangle(B(0xFFF4EFE6), null, new Rect(O(1, -22.9), new Size(4.5 * s, 2.8 * s)), s, s);
-        // steam: three wisps rising and fading, one after another
+    }
+
+    /// <summary>Steam over the mug: three wisps rising and fading, one after another.</summary>
+    private static void Steam(DrawingContext dc, Func<double, double, Point> O, double s, double t)
+    {
         for (int i = 0; i < 3; i++)
         {
             double phase = (t * 0.35 + i / 3.0) % 1.0;
