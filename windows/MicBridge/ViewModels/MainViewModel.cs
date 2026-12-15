@@ -1125,7 +1125,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            AdbStatusText = Tr.L("Не вдалося завантажити ADB: {0}", ex.Message);
+            AdbStatusText = Tr.L("Не вдалося завантажити ADB ({0}). Можна вручну: завантаж «SDK Platform-Tools for Windows» з developer.android.com/tools/releases/platform-tools і розпакуй теку platform-tools поруч із MicBridge.exe.", ex.Message);
         }
         finally
         {
@@ -1846,6 +1846,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             Tr.T("Телефон і ПК мають бути в одній мережі (не гостьовій)."),
             Tr.T("У MicBridge → Під'єднання натисни «Дозволити в брандмауері»."),
             Tr.T("Або введи на телефоні адресу ПК вручну — вона є на сторінці «Під'єднання»."),
+        }),
+        new FaqItem(Tr.T("Немає спільного Wi‑Fi"), new[]
+        {
+            Tr.T("Найпростіше — кабель: по USB мережа не потрібна зовсім (див. «Як під'єднати по USB-кабелю»)."),
+            Tr.T("ПК під'єднаний до роутера кабелем, а телефон у Wi‑Fi того самого роутера — це одна мережа, усе працює. Гостьова Wi‑Fi не підходить: вона відгороджує пристрої один від одного."),
+            Tr.T("Роздача Wi‑Fi з телефона теж спрацює, але тоді весь інтернет ПК (Discord, Steam, ігри) піде через мобільний. Краще кабель."),
         }),
         new FaqItem(Tr.T("Як увімкнути мікрофон, не відкриваючи застосунок на телефоні"), new[]
         {

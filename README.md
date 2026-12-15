@@ -121,7 +121,7 @@ Windows не дає звичайним програмам створювати �
 
 ```
 android/   застосунок для телефона (Kotlin, Jetpack Compose)
-windows/   програма для ПК (C#, .NET 8, WPF, NAudio)
+windows/   програма для ПК (C#, .NET 10, WPF, NAudio)
 i18n/      strings.json — усі переклади, спільні для телефона й ПК
 tools/     перевірки й допоміжні скрипти (fake_phone.py шле тестовий сигнал без телефона)
 .github/   збірка, тести й випуски на GitHub Actions
@@ -131,7 +131,7 @@ tools/     перевірки й допоміжні скрипти (fake_phone.p
 
 **На своєму ПК.**
 - Android: відкрий папку `android` в [Android Studio](https://developer.android.com/studio) і зберіть APK через **Build** або запусти ▶ Run з телефоном на кабелі.
-- Windows: з [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) виконай у корені репозиторію (номер версії візьми з `version.properties`):
+- Windows: з [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) виконай у корені репозиторію (номер версії візьми з `version.properties`):
 
 ```
 dotnet publish windows/MicBridge/MicBridge.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:Version=3.0.2 -o out
@@ -191,6 +191,10 @@ dotnet publish windows/MicBridge/MicBridge.csproj -c Release -r win-x64 --self-c
 
 Перед випуском CI ще ставить попередню версію на емулятор Android і оновлює її новою.
 </details>
+
+## Стан проєкту
+
+MicBridge 4.0 — завершена версія. Нових функцій не плануємо: обидві програми вміють усе задумане й працюють без оновлень. Якщо колись знайдеться серйозна вада, виправлення прийде звичайним оновленням.
 
 ## Ліцензія й автори
 

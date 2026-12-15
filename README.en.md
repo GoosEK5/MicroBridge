@@ -121,7 +121,7 @@ More answers are in the Help section of both apps. If something's missing or a t
 
 ```
 android/   phone app (Kotlin, Jetpack Compose)
-windows/   PC app (C#, .NET 8, WPF, NAudio)
+windows/   PC app (C#, .NET 10, WPF, NAudio)
 i18n/      strings.json — every translation, shared by the phone and the PC
 tools/     checks and helper scripts (fake_phone.py sends a test signal without a phone)
 .github/   building, tests and releases on GitHub Actions
@@ -131,7 +131,7 @@ tools/     checks and helper scripts (fake_phone.py sends a test signal without 
 
 **On your own PC.**
 - Android: open the `android` folder in [Android Studio](https://developer.android.com/studio) and build the APK from **Build**, or press ▶ Run with the phone on a cable.
-- Windows: with the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0), run this in the repository root (take the version number from `version.properties`):
+- Windows: with the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), run this in the repository root (take the version number from `version.properties`):
 
 ```
 dotnet publish windows/MicBridge/MicBridge.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:Version=3.0.2 -o out
@@ -191,6 +191,10 @@ On every push CI does the following:
 
 Before a release, CI also installs the previous version on an Android emulator and updates it with the new one.
 </details>
+
+## Project status
+
+MicBridge 4.0 is the finished version. No new features are planned: both apps do everything they were meant to and keep working without updates. Should a serious bug ever turn up, the fix will arrive as a regular update.
 
 ## License and authors
 

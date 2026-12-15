@@ -879,11 +879,6 @@
     "es": "No se pudo abrir el puerto {0}: {1}",
     "zh": "无法打开端口 {0}：{1}"
   },
-  "Не вдалося завантажити ADB: {0}": {
-    "en": "Couldn't download ADB: {0}",
-    "es": "No se pudo descargar ADB: {0}",
-    "zh": "ADB 下载失败：{0}"
-  },
   "Не вдалося замінити програму: {0}": {
     "en": "Couldn't replace the app: {0}",
     "es": "No se pudo reemplazar la app: {0}",
@@ -2578,5 +2573,30 @@
     "en": "Screenshots from a Motorola and a POCO. Other phones look a little different, but the names are the same or similar.",
     "es": "Capturas de un Motorola y un POCO. En otros teléfonos las pantallas son algo distintas, pero los nombres son iguales o parecidos.",
     "zh": "截图来自 Motorola 和 POCO。其他手机的界面会略有不同，但名称相同或相近。"
+  },
+  "Не вдалося завантажити ADB ({0}). Можна вручну: завантаж «SDK Platform-Tools for Windows» з developer.android.com/tools/releases/platform-tools і розпакуй теку platform-tools поруч із MicBridge.exe.": {
+    "en": "Could not download ADB ({0}). You can do it by hand: download \"SDK Platform-Tools for Windows\" from developer.android.com/tools/releases/platform-tools and unpack the platform-tools folder next to MicBridge.exe.",
+    "es": "No se pudo descargar ADB ({0}). Puedes hacerlo a mano: descarga «SDK Platform-Tools for Windows» de developer.android.com/tools/releases/platform-tools y descomprime la carpeta platform-tools junto a MicBridge.exe.",
+    "zh": "无法下载 ADB（{0}）。可以手动操作：从 developer.android.com/tools/releases/platform-tools 下载“SDK Platform-Tools for Windows”，并把 platform-tools 文件夹解压到 MicBridge.exe 旁边。"
+  },
+  "Немає спільного Wi‑Fi": {
+    "en": "No shared Wi‑Fi",
+    "es": "Sin Wi‑Fi en común",
+    "zh": "没有共同的 Wi‑Fi"
+  },
+  "Найпростіше — кабель: по USB мережа не потрібна зовсім (див. «Як під'єднати по USB-кабелю»).": {
+    "en": "The simplest is the cable: over USB no network is needed at all (see \"How to connect with a USB cable\").",
+    "es": "Lo más sencillo es el cable: por USB no hace falta ninguna red (consulta «Cómo conectar con un cable USB»).",
+    "zh": "最简单的是数据线：通过 USB 完全不需要网络（见“怎么用 USB 数据线连接”）。"
+  },
+  "ПК під'єднаний до роутера кабелем, а телефон у Wi‑Fi того самого роутера — це одна мережа, усе працює. Гостьова Wi‑Fi не підходить: вона відгороджує пристрої один від одного.": {
+    "en": "The PC is plugged into the router and the phone is on the same router's Wi‑Fi: that is one network, it all works. A guest Wi‑Fi won't do: it keeps devices apart from each other.",
+    "es": "El PC está conectado al router por cable y el teléfono al Wi‑Fi del mismo router: es la misma red y todo funciona. Un Wi‑Fi de invitados no sirve: aísla los dispositivos entre sí.",
+    "zh": "电脑用网线连路由器，手机连同一路由器的 Wi‑Fi：这是同一个网络，可以正常使用。访客 Wi‑Fi 不行：它会把设备彼此隔开。"
+  },
+  "Роздача Wi‑Fi з телефона теж спрацює, але тоді весь інтернет ПК (Discord, Steam, ігри) піде через мобільний. Краще кабель.": {
+    "en": "A hotspot from the phone works too, but then all of the PC's internet (Discord, Steam, games) goes over mobile data. The cable is better.",
+    "es": "Compartir Wi‑Fi desde el teléfono también funciona, pero entonces todo el internet del PC (Discord, Steam, juegos) irá por datos móviles. Mejor el cable.",
+    "zh": "用手机开热点也可以，但电脑的所有流量（Discord、Steam、游戏）都会走移动数据。还是数据线更好。"
   }
 }

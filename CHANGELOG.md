@@ -1,5 +1,21 @@
 # Що нового
 
+## 4.0.1 — «Бублик»
+
+Завершальне оновлення: MicBridge готовий і далі працює без оновлень.
+
+- Програма для ПК тепер на .NET 10, який Microsoft підтримує до листопада 2028 (.NET 8 перестав отримувати виправлення в листопаді 2026)
+- Нова відповідь у «Допомозі»: «Немає спільного Wi‑Fi»
+- Якщо ПК не зміг сам завантажити ADB, він підкаже, як зробити це вручну
+
+### English
+
+The finishing update: MicBridge is done and keeps working without updates.
+
+- The PC app now runs on .NET 10, supported by Microsoft until November 2028 (.NET 8 stopped getting fixes in November 2026)
+- A new answer in Help: “No shared Wi‑Fi”
+- If the PC can't download ADB by itself, it explains how to do it by hand
+
 ## 4.0.0 — «Бублик»
 
 Велике оновлення: кращий звук, простіше підключення кабелем і Різдвяна тема з Артуром. Тут усе, що перевіряли в бетах 3.9.0 і 3.9.1, і ще трохи.
